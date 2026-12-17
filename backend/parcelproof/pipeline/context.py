@@ -44,6 +44,7 @@ class CaseContext:
     items: list[dict[str, Any]]
     sessions: list[SessionData]
     cfg: PipelineConfig
+    out_override: Path | None = None  # the golden runner writes here, never over a signed case's files
 
     @property
     def case_id(self) -> str:
@@ -56,7 +57,7 @@ class CaseContext:
 
     @property
     def out_dir(self) -> Path:
-        return storage.derived_case_dir(self.case_id)
+        return self.out_override or storage.derived_case_dir(self.case_id)
 
     def write_json(self, name: str, obj: Any) -> Path:
         return write_json(self.out_dir / name, obj)

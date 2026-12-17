@@ -51,8 +51,11 @@ def make_capture(
     segments: tuple[float, ...] = (6.0, 8.0),
     events: list[tuple[int, str, str | None, int | None]] | None = None,
     stills: tuple[str, ...] = ("flatlay",),
+    claim: dict | None = None,
+    still_data: dict[str, bytes] | None = None,
 ) -> tuple[str, str]:
-    """Returns (case_id, session_id). `events` are (segment, type, step, offset_ms)."""
+    """Returns (case_id, session_id). `events` are (segment, type, step, offset_ms). `claim` defaults to
+    "all good"; `still_data[step]` replaces the generated test-pattern still for that step."""
     events = events if events is not None else [
         (0, "segment_start", None, None), (0, "step", "label", 0), (0, "step", "sealed", 2000),
         (0, "step", "open", 4000), (0, "interrupted", None, 6000),
@@ -77,7 +80,7 @@ def make_capture(
             _put(conn, session_id, seq, seg, "video", "mp4", data, iso(clock), None)
             seq += 1
         for step in stills:
-            data = make_still(tmp / f"still{seq}.jpg")
+            data = (still_data or {}).get(step) or make_still(tmp / f"still{seq}.jpg")
             _put(conn, session_id, seq, len(segments) - 1, "still", "jpg", data, iso(clock), step)
             seq += 1
         for seg, typ, step, offset in events:
@@ -91,7 +94,7 @@ def make_capture(
             "INSERT INTO cases (case_id, order_id, customer_id, seller_id, session_ids_json, claim_json,"
             " claim_stated_at, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?, 'queued', ?, ?)",
             (case_id, order_id, order["customer_id"], order["seller_id"], db.dumps([session_id]),
-             db.dumps({"all_good": True, "items": [], "note": None, "stated_at": now}), now, now, now),
+             db.dumps({**(claim or {"all_good": True, "items": [], "note": None}), "stated_at": now}), now, now, now),
         )
         conn.execute("INSERT INTO jobs (job_id, case_id, status, created_at, updated_at) VALUES (?,?, 'queued', ?, ?)",
                      (new_ulid(), case_id, now, now))

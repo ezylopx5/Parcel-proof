@@ -31,3 +31,38 @@ class Detector(Protocol):
     ) -> list[list[RawDetection]]:
         """Detections per image, in the same order as `images` (JPEG bytes)."""
         ...
+
+
+VERIFIER_ANSWERS = ("yes", "no", "unsure")
+
+
+@dataclass(frozen=True)
+class CropAnswer:
+    """The verifier's answer about one crop. `error` is set when the answer is a fallback `unsure`
+    (timeout, invalid output), and such answers are never cached."""
+
+    answer: str
+    object_seen: str = ""
+    reason: str = ""
+    error: str | None = None
+
+
+@dataclass(frozen=True)
+class FlatlayAnswer:
+    """Per expected item: yes, no or unsure for the whole flat-lay still, plus what the model saw."""
+
+    answers: dict[str, str]
+    objects_seen: tuple[str, ...] = ()
+    error: str | None = None
+
+
+class Verifier(Protocol):
+    model_id: str
+
+    def check_crop(self, crop_jpeg: bytes, item: dict) -> CropAnswer:
+        """Is this crop the expected catalog item?"""
+        ...
+
+    def check_flatlay(self, still_jpeg: bytes, items: list[dict]) -> FlatlayAnswer:
+        """Which of the expected items are visible in the flat-lay still?"""
+        ...

@@ -1,5 +1,5 @@
-"""The M2 pipeline on generated video: seal, assemble, frames, coverage, detect (stub), annotate, and
-the worker's lease, retry and model-host-wait rules."""
+"""The pipeline on generated video: seal, assemble, frames, coverage, detect and verify (stubs), decide,
+annotate, report and signature, and the worker's lease, retry and model-host-wait rules."""
 
 import os
 import stat
@@ -12,9 +12,9 @@ from parcelproof.core.crypto import chain_head
 from parcelproof.pipeline.context import load_context, read_json
 from parcelproof.pipeline.ledger import pace_check, seal_session
 from parcelproof.pipeline.media import probe
-from parcelproof.pipeline.run import run_case
+from parcelproof.pipeline.run import analyse_case, run_case
 from parcelproof.providers.base import ModelHostUnavailable
-from parcelproof.providers.stub import StubDetector, StubHit
+from parcelproof.providers.stub import StubDetector, StubHit, StubVerifier
 from parcelproof.worker import main as worker
 
 pytestmark = pytest.mark.skipif(not HAS_FFMPEG, reason="ffmpeg not installed")
@@ -63,12 +63,19 @@ def test_full_run_on_generated_capture(tmp_path):
     assert detections["items"]["simtool"]["best"] is None
     assert summary["annotated"] and all(storage.from_data(p).exists() for p in summary["annotated"])
 
-    # Second run: originals reused, frames and detections come from the caches.
+    # Stub verifier: crops `yes`, flat-lay `unsure`. Charger confirmed; the rest can't be ruled out.
+    assert summary["items"]["charger"] == {"status": "observed", "qty_seen": 1, "reason": "confirmed"}
+    assert summary["items"]["earphones"]["status"] == "inconclusive"
+    assert summary["binding"]["status"] == "unverified" and summary["evidence_strength"] == "weak"
+
+    # Analysing again: originals reused; frames, detections and verifier answers come from the caches.
     calls = det.calls
+    ver = StubVerifier()
     with db.session_scope() as conn:
-        again = run_case(conn, case_id, det)
-    assert det.calls == calls
-    assert again["detections"] == summary["detections"]
+        again = analyse_case(conn, case_id, det, ver)
+        assert run_case(conn, case_id, det, ver)["already_signed"] is True  # signed once, never again
+    assert det.calls == calls and ver.calls == 0
+    assert {i: d.status for i, d in again.decisions.items()} == {i: v["status"] for i, v in summary["items"].items()}
 
 
 def test_seal_finds_tampering_gaps_and_builds_the_chain(tmp_path):
@@ -123,6 +130,8 @@ def test_worker_runs_a_job_to_done(tmp_path, monkeypatch):
         assert db.row(conn, "SELECT status FROM cases WHERE case_id=?", (case_id,))["status"] == "analyzing"
         assert worker.process_job(conn, job) == "done"
         assert _job(conn, case_id)["status"] == "done"
+        case = db.row(conn, "SELECT status, signature_b64, report_path FROM cases WHERE case_id=?", (case_id,))
+        assert case["status"] == "ready" and case["signature_b64"] and case["report_path"]
         events = [r["event"] for r in db.rows(conn, "SELECT event FROM audit WHERE case_id=?", (case_id,))]
         assert "analysis_done" in events
 

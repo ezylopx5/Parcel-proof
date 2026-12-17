@@ -7,10 +7,19 @@ ModelHostUnavailable, so the worker re-queues the job instead of failing the cas
 
 from __future__ import annotations
 
+import base64
+from typing import Any
+
 import httpx
 
 from parcelproof.core.config import load_pipeline_config, settings
-from parcelproof.providers.base import ModelHostRejected, ModelHostUnavailable, RawDetection
+from parcelproof.providers.base import (
+    CropAnswer,
+    FlatlayAnswer,
+    ModelHostRejected,
+    ModelHostUnavailable,
+    RawDetection,
+)
 
 
 class ModelHostClient:
@@ -59,6 +68,17 @@ class ModelHostClient:
             raise ModelHostUnavailable(f"detect request failed: {type(exc).__name__}") from exc
         return self._check(r).json()
 
+    def post_chat(self, body: dict[str, Any], timeout_s: float) -> dict:
+        """Ollama's /api/chat through the host. A per-call timeout raises httpx.TimeoutException, which the
+        verifier turns into `unsure`; a dead tunnel raises ModelHostUnavailable so the job waits."""
+        try:
+            r = httpx.post(f"{self.url}/api/chat", headers=self._headers(), json=body, timeout=timeout_s)
+        except httpx.TimeoutException:
+            raise
+        except httpx.HTTPError as exc:
+            raise ModelHostUnavailable(f"chat request failed: {type(exc).__name__}") from exc
+        return self._check(r).json()
+
 
 class ModelHostDetector:
     """Grounding DINO on the model host."""
@@ -78,3 +98,43 @@ class ModelHostDetector:
             [RawDetection(str(d["label"]), float(d["score"]), tuple(float(v) for v in d["box"])) for d in dets]
             for dets in per_image
         ]
+
+
+class ModelHostVerifier:
+    """qwen3-vl in Ollama on the model host. Model failures (timeout, invalid JSON) give `unsure`;
+    only an unreachable host raises, so the job waits instead of signing a report full of guesses."""
+
+    def __init__(self, client: ModelHostClient | None = None):
+        from parcelproof.pipeline import prompts
+
+        self._prompts = prompts
+        self.client = client or ModelHostClient()
+        cfg = load_pipeline_config().section("verifier")
+        self.model_id = cfg.get("model_id", "qwen3-vl:8b-instruct")
+        self.timeout_s = float(cfg.get("timeout_s", 60))
+        self.options = {"temperature": float(cfg.get("temperature", 0)), "num_predict": int(cfg.get("num_predict", 400))}
+
+    def _chat(self, messages: list[dict[str, Any]], schema: dict[str, Any]) -> str:
+        body = {"model": self.model_id, "messages": messages, "format": schema, "stream": False, "options": self.options}
+        return str(self.client.post_chat(body, self.timeout_s).get("message", {}).get("content", ""))
+
+    def check_crop(self, crop_jpeg: bytes, item: dict) -> CropAnswer:
+        p = self._prompts
+        try:
+            text = self._chat(p.crop_messages(item, base64.b64encode(crop_jpeg).decode()), p.CROP_SCHEMA)
+        except httpx.TimeoutException:
+            return CropAnswer("unsure", error="timeout")
+        except ModelHostRejected as exc:
+            return CropAnswer("unsure", error=f"rejected: {exc}"[:120])
+        return p.parse_crop(text)
+
+    def check_flatlay(self, still_jpeg: bytes, items: list[dict]) -> FlatlayAnswer:
+        p = self._prompts
+        unsure = {i["item_id"]: "unsure" for i in items}
+        try:
+            text = self._chat(p.flatlay_messages(items, base64.b64encode(still_jpeg).decode()), p.flatlay_schema(items))
+        except httpx.TimeoutException:
+            return FlatlayAnswer(unsure, error="timeout")
+        except ModelHostRejected as exc:
+            return FlatlayAnswer(unsure, error=f"rejected: {exc}"[:120])
+        return p.parse_flatlay(text, items)

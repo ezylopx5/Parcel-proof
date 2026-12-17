@@ -1,6 +1,39 @@
 {
  "components": {
   "schemas": {
+   "BindingOut": {
+    "properties": {
+     "detail": {
+      "default": "",
+      "title": "Detail",
+      "type": "string"
+     },
+     "method": {
+      "enum": [
+       "qr",
+       "label_text",
+       "none"
+      ],
+      "title": "Method",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "bound",
+       "mismatch",
+       "unverified"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "method"
+    ],
+    "title": "BindingOut",
+    "type": "object"
+   },
    "CaptureConfig": {
     "description": "Live-hint thresholds and time limits for the capture screen (config/pipeline.yaml: capture).",
     "properties": {
@@ -183,14 +216,12 @@
      "report": {
       "anyOf": [
        {
-        "additionalProperties": true,
-        "type": "object"
+        "$ref": "#/components/schemas/Report"
        },
        {
         "type": "null"
        }
-      ],
-      "title": "Report"
+      ]
      },
      "status": {
       "enum": [
@@ -380,6 +411,185 @@
     "title": "ClaimItem",
     "type": "object"
    },
+   "ClaimOutcomeOut": {
+    "properties": {
+     "explanation": {
+      "title": "Explanation",
+      "type": "string"
+     },
+     "item_id": {
+      "title": "Item Id",
+      "type": "string"
+     },
+     "outcome": {
+      "enum": [
+       "supported",
+       "contradicted",
+       "unverified"
+      ],
+      "title": "Outcome",
+      "type": "string"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "type": {
+      "enum": [
+       "missing",
+       "wrong",
+       "damaged"
+      ],
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "item_id",
+     "type",
+     "outcome",
+     "reason",
+     "explanation"
+    ],
+    "title": "ClaimOutcomeOut",
+    "type": "object"
+   },
+   "CoverageResult": {
+    "properties": {
+     "full": {
+      "title": "Full",
+      "type": "boolean"
+     },
+     "steps": {
+      "items": {
+       "$ref": "#/components/schemas/StepResult"
+      },
+      "title": "Steps",
+      "type": "array"
+     }
+    },
+    "required": [
+     "full",
+     "steps"
+    ],
+    "title": "CoverageResult",
+    "type": "object"
+   },
+   "EvidenceCheck": {
+    "description": "One detector box and the verifier's answer about its crop.",
+    "properties": {
+     "box": {
+      "description": "x0, y0, x1, y1 as fractions of the frame",
+      "items": {
+       "type": "number"
+      },
+      "title": "Box",
+      "type": "array"
+     },
+     "det_score": {
+      "title": "Det Score",
+      "type": "number"
+     },
+     "frame_id": {
+      "title": "Frame Id",
+      "type": "string"
+     },
+     "object_seen": {
+      "default": "",
+      "title": "Object Seen",
+      "type": "string"
+     },
+     "reason": {
+      "default": "",
+      "title": "Reason",
+      "type": "string"
+     },
+     "step": {
+      "anyOf": [
+       {
+        "enum": [
+         "label",
+         "sealed",
+         "open",
+         "unpack",
+         "flatlay",
+         "empty_box"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Step"
+     },
+     "t": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "seconds into playback.mp4; None for stills",
+      "title": "T"
+     },
+     "verifier": {
+      "enum": [
+       "yes",
+       "no",
+       "unsure"
+      ],
+      "title": "Verifier",
+      "type": "string"
+     }
+    },
+    "required": [
+     "frame_id",
+     "box",
+     "det_score",
+     "verifier"
+    ],
+    "title": "EvidenceCheck",
+    "type": "object"
+   },
+   "EvidenceQuality": {
+    "description": "What the customer sees: good or limited, why, and one tip.",
+    "properties": {
+     "level": {
+      "enum": [
+       "good",
+       "limited"
+      ],
+      "title": "Level",
+      "type": "string"
+     },
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Reasons",
+      "type": "array"
+     },
+     "tip": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tip"
+     }
+    },
+    "required": [
+     "level"
+    ],
+    "title": "EvidenceQuality",
+    "type": "object"
+   },
    "FinalizeRequest": {
     "additionalProperties": false,
     "properties": {
@@ -427,6 +637,153 @@
      }
     },
     "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "IntegritySummary": {
+    "properties": {
+     "chain_heads": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "session_id -> hash-chain head",
+      "title": "Chain Heads",
+      "type": "object"
+     },
+     "checksums_ok": {
+      "title": "Checksums Ok",
+      "type": "boolean"
+     },
+     "chunks": {
+      "title": "Chunks",
+      "type": "integer"
+     },
+     "discontinuities": {
+      "description": "interruptions plus long gaps between chunks",
+      "title": "Discontinuities",
+      "type": "integer"
+     },
+     "media_s": {
+      "title": "Media S",
+      "type": "number"
+     },
+     "missing_seq": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Missing Seq",
+      "type": "array"
+     },
+     "realtime_ok": {
+      "title": "Realtime Ok",
+      "type": "boolean"
+     },
+     "wall_s": {
+      "title": "Wall S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "chunks",
+     "missing_seq",
+     "checksums_ok",
+     "realtime_ok",
+     "wall_s",
+     "media_s",
+     "discontinuities",
+     "chain_heads"
+    ],
+    "title": "IntegritySummary",
+    "type": "object"
+   },
+   "ItemResult": {
+    "properties": {
+     "annotated": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "frame_id of the annotated still that shows it best",
+      "title": "Annotated"
+     },
+     "critical": {
+      "default": false,
+      "title": "Critical",
+      "type": "boolean"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceCheck"
+      },
+      "title": "Evidence",
+      "type": "array"
+     },
+     "expected_qty": {
+      "title": "Expected Qty",
+      "type": "integer"
+     },
+     "explanation": {
+      "description": "the rule code in plain words",
+      "title": "Explanation",
+      "type": "string"
+     },
+     "flatlay_verifier": {
+      "anyOf": [
+       {
+        "enum": [
+         "yes",
+         "no",
+         "unsure"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Flatlay Verifier"
+     },
+     "item_id": {
+      "title": "Item Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "qty_seen": {
+      "title": "Qty Seen",
+      "type": "integer"
+     },
+     "reason": {
+      "description": "rule code from decide.py",
+      "title": "Reason",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "observed",
+       "partial",
+       "not_observed",
+       "inconclusive"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "item_id",
+     "name",
+     "expected_qty",
+     "status",
+     "qty_seen",
+     "reason",
+     "explanation"
+    ],
+    "title": "ItemResult",
     "type": "object"
    },
    "LoginRequest": {
@@ -625,6 +982,193 @@
     "title": "OrderSummary",
     "type": "object"
    },
+   "Report": {
+    "description": "report.json. Its SHA-256 is in the signed manifest; risk_signals are shown to reviewers only.",
+    "properties": {
+     "binding": {
+      "$ref": "#/components/schemas/BindingOut"
+     },
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "claim": {
+      "$ref": "#/components/schemas/StoredClaim"
+     },
+     "claim_outcomes": {
+      "items": {
+       "$ref": "#/components/schemas/ClaimOutcomeOut"
+      },
+      "title": "Claim Outcomes",
+      "type": "array"
+     },
+     "config_sha256": {
+      "title": "Config Sha256",
+      "type": "string"
+     },
+     "coverage": {
+      "$ref": "#/components/schemas/CoverageResult"
+     },
+     "created_at": {
+      "title": "Created At",
+      "type": "string"
+     },
+     "evidence_strength": {
+      "enum": [
+       "strong",
+       "moderate",
+       "weak"
+      ],
+      "title": "Evidence Strength",
+      "type": "string"
+     },
+     "integrity": {
+      "$ref": "#/components/schemas/IntegritySummary"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ItemResult"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "models": {
+      "$ref": "#/components/schemas/ReportModels"
+     },
+     "notes": {
+      "items": {
+       "$ref": "#/components/schemas/ReportNote"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "order_id": {
+      "title": "Order Id",
+      "type": "string"
+     },
+     "pipeline_version": {
+      "title": "Pipeline Version",
+      "type": "string"
+     },
+     "quality": {
+      "$ref": "#/components/schemas/EvidenceQuality"
+     },
+     "report_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Report Version",
+      "type": "integer"
+     },
+     "risk_signals": {
+      "items": {
+       "$ref": "#/components/schemas/RiskSignal"
+      },
+      "title": "Risk Signals",
+      "type": "array"
+     },
+     "session_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Session Ids",
+      "type": "array"
+     },
+     "signing_key_fingerprint": {
+      "title": "Signing Key Fingerprint",
+      "type": "string"
+     },
+     "weaknesses": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Weaknesses",
+      "type": "array"
+     }
+    },
+    "required": [
+     "case_id",
+     "order_id",
+     "session_ids",
+     "created_at",
+     "pipeline_version",
+     "config_sha256",
+     "evidence_strength",
+     "quality",
+     "coverage",
+     "binding",
+     "integrity",
+     "items",
+     "claim",
+     "models",
+     "signing_key_fingerprint"
+    ],
+    "title": "Report",
+    "type": "object"
+   },
+   "ReportModels": {
+    "properties": {
+     "detector": {
+      "title": "Detector",
+      "type": "string"
+     },
+     "prompt_version": {
+      "title": "Prompt Version",
+      "type": "string"
+     },
+     "verifier": {
+      "title": "Verifier",
+      "type": "string"
+     }
+    },
+    "required": [
+     "detector",
+     "verifier",
+     "prompt_version"
+    ],
+    "title": "ReportModels",
+    "type": "object"
+   },
+   "ReportNote": {
+    "properties": {
+     "code": {
+      "title": "Code",
+      "type": "string"
+     },
+     "item_id": {
+      "title": "Item Id",
+      "type": "string"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "item_id",
+     "code",
+     "text"
+    ],
+    "title": "ReportNote",
+    "type": "object"
+   },
+   "RiskSignal": {
+    "properties": {
+     "code": {
+      "title": "Code",
+      "type": "string"
+     },
+     "detail": {
+      "title": "Detail",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code",
+     "detail"
+    ],
+    "title": "RiskSignal",
+    "type": "object"
+   },
    "SessionEventReceipt": {
     "properties": {
      "event_id": {
@@ -804,6 +1348,63 @@
     "title": "StartSessionResponse",
     "type": "object"
    },
+   "StepResult": {
+    "properties": {
+     "passed": {
+      "title": "Passed",
+      "type": "boolean"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "recorded": {
+      "title": "Recorded",
+      "type": "boolean"
+     },
+     "skipped": {
+      "title": "Skipped",
+      "type": "boolean"
+     },
+     "step": {
+      "enum": [
+       "label",
+       "sealed",
+       "open",
+       "unpack",
+       "flatlay",
+       "empty_box"
+      ],
+      "title": "Step",
+      "type": "string"
+     },
+     "stills": {
+      "default": 0,
+      "title": "Stills",
+      "type": "integer"
+     },
+     "usable_frames": {
+      "default": 0,
+      "title": "Usable Frames",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "step",
+     "recorded",
+     "skipped",
+     "passed"
+    ],
+    "title": "StepResult",
+    "type": "object"
+   },
    "StoredClaim": {
     "additionalProperties": false,
     "properties": {
@@ -924,6 +1525,91 @@
      "type"
     ],
     "title": "ValidationError",
+    "type": "object"
+   },
+   "VerifyFileCheck": {
+    "properties": {
+     "ok": {
+      "title": "Ok",
+      "type": "boolean"
+     },
+     "path": {
+      "title": "Path",
+      "type": "string"
+     },
+     "problem": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Problem"
+     }
+    },
+    "required": [
+     "path",
+     "ok"
+    ],
+    "title": "VerifyFileCheck",
+    "type": "object"
+   },
+   "VerifyResponse": {
+    "description": "Everything the public Verify page needs. Raw bytes are base64 so the browser hashes exactly what\nwas signed.",
+    "properties": {
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "failures": {
+      "items": {
+       "$ref": "#/components/schemas/VerifyFileCheck"
+      },
+      "title": "Failures",
+      "type": "array"
+     },
+     "files_checked": {
+      "title": "Files Checked",
+      "type": "integer"
+     },
+     "fingerprint": {
+      "title": "Fingerprint",
+      "type": "string"
+     },
+     "manifest_b64": {
+      "title": "Manifest B64",
+      "type": "string"
+     },
+     "public_key_pem": {
+      "title": "Public Key Pem",
+      "type": "string"
+     },
+     "report_b64": {
+      "title": "Report B64",
+      "type": "string"
+     },
+     "server_ok": {
+      "title": "Server Ok",
+      "type": "boolean"
+     },
+     "signature_b64": {
+      "title": "Signature B64",
+      "type": "string"
+     }
+    },
+    "required": [
+     "case_id",
+     "manifest_b64",
+     "signature_b64",
+     "report_b64",
+     "public_key_pem",
+     "fingerprint",
+     "server_ok",
+     "files_checked"
+    ],
+    "title": "VerifyResponse",
     "type": "object"
    }
   }
@@ -1536,6 +2222,48 @@
     "summary": "Finalize",
     "tags": [
      "sessions"
+    ]
+   }
+  },
+  "/api/verify/{case_id}": {
+   "get": {
+    "operationId": "verify_case_api_verify__case_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VerifyResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Verify Case",
+    "tags": [
+     "verify"
     ]
    }
   }

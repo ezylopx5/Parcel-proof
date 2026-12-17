@@ -4,7 +4,8 @@
 frames:     {fps: 2, blur_min: 60, brightness_min: 50, phash_dedupe: 6, max_total: 40, max_per_step: 12}
 model_host: {health_timeout_s: 10, request_timeout_s: 90, detect_batch: 8, frame_max_px: 1280}
 detector:   {model_id: IDEA-Research/grounding-dino-base, box_threshold: 0.30, text_threshold: 0.25, nms_iou: 0.5, max_box_area_frac: 0.6}
-verifier:   {model_id: "qwen3-vl:8b-instruct", crops_per_item: 3, crop_pad: 0.15, crop_max_px: 768, temperature: 0, num_predict: 400, timeout_s: 60}
+verifier:   {model_id: "qwen3-vl:8b-instruct", crops_per_item: 3, crop_pad: 0.15, crop_max_px: 768, crop_min_px: 256,
+              flatlay_max_px: 1280, temperature: 0, num_predict: 400, timeout_s: 60}
 agent:      {model_id: "qwen3-vl:8b-instruct", temperature: 0.2, max_tokens: 1500, num_ctx: 16384, max_tool_calls: 6, timeout_s: 60}
 coverage:   {label_min_frames: 2, flatlay_min_stills: 1, flatlay_min_frames: 2, emptybox_min_frames: 1}
 integrity:  {chunk_seconds: 2, max_chunk_bytes: 8388608, pace_tolerance_s: 5, max_gap_seconds: 10}

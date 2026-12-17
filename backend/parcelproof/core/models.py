@@ -188,6 +188,144 @@ class CaseDecision(BaseModel):
     at: str
 
 
+class EvidenceCheck(BaseModel):
+    """One detector box and the verifier's answer about its crop."""
+
+    frame_id: str
+    step: Step | None = None
+    t: float | None = Field(default=None, description="seconds into playback.mp4; None for stills")
+    box: list[float] = Field(description="x0, y0, x1, y1 as fractions of the frame")
+    det_score: float
+    verifier: VerifierAnswer
+    object_seen: str = ""
+    reason: str = ""
+
+
+class ItemResult(BaseModel):
+    item_id: str
+    name: str
+    expected_qty: int
+    status: ItemStatus
+    qty_seen: int
+    reason: str = Field(description="rule code from decide.py")
+    explanation: str = Field(description="the rule code in plain words")
+    critical: bool = False
+    evidence: list[EvidenceCheck] = Field(default_factory=list)
+    flatlay_verifier: VerifierAnswer | None = None
+    annotated: str | None = Field(default=None, description="frame_id of the annotated still that shows it best")
+
+
+class StepResult(BaseModel):
+    step: Step
+    recorded: bool
+    skipped: bool
+    passed: bool
+    reason: str | None = None
+    usable_frames: int = 0
+    stills: int = 0
+
+
+class CoverageResult(BaseModel):
+    full: bool
+    steps: list[StepResult]
+
+
+class BindingOut(BaseModel):
+    status: Binding
+    method: Literal["qr", "label_text", "none"]
+    detail: str = ""
+
+
+class IntegritySummary(BaseModel):
+    chunks: int
+    missing_seq: list[int]
+    checksums_ok: bool
+    realtime_ok: bool
+    wall_s: float
+    media_s: float
+    discontinuities: int = Field(description="interruptions plus long gaps between chunks")
+    chain_heads: dict[str, str] = Field(description="session_id -> hash-chain head")
+
+
+class ClaimOutcomeOut(BaseModel):
+    item_id: str
+    type: ClaimType
+    outcome: ClaimOutcome
+    reason: str
+    explanation: str
+
+
+class ReportNote(BaseModel):
+    item_id: str
+    code: str
+    text: str
+
+
+class EvidenceQuality(BaseModel):
+    """What the customer sees: good or limited, why, and one tip."""
+
+    level: Literal["good", "limited"]
+    reasons: list[str] = Field(default_factory=list)
+    tip: str | None = None
+
+
+class RiskSignal(BaseModel):
+    code: str
+    detail: str
+
+
+class ReportModels(BaseModel):
+    detector: str
+    verifier: str
+    prompt_version: str
+
+
+class Report(BaseModel):
+    """report.json. Its SHA-256 is in the signed manifest; risk_signals are shown to reviewers only."""
+
+    report_version: Literal[1] = 1
+    case_id: str
+    order_id: str
+    session_ids: list[str]
+    created_at: str
+    pipeline_version: str
+    config_sha256: str
+    evidence_strength: EvidenceStrength
+    weaknesses: list[str] = Field(default_factory=list)
+    quality: EvidenceQuality
+    coverage: CoverageResult
+    binding: BindingOut
+    integrity: IntegritySummary
+    items: list[ItemResult]
+    claim: StoredClaim
+    claim_outcomes: list[ClaimOutcomeOut] = Field(default_factory=list)
+    notes: list[ReportNote] = Field(default_factory=list)
+    risk_signals: list[RiskSignal] = Field(default_factory=list)
+    models: ReportModels
+    signing_key_fingerprint: str
+
+
+class VerifyFileCheck(BaseModel):
+    path: str
+    ok: bool
+    problem: str | None = None
+
+
+class VerifyResponse(BaseModel):
+    """Everything the public Verify page needs. Raw bytes are base64 so the browser hashes exactly what
+    was signed."""
+
+    case_id: str
+    manifest_b64: str
+    signature_b64: str
+    report_b64: str
+    public_key_pem: str
+    fingerprint: str
+    server_ok: bool
+    files_checked: int
+    failures: list[VerifyFileCheck] = Field(default_factory=list)
+
+
 class CaseOut(BaseModel):
     case_id: str
     order_id: str
@@ -197,7 +335,7 @@ class CaseOut(BaseModel):
     items: list[CatalogItem] = Field(default_factory=list)  # what the order should contain
     claim: StoredClaim
     evidence_strength: EvidenceStrength | None = None
-    report: dict | None = None
+    report: Report | None = None
     agent_output: dict | None = None
     decision: CaseDecision | None = None
     notice_draft: str | None = None

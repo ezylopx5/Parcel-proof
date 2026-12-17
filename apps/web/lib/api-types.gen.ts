@@ -174,10 +174,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/verify/{case_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verify Case */
+        get: operations["verify_case_api_verify__case_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** BindingOut */
+        BindingOut: {
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "qr" | "label_text" | "none";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "bound" | "mismatch" | "unverified";
+        };
         /**
          * CaptureConfig
          * @description Live-hint thresholds and time limits for the capture screen (config/pipeline.yaml: capture).
@@ -242,10 +277,7 @@ export interface components {
             notice_sent_at?: string | null;
             /** Order Id */
             order_id: string;
-            /** Report */
-            report?: {
-                [key: string]: unknown;
-            } | null;
+            report?: components["schemas"]["Report"] | null;
             /**
              * Status
              * @enum {string}
@@ -317,6 +349,84 @@ export interface components {
              */
             type: "missing" | "wrong" | "damaged";
         };
+        /** ClaimOutcomeOut */
+        ClaimOutcomeOut: {
+            /** Explanation */
+            explanation: string;
+            /** Item Id */
+            item_id: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "supported" | "contradicted" | "unverified";
+            /** Reason */
+            reason: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "missing" | "wrong" | "damaged";
+        };
+        /** CoverageResult */
+        CoverageResult: {
+            /** Full */
+            full: boolean;
+            /** Steps */
+            steps: components["schemas"]["StepResult"][];
+        };
+        /**
+         * EvidenceCheck
+         * @description One detector box and the verifier's answer about its crop.
+         */
+        EvidenceCheck: {
+            /**
+             * Box
+             * @description x0, y0, x1, y1 as fractions of the frame
+             */
+            box: number[];
+            /** Det Score */
+            det_score: number;
+            /** Frame Id */
+            frame_id: string;
+            /**
+             * Object Seen
+             * @default
+             */
+            object_seen: string;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            /** Step */
+            step?: ("label" | "sealed" | "open" | "unpack" | "flatlay" | "empty_box") | null;
+            /**
+             * T
+             * @description seconds into playback.mp4; None for stills
+             */
+            t?: number | null;
+            /**
+             * Verifier
+             * @enum {string}
+             */
+            verifier: "yes" | "no" | "unsure";
+        };
+        /**
+         * EvidenceQuality
+         * @description What the customer sees: good or limited, why, and one tip.
+         */
+        EvidenceQuality: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "good" | "limited";
+            /** Reasons */
+            reasons?: string[];
+            /** Tip */
+            tip?: string | null;
+        };
         /** FinalizeRequest */
         FinalizeRequest: {
             claim: components["schemas"]["Claim"];
@@ -334,6 +444,73 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** IntegritySummary */
+        IntegritySummary: {
+            /**
+             * Chain Heads
+             * @description session_id -> hash-chain head
+             */
+            chain_heads: {
+                [key: string]: string;
+            };
+            /** Checksums Ok */
+            checksums_ok: boolean;
+            /** Chunks */
+            chunks: number;
+            /**
+             * Discontinuities
+             * @description interruptions plus long gaps between chunks
+             */
+            discontinuities: number;
+            /** Media S */
+            media_s: number;
+            /** Missing Seq */
+            missing_seq: number[];
+            /** Realtime Ok */
+            realtime_ok: boolean;
+            /** Wall S */
+            wall_s: number;
+        };
+        /** ItemResult */
+        ItemResult: {
+            /**
+             * Annotated
+             * @description frame_id of the annotated still that shows it best
+             */
+            annotated?: string | null;
+            /**
+             * Critical
+             * @default false
+             */
+            critical: boolean;
+            /** Evidence */
+            evidence?: components["schemas"]["EvidenceCheck"][];
+            /** Expected Qty */
+            expected_qty: number;
+            /**
+             * Explanation
+             * @description the rule code in plain words
+             */
+            explanation: string;
+            /** Flatlay Verifier */
+            flatlay_verifier?: ("yes" | "no" | "unsure") | null;
+            /** Item Id */
+            item_id: string;
+            /** Name */
+            name: string;
+            /** Qty Seen */
+            qty_seen: number;
+            /**
+             * Reason
+             * @description rule code from decide.py
+             */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "observed" | "partial" | "not_observed" | "inconclusive";
         };
         /** LoginRequest */
         LoginRequest: {
@@ -391,6 +568,78 @@ export interface components {
             status: string;
             /** Title */
             title: string;
+        };
+        /**
+         * Report
+         * @description report.json. Its SHA-256 is in the signed manifest; risk_signals are shown to reviewers only.
+         */
+        Report: {
+            binding: components["schemas"]["BindingOut"];
+            /** Case Id */
+            case_id: string;
+            claim: components["schemas"]["StoredClaim"];
+            /** Claim Outcomes */
+            claim_outcomes?: components["schemas"]["ClaimOutcomeOut"][];
+            /** Config Sha256 */
+            config_sha256: string;
+            coverage: components["schemas"]["CoverageResult"];
+            /** Created At */
+            created_at: string;
+            /**
+             * Evidence Strength
+             * @enum {string}
+             */
+            evidence_strength: "strong" | "moderate" | "weak";
+            integrity: components["schemas"]["IntegritySummary"];
+            /** Items */
+            items: components["schemas"]["ItemResult"][];
+            models: components["schemas"]["ReportModels"];
+            /** Notes */
+            notes?: components["schemas"]["ReportNote"][];
+            /** Order Id */
+            order_id: string;
+            /** Pipeline Version */
+            pipeline_version: string;
+            quality: components["schemas"]["EvidenceQuality"];
+            /**
+             * Report Version
+             * @default 1
+             * @constant
+             */
+            report_version: 1;
+            /** Risk Signals */
+            risk_signals?: components["schemas"]["RiskSignal"][];
+            /** Session Ids */
+            session_ids: string[];
+            /** Signing Key Fingerprint */
+            signing_key_fingerprint: string;
+            /** Weaknesses */
+            weaknesses?: string[];
+        };
+        /** ReportModels */
+        ReportModels: {
+            /** Detector */
+            detector: string;
+            /** Prompt Version */
+            prompt_version: string;
+            /** Verifier */
+            verifier: string;
+        };
+        /** ReportNote */
+        ReportNote: {
+            /** Code */
+            code: string;
+            /** Item Id */
+            item_id: string;
+            /** Text */
+            text: string;
+        };
+        /** RiskSignal */
+        RiskSignal: {
+            /** Code */
+            code: string;
+            /** Detail */
+            detail: string;
         };
         /** SessionEventReceipt */
         SessionEventReceipt: {
@@ -450,6 +699,32 @@ export interface components {
             /** Steps */
             steps: ("label" | "sealed" | "open" | "unpack" | "flatlay" | "empty_box")[];
         };
+        /** StepResult */
+        StepResult: {
+            /** Passed */
+            passed: boolean;
+            /** Reason */
+            reason?: string | null;
+            /** Recorded */
+            recorded: boolean;
+            /** Skipped */
+            skipped: boolean;
+            /**
+             * Step
+             * @enum {string}
+             */
+            step: "label" | "sealed" | "open" | "unpack" | "flatlay" | "empty_box";
+            /**
+             * Stills
+             * @default 0
+             */
+            stills: number;
+            /**
+             * Usable Frames
+             * @default 0
+             */
+            usable_frames: number;
+        };
         /** StoredClaim */
         StoredClaim: {
             /** All Good */
@@ -489,6 +764,40 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VerifyFileCheck */
+        VerifyFileCheck: {
+            /** Ok */
+            ok: boolean;
+            /** Path */
+            path: string;
+            /** Problem */
+            problem?: string | null;
+        };
+        /**
+         * VerifyResponse
+         * @description Everything the public Verify page needs. Raw bytes are base64 so the browser hashes exactly what
+         *     was signed.
+         */
+        VerifyResponse: {
+            /** Case Id */
+            case_id: string;
+            /** Failures */
+            failures?: components["schemas"]["VerifyFileCheck"][];
+            /** Files Checked */
+            files_checked: number;
+            /** Fingerprint */
+            fingerprint: string;
+            /** Manifest B64 */
+            manifest_b64: string;
+            /** Public Key Pem */
+            public_key_pem: string;
+            /** Report B64 */
+            report_b64: string;
+            /** Server Ok */
+            server_ok: boolean;
+            /** Signature B64 */
+            signature_b64: string;
         };
     };
     responses: never;
@@ -816,6 +1125,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FinalizeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_case_api_verify__case_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerifyResponse"];
                 };
             };
             /** @description Validation Error */

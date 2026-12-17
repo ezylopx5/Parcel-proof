@@ -8,6 +8,6 @@
 - **Consequences:**
   - The tunnel URL changes every Colab session, so the README covers updating `.env`.
   - The first image call after a restart takes about 2.5 minutes while CUDA compiles, so the notebook sends a warm-up call.
-  - If Colab disconnects mid-job, detection is retried (up to 3 attempts) and verifier calls return `unsure`.
+  - If Colab disconnects mid-job, the job goes back to the queue and waits for the host without using up an attempt; detection and verifier answers already received are cached, so the retry only redoes what's missing. A single verifier call that times out or returns invalid JSON counts as `unsure`. *(Amended 17 Dec, M3: the first draft also turned a dead tunnel into `unsure`, which would sign a report full of inconclusive items that can never be re-run.)*
   - Colab is Google compute, not AWS. The AWS parts stay Strands and Cedar, and the write-up says so.
   - Unboxing frames go to the user's own Colab runtime; the privacy notice says so.

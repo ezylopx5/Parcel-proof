@@ -1,5 +1,7 @@
 """Stub providers for tests and for running the pipeline without the model host.
 
+StubVerifier answers crops per item_id (default `yes`) and the flat-lay per item_id (default `unsure`).
+
 StubDetector answers from a table: phrase -> box fraction [x0, y0, x1, y1] and score. A phrase is only
 "seen" in images whose index is in `visible_in` (default: every image), so tests can script which frames
 show which items. With no table it sees nothing.
@@ -15,7 +17,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from parcelproof.providers.base import RawDetection
+from parcelproof.providers.base import CropAnswer, FlatlayAnswer, RawDetection
 
 
 @dataclass
@@ -59,3 +61,34 @@ class StubDetector:
                 found.append(RawDetection(phrase, hit.score, (x0 * w, y0 * h, x1 * w, y1 * h)))
             out.append(found)
         return out
+
+
+@dataclass
+class StubVerifier:
+    crop: dict[str, str] = field(default_factory=dict)
+    flatlay: dict[str, str] = field(default_factory=dict)
+    default_crop: str = "yes"
+    default_flatlay: str = "unsure"
+    model_id: str = "stub-verifier"
+    calls: int = 0
+
+    @classmethod
+    def from_env(cls) -> StubVerifier:
+        """STUB_VERIFIER may point to a JSON file: {"crop": {"remote": "no"}, "flatlay": {"remote": "no"}}."""
+        path = os.environ.get("STUB_VERIFIER")
+        if not path:
+            return cls()
+        raw = json.loads(Path(path).read_text())
+        return cls(raw.get("crop", {}), raw.get("flatlay", {}), raw.get("default_crop", "yes"),
+                   raw.get("default_flatlay", "unsure"))
+
+    def check_crop(self, crop_jpeg: bytes, item: dict) -> CropAnswer:
+        self.calls += 1
+        Image.open(io.BytesIO(crop_jpeg)).verify()  # the pipeline must send a real JPEG
+        answer = self.crop.get(item["item_id"], self.default_crop)
+        return CropAnswer(answer, item["name"] if answer == "yes" else "something else", "stub")
+
+    def check_flatlay(self, still_jpeg: bytes, items: list[dict]) -> FlatlayAnswer:
+        self.calls += 1
+        Image.open(io.BytesIO(still_jpeg)).verify()
+        return FlatlayAnswer({i["item_id"]: self.flatlay.get(i["item_id"], self.default_flatlay) for i in items})

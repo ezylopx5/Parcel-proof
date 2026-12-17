@@ -56,6 +56,19 @@ Check a recording: `make inspect` shows what the newest case stored (ledger, re-
 events, and whether each video segment decodes). `make e2e` runs the whole capture flow in Chrome with
 a fake camera.
 
+Labels: `make labels` writes printable mock shipping labels (order ID plus a signed QR seal) to
+`data/labels/`. Tape one to each parcel; the worker reads the seal or the order ID to bind the recording
+to its order.
+
+Check a report: every signed case has a public page at `/verify/<case_id>` that checks the signature in
+the browser and has the server re-hash every file. `make verify CASE=<id>` does the same from the
+terminal. `make tamper CASE=<id>` flips one byte of the case's video so you can watch verification fail;
+`make tamper CASE=<id> RESTORE=1` flips it back.
+
+Analyse without signing: `make analyse CASE=<id>` runs the pipeline and prints the statuses; `make golden`
+replays the labelled golden set (`tests/golden/labels.csv`), optionally over several detector thresholds
+(`make golden BT=0.25,0.30,0.35,0.40`).
+
 Demo logins (local demo only, password `parcelproof-demo`): `asha@demo.parcelproof` and `ravi@demo.parcelproof` (customers), `meera@demo.parcelproof` (seller reviewer).
 
 ## Versions

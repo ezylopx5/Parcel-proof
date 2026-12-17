@@ -2,6 +2,38 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
+## M3: verifier, rules, signed report, Verify page (17 Dec 2026)
+
+**Done**
+- Verifier (`pipeline/verify.py`, `pipeline/prompts.py`, `ModelHostVerifier`): qwen3-vl on the model host checks each item's top 3 crops (flat-lay still first, then flat-lay, empty-box and unpack frames, highest score first), padded 15% and scaled to 256–768 px, plus one call on the sharpest flat-lay still for the whole expected list. JSON-schema output, temperature 0; anything invalid becomes `unsure`. Answers are cached per crop, item, model and prompt version.
+- `decide.py`: pure rules for item status (observed, partial, not_observed, inconclusive), claim outcomes (supported, contradicted, unverified, plus a gentle note when "all good" but an item wasn't seen) and evidence strength (strong, moderate, weak). Every branch returns a reason code that the report explains in plain words.
+- Parcel binding (`pipeline/binding.py`): the QR seal (`PP1|order|nonce|HMAC`) first, then Tesseract on the label frames, tolerant of O/0, I/1, S/5 and B/8 misreads. Other QR codes on product boxes are ignored. `make labels` prints mock labels with the order ID and the seal; both read back from a phone-sized image.
+- Report and signature (`pipeline/report.py`, `pipeline/sign.py`): `report.json` (Pydantic `Report`), `manifest.json` (every chunk, original, chain head, claim hash, report hash; canonical JSON) and `manifest.sig` (ECDSA P-256, raw r‖s), written to a temporary folder and renamed into `evidence/cases/{id}/` in one step, read-only, then locked by the DB trigger. A crash between writing and recording is recovered by checking and adopting the files. A signed case is never analysed again.
+- Annotated stills: green for confirmed boxes, red ("not SIM ejector tool") for boxes the verifier rejected, amber when unsure.
+- API: `GET /api/verify/{case_id}` (public: signed bytes plus the server's re-hash of every listed file); `GET /api/cases/{id}` now includes the report, with reviewer-only risk signals removed for customers (Cedar `ViewRiskSignals`).
+- Web: public Verify page (`/verify/[caseId]`) checks the signature in the browser with WebCrypto against the public key committed in `keys/`, not the one the server sends, then the report hash and the server re-hash, and names any file that changed. The case page shows evidence quality, claim outcomes and per-item results with a link to Verify.
+- Scripts: `golden_run.py` (confusion tables and threshold sweeps; writes to `data/derived/golden/`, never over a signed case), `verify_case.py`, `tamper_test.py` (reversible one-byte flip for the demo), `make_labels.py`; `run_local` analyses without signing unless `--sign`. Make targets: `verify`, `tamper`, `golden`, `labels`, `e2e-verify`.
+- Tests: 112 pytest (38 new: every rules-table row, prompt parsing, crop choice and scaling, OCR misreads, binding rules, a QR seal round trip, a strong signed report with a QR-bound label, a one-byte change in the video, report or manifest caught and named, crash recovery, the public endpoint, risk signals hidden from customers). `e2e/verify-page.mjs` passes in Chrome: Verified, then "Verification failed" naming `original-0.mp4`, then Verified after restoring.
+
+**Checked with the real models** (Colab L4): the phone case (`01MA1E3SCBMR83DR7AM6QWAQM2`, a phone-case box recorded against the accessory order) is signed. All four items not observed: no boxes for the charger, cable or earphones, the 3 "SIM ejector tool" boxes rejected ("Not a SIM ejector tool; it's a phone."), and the flat-lay check says no to all four while listing what's really on the table. The three claimed-missing items are supported. Evidence moderate: the only weakness is that no shipping label was readable. 4 verifier calls, 12.5 s. `verify_case.py`: signature ok against `keys/signing-public.pem`, 72 files re-hashed, no problems. The golden runner on this case as a one-case set: 4 of 4 absent items correct at box thresholds 0.25, 0.30 and 0.35.
+
+**Decisions**
+- *The verifier names the object before answering.* Asked "is this a SIM ejector tool?", qwen3-vl answered `unsure` about a clearly visible phone; asked to name the object first, it answered `no` ("it's a phone") and still said `yes` when asked if the same crop was a smartphone. `PROMPT_VERSION` is in the cache key and the report.
+- *A rejected box doesn't block "not observed"; an `unsure` crop does.* A box the verifier rejected was the detector guessing; an `unsure` crop means the item might be there.
+- *A dead tunnel makes the job wait; only model-level failures become `unsure`* (ADR-011 amended). A signed report can't be redone, so signing one full of "inconclusive" because Colab blinked would be permanent.
+- *The browser trusts the repo's key, not the server's.* A server that re-signed with another key fails the first check on the Verify page.
+- *Customer quality is "good" only when the evidence is strong*, with the reasons and one tip. Reviewer-only risk signals (interruptions, upload gaps, pace, contradicted claims) are left out of the customer's copy of the report.
+- *Binding never treats an unknown QR code as tampering*: only `PP1|` seals count, so product-box QR codes can't make honest evidence weak.
+- *PIPELINE_VERSION 0.2.0.*
+
+**Next (M4)**
+- Customer report page with annotated thumbnails (5-minute media tokens), reviewer queue and case page with decision, in-app notifications, the Strands agent with its guard and trace panel.
+
+**Needs the user**
+- Print `data/labels/labels.pdf` (or `page-1.png` … `page-3.png`) and tape a label to each parcel before recording the golden set. Without a printer, write the order ID large in capitals on paper.
+- Record the golden set on 18 Dec, then fill in `tests/golden/labels.csv`.
+- The GitHub repo URL, to push the commits and tags.
+
 ## M2: analysis worker (17 Dec 2026)
 
 **Done**
