@@ -12,31 +12,17 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import cv2
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from parcelproof.core import db, keys
+from parcelproof.core import db
 from parcelproof.core.config import settings
-from parcelproof.core.crypto import make_seal
+from parcelproof.core.labels import draw_label
 
 PAGE = (1240, 1754)  # A4 at 150 dpi
 LABEL_H = PAGE[1] // 2
-
-
-def label(draw: ImageDraw.ImageDraw, page: Image.Image, top: int, order: dict) -> None:
-    font = lambda size: ImageFont.load_default(size=size)
-    draw.rectangle((40, top + 40, PAGE[0] - 40, top + LABEL_H - 40), outline=0, width=6)
-    draw.text((80, top + 70), "PARCELPROOF DEMO LABEL - NOT A REAL SHIPMENT", font=font(30), fill=0)
-    draw.text((80, top + 130), order["order_id"], font=font(150), fill=0)
-    draw.text((80, top + 320), f"Ship to: {order['display_name']}", font=font(40), fill=0)
-    draw.text((80, top + 380), order["title"], font=font(36), fill=0)
-    draw.text((80, top + 700), "Seal: scan is checked by ParcelProof", font=font(26), fill=0)
-    qr = cv2.QRCodeEncoder.create().encode(make_seal(keys.seal_secret(), order["order_id"], order["seal_nonce"]))
-    qr_img = Image.fromarray(qr).resize((380, 380), Image.NEAREST)
-    page.paste(qr_img, (PAGE[0] - 80 - 380, top + 380))
 
 
 def main() -> int:
@@ -47,9 +33,8 @@ def main() -> int:
     pages = []
     for i in range(0, len(orders), 2):
         page = Image.new("L", PAGE, 255)
-        draw = ImageDraw.Draw(page)
         for j, order in enumerate(orders[i : i + 2]):
-            label(draw, page, j * LABEL_H, order)
+            draw_label(page, j * LABEL_H, order)
         pages.append(page)
     out = settings().data_dir / "labels" / "labels.pdf"
     out.parent.mkdir(parents=True, exist_ok=True)

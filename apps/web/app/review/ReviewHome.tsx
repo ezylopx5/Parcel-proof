@@ -38,6 +38,11 @@ export function ReviewHome() {
   const done = cases?.filter((c) => c.decision) ?? [];
   return (
     <AppShell auth={auth} title="Review queue" wide>
+      <p className="-mt-2 mb-4 text-sm">
+        <Link href="/review/orders" className="font-medium text-brand underline">
+          Orders and printable QR seals
+        </Link>
+      </p>
       {error && <Notice>{error}</Notice>}
       {!cases && !error && <Spinner label="Loading cases" />}
       {cases && cases.length === 0 && (

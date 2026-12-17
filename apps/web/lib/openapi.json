@@ -1619,6 +1619,77 @@
     "title": "RiskSignal",
     "type": "object"
    },
+   "SellerOrder": {
+    "properties": {
+     "case_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Case Id"
+     },
+     "case_status": {
+      "anyOf": [
+       {
+        "enum": [
+         "queued",
+         "analyzing",
+         "ready",
+         "failed"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Case Status"
+     },
+     "created_at": {
+      "title": "Created At",
+      "type": "string"
+     },
+     "customer_name": {
+      "title": "Customer Name",
+      "type": "string"
+     },
+     "order_id": {
+      "title": "Order Id",
+      "type": "string"
+     },
+     "product_id": {
+      "title": "Product Id",
+      "type": "string"
+     },
+     "seller_id": {
+      "title": "Seller Id",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "order_id",
+     "product_id",
+     "title",
+     "seller_id",
+     "status",
+     "created_at",
+     "customer_name"
+    ],
+    "title": "SellerOrder",
+    "type": "object"
+   },
    "SendNoticeRequest": {
     "additionalProperties": false,
     "properties": {
@@ -2857,6 +2928,61 @@
     ]
    }
   },
+  "/api/orders/{order_id}/seal": {
+   "get": {
+    "description": "A printable label with the order ID and the signed QR seal (P1). Seller reviewers only (Cedar PrintSeal).",
+    "operationId": "print_seal_api_orders__order_id__seal_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/png": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Print Seal",
+    "tags": [
+     "orders"
+    ]
+   }
+  },
   "/api/review/cases": {
    "get": {
     "operationId": "review_queue_api_review_cases_get",
@@ -2907,6 +3033,60 @@
     "summary": "Review Queue",
     "tags": [
      "review"
+    ]
+   }
+  },
+  "/api/review/orders": {
+   "get": {
+    "description": "The reviewer's seller's orders, for printing seals before packing.",
+    "operationId": "seller_orders_api_review_orders_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SellerOrder"
+         },
+         "title": "Response Seller Orders Api Review Orders Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Seller Orders",
+    "tags": [
+     "orders"
     ]
    }
   },

@@ -2,6 +2,16 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
+## M5 (in progress): P1 features (17 Dec 2026)
+
+**Done**
+- Reviewer Q&A with the evidence assistant (`POST /api/cases/{id}/ask`, Cedar `AskAgent`, same tools and guard) and the customer's 30-day case count on the reviewer's pages (shipped with M4).
+- QR seal labels: `GET /api/orders/{id}/seal` (Cedar `PrintSeal`, seller reviewers only) returns a printable PNG with the order ID and the signed seal; `GET /api/review/orders` lists the seller's orders; `/review/orders` shows each label with a download link. Label drawing moved to `core/labels.py`, shared with `scripts/make_labels.py`. Tests: the PNG's QR decodes and verifies as the order's seal; customers get 403.
+
+**Next**
+- Main-product check (P1): one verifier call comparing the main item (or flat-lay) with the listing title and model number, plus Tesseract text; `decide.reconcile` already takes `main_product` (match, mismatch, inconclusive). Until then a "wrong product" claim is reported as unverified.
+- Then M6: security checklist, `pip-audit` and `npm audit`, `scripts/cleanup.py` (30-day retention), the Colab notebook's `REPO_URL`, README, write-up and demo script.
+
 ## M4: evidence assistant, reviewer, notifications (17 Dec 2026)
 
 **Done**

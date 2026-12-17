@@ -234,6 +234,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/orders/{order_id}/seal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Print Seal
+         * @description A printable label with the order ID and the signed QR seal (P1). Seller reviewers only (Cedar PrintSeal).
+         */
+        get: operations["print_seal_api_orders__order_id__seal_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/review/cases": {
         parameters: {
             query?: never;
@@ -243,6 +263,26 @@ export interface paths {
         };
         /** Review Queue */
         get: operations["review_queue_api_review_cases_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Seller Orders
+         * @description The reviewer's seller's orders, for printing seals before packing.
+         */
+        get: operations["seller_orders_api_review_orders_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -947,6 +987,27 @@ export interface components {
             /** Detail */
             detail: string;
         };
+        /** SellerOrder */
+        SellerOrder: {
+            /** Case Id */
+            case_id?: string | null;
+            /** Case Status */
+            case_status?: ("queued" | "analyzing" | "ready" | "failed") | null;
+            /** Created At */
+            created_at: string;
+            /** Customer Name */
+            customer_name: string;
+            /** Order Id */
+            order_id: string;
+            /** Product Id */
+            product_id: string;
+            /** Seller Id */
+            seller_id: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+        };
         /** SendNoticeRequest */
         SendNoticeRequest: {
             /**
@@ -1575,6 +1636,39 @@ export interface operations {
             };
         };
     };
+    print_seal_api_orders__order_id__seal_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     review_queue_api_review_cases_get: {
         parameters: {
             query?: never;
@@ -1593,6 +1687,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewCaseSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    seller_orders_api_review_orders_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrder"][];
                 };
             };
             /** @description Validation Error */

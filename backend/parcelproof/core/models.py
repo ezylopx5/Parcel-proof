@@ -94,6 +94,10 @@ class OrderSummary(BaseModel):
     case_status: CaseStatus | None = None
 
 
+class SellerOrder(OrderSummary):
+    customer_name: str
+
+
 class OrderDetail(OrderSummary):
     model_number: str | None = None
     customer_id: str

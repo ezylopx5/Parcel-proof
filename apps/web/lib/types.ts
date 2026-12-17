@@ -51,3 +51,4 @@ export type AgentOutput = {
   cited_statuses?: Record<string, string>;
   run_id?: string;
 };
+export type SellerOrder = S["SellerOrder"];
