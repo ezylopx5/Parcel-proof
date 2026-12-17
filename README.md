@@ -1,0 +1,57 @@
+# ParcelProof
+
+**A neutral witness for the unboxing.** ParcelProof guides a customer through recording a parcel unboxing on their phone, compares what the order should contain with what the footage shows, and produces a signed evidence report that both the customer and the seller can check. It backs an honest missing-item claim, and it flags claims the footage contradicts, without ever calling anyone a fraud.
+
+Built for WeMakeDevs Winter Hacks (17–20 Dec 2026). The project brief and every design decision are in [AGENTS.md](AGENTS.md) and [docs/adr](docs/adr/README.md).
+
+> Status: under construction during the hackathon. See [PROGRESS.md](PROGRESS.md).
+
+## How it works
+
+1. The customer records six guided steps in one take: label, sealed box, opening, unpacking, a flat-lay of every item, and the empty box.
+2. Video streams to the server in 2-second chunks. The server checks each chunk's SHA-256, stamps its arrival time, and writes it once.
+3. The customer states their claim **before** seeing any result. The claim is locked.
+4. A worker detects the expected items (Grounding DINO), has a second model confirm each one (qwen3-vl), and applies deterministic rules. An item is "observed" only when both models agree; anything uncertain is "inconclusive".
+5. The report is signed (ECDSA P-256). Anyone can check it on the public Verify page; changing one byte of the evidence makes verification fail.
+6. A **Strands Agents** assistant explains the result and drafts the seller notice. It can read the evidence but never change a status. **Cedar** policies decide every access, including what the agent may do.
+7. A human reviewer on the seller's side makes the decision.
+
+## Where AWS fits
+
+- **[Strands Agents](https://strandsagents.com)** (AWS open source): the evidence assistant. Read-only tools, typed output, and a code guard that discards any output that disagrees with the pipeline's statuses.
+- **[Cedar](https://www.cedarpolicy.com)** (AWS open source): every API route and every agent tool call is authorized by the policies in [policies/parcelproof.cedar](policies/parcelproof.cedar). The agent is forbidden from deciding claims or setting statuses.
+
+No AWS account or paid service is used: the app runs on a laptop and the two models run on a Colab GPU.
+
+## Quick start (macOS)
+
+Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22+, FFmpeg, Tesseract, and a Google account for Colab.
+
+```bash
+make setup      # Python venv + web app dependencies
+make keys       # signing key and secrets in ~/.parcelproof; public key in keys/
+make seed       # demo users, catalog and orders
+make test       # all tests run without a GPU
+```
+
+Model host: open [colab/model_host.ipynb](colab/model_host.ipynb) in Colab with a GPU runtime, run all cells, then on the Mac:
+
+```bash
+scripts/set_model_host.sh <MODEL_HOST_URL> <MODEL_HOST_TOKEN>
+```
+
+Demo logins (local demo only, password `parcelproof-demo`): `asha@demo.parcelproof` and `ravi@demo.parcelproof` (customers), `meera@demo.parcelproof` (seller reviewer).
+
+## Signing key
+
+Reports are signed with the key whose public half is in [keys/signing-public.pem](keys/signing-public.pem).
+
+Fingerprint: `f1e8:d57e:7c12:9944:b92c:dc96:05a3:9f39`
+
+## Built with
+
+Claude Code (AI coding assistant) was used to write this project.
+
+## License
+
+MIT

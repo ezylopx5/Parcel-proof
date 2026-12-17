@@ -1,0 +1,30 @@
+# runtime data: evidence, derived media, database, logs, golden-set videos
+/data/
+!/data/.gitkeep
+
+# secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+!keys/signing-public.pem
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
