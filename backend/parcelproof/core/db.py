@@ -28,8 +28,16 @@ def connect(db_path: Path | None = None) -> sqlite3.Connection:
     return conn
 
 
+# Additive migrations for databases created by an older schema.sql: (table, column, definition).
+_ADDED_COLUMNS = [("ledger", "step", "TEXT")]
+
+
 def init_db(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA.read_text())
+    for table, column, definition in _ADDED_COLUMNS:
+        have = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+        if column not in have:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
 
 
 @contextmanager

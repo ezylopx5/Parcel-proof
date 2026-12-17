@@ -44,11 +44,11 @@ def test_ledger_rows_are_immutable(conn):
     _seed_case(conn)
     conn.execute("INSERT INTO sessions (session_id, order_id, owner_id, mode, nonce, started_at, status)"
                  " VALUES ('S1','O1','U1','unboxing','n','t','open')")
-    conn.execute("INSERT INTO ledger VALUES ('S1',0,0,'video','p','h',10,'t')")
+    conn.execute("INSERT INTO ledger (session_id, seq, segment, kind, path, sha256_b64, size, received_at) VALUES ('S1',0,0,'video','p','h',10,'t')")
     with pytest.raises(sqlite3.IntegrityError, match="immutable"):
         conn.execute("UPDATE ledger SET sha256_b64='x' WHERE seq=0")
     with pytest.raises(sqlite3.IntegrityError):
-        conn.execute("INSERT INTO ledger VALUES ('S1',0,0,'video','p','h2',10,'t')")  # same seq
+        conn.execute("INSERT INTO ledger (session_id, seq, segment, kind, path, sha256_b64, size, received_at) VALUES ('S1',0,0,'video','p','h2',10,'t')")  # same seq
 
 
 def test_audit_chain_append_only_and_verifiable(conn):
@@ -67,3 +67,14 @@ def test_audit_chain_detects_tampering_if_triggers_are_bypassed(conn):
     conn.execute("DROP TRIGGER audit_no_update")  # simulate someone with raw DB access
     conn.execute("UPDATE audit SET details_json='{\"x\":1}' WHERE id=1")
     assert db.verify_audit_chain(conn) == (False, 1)
+
+
+def test_init_db_adds_new_columns_to_an_old_ledger(tmp_path):
+    from parcelproof.core import db
+
+    c = db.connect(tmp_path / "old.db")
+    c.execute("CREATE TABLE ledger (session_id TEXT, seq INTEGER, kind TEXT, PRIMARY KEY (session_id, seq))")
+    db.init_db(c)
+    db.init_db(c)  # idempotent
+    assert "step" in {r[1] for r in c.execute("PRAGMA table_info(ledger)")}
+    c.close()

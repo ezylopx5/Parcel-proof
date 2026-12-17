@@ -70,6 +70,7 @@ CREATE TABLE IF NOT EXISTS ledger (
   sha256_b64   TEXT NOT NULL,
   size         INTEGER NOT NULL CHECK (size > 0),
   received_at  TEXT NOT NULL,
+  step         TEXT,  -- stills only: the guided step it was taken in (added last, see db._ADDED_COLUMNS)
   PRIMARY KEY (session_id, seq)
 );
 CREATE TRIGGER IF NOT EXISTS ledger_no_update BEFORE UPDATE ON ledger

@@ -20,6 +20,7 @@ from parcelproof.core.ids import new_nonce, new_ulid
 from parcelproof.core.models import (
     PACKING_STEPS,
     STEPS,
+    CaptureConfig,
     ChunkReceipt,
     FinalizeRequest,
     FinalizeResponse,
@@ -27,6 +28,7 @@ from parcelproof.core.models import (
     SessionEventRequest,
     StartSessionRequest,
     StartSessionResponse,
+    Step,
     StoredClaim,
 )
 from parcelproof.core.timeutil import now_iso
@@ -46,6 +48,7 @@ def start_session(body: StartSessionRequest, conn: Conn, user: CurrentUser) -> S
     require(conn, user, "StartSession", ("Order", order["order_id"]), [authz.order_entity(order)],
             context={"mode": body.mode})
     cfg = _integrity_cfg()
+    capture = CaptureConfig(**load_pipeline_config().section("capture"))
     session_id, nonce, started_at = new_ulid(), new_nonce(), now_iso()
     with db.transaction(conn):
         conn.execute(
@@ -58,7 +61,7 @@ def start_session(body: StartSessionRequest, conn: Conn, user: CurrentUser) -> S
     return StartSessionResponse(
         session_id=session_id, nonce=nonce, started_at=started_at, mode=body.mode,
         steps=list(PACKING_STEPS if body.mode == "packing" else STEPS),
-        chunk_seconds=int(cfg["chunk_seconds"]), max_chunk_bytes=int(cfg["max_chunk_bytes"]),
+        chunk_seconds=int(cfg["chunk_seconds"]), max_chunk_bytes=int(cfg["max_chunk_bytes"]), capture=capture,
     )
 
 
@@ -82,7 +85,7 @@ def _authorize_upload(conn: sqlite3.Connection, user: dict, session_id: str) -> 
 
 def _store_chunk(
     conn: sqlite3.Connection, user: dict, session_id: str, seq: int, segment: int, kind: str, ext: str,
-    data: bytes, claimed_b64: str, received_at: str, content_type: str,
+    data: bytes, claimed_b64: str, received_at: str, content_type: str, step: str | None = None,
 ) -> ChunkReceipt:
     try:
         claimed = base64.b64decode(claimed_b64, validate=True)
@@ -123,10 +126,10 @@ def _store_chunk(
     try:
         with db.transaction(conn):
             inserted = conn.execute(
-                "INSERT INTO ledger (session_id, seq, segment, kind, path, sha256_b64, size, received_at)"
-                " SELECT ?,?,?,?,?,?,?,? WHERE EXISTS"
+                "INSERT INTO ledger (session_id, seq, segment, kind, step, path, sha256_b64, size, received_at)"
+                " SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS"
                 " (SELECT 1 FROM sessions WHERE session_id=? AND status='open')",
-                (session_id, seq, segment, kind, storage.relative_to_data(path), actual_b64, len(data),
+                (session_id, seq, segment, kind, step, storage.relative_to_data(path), actual_b64, len(data),
                  received_at, session_id),
             ).rowcount
             if inserted != 1:
@@ -155,6 +158,7 @@ async def upload_chunk(
     x_chunk_sha256: Annotated[str, Header(max_length=100)],
     x_chunk_kind: Annotated[Literal["video", "still"], Header()],
     x_chunk_segment: Annotated[int, Header(ge=0, le=1000)] = 0,
+    x_chunk_step: Annotated[Step | None, Header()] = None,
 ) -> ChunkReceipt:
     limit = int(_integrity_cfg()["max_chunk_bytes"])
     declared = request.headers.get("content-length")
@@ -173,7 +177,7 @@ async def upload_chunk(
     received_at = now_iso()  # stamped when the last byte arrived, by the server clock
     return await run_in_threadpool(
         _store_chunk, conn, user, session_id, seq, x_chunk_segment, x_chunk_kind, ext,
-        bytes(buf), x_chunk_sha256, received_at, content_type,
+        bytes(buf), x_chunk_sha256, received_at, content_type, x_chunk_step,
     )
 
 

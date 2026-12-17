@@ -108,6 +108,20 @@ class StartSessionRequest(Strict):
     mode: SessionMode = "unboxing"
 
 
+class CaptureConfig(BaseModel):
+    """Live-hint thresholds and time limits for the capture screen (config/pipeline.yaml: capture)."""
+
+    soft_warning_s: int
+    hard_stop_s: int
+    hint_interval_ms: int
+    dark_brightness: float
+    blur_laplacian: float
+    motion_diff: float
+    still_diff: float
+    still_hold_s: float
+    flatlay_stills: int
+
+
 class StartSessionResponse(BaseModel):
     session_id: str
     nonce: str
@@ -116,6 +130,7 @@ class StartSessionResponse(BaseModel):
     steps: list[Step]
     chunk_seconds: int
     max_chunk_bytes: int
+    capture: CaptureConfig
 
 
 class ChunkReceipt(BaseModel):

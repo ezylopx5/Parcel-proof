@@ -25,7 +25,7 @@ No AWS account or paid service is used: the app runs on a laptop and the two mod
 
 ## Quick start (macOS)
 
-Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22+, FFmpeg, Tesseract, and a Google account for Colab.
+Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22+ (tested on 25), FFmpeg, Tesseract, Google Chrome (for `make e2e`), an Android phone with Chrome, and a Google account for Colab.
 
 ```bash
 make setup      # Python venv + web app dependencies
@@ -40,7 +40,28 @@ Model host: open [colab/model_host.ipynb](colab/model_host.ipynb) in Colab with 
 scripts/set_model_host.sh <MODEL_HOST_URL> <MODEL_HOST_TOKEN>
 ```
 
+Run the app (API on localhost:8000, web app on port 3000 for the phone):
+
+```bash
+make dev          # or PROD=1 make dev for a production build (better on the phone)
+make lan          # prints the URL to open on the phone and the one-time Chrome setup
+```
+
+On the Android phone, Chrome only allows the camera on a secure origin. Open
+`chrome://flags/#unsafely-treat-insecure-origin-as-secure`, add the URL `make lan` printed
+(for example `http://192.168.1.11:3000`), enable it and relaunch Chrome. Without shared Wi-Fi, connect
+by USB and run `adb reverse tcp:3000 tcp:3000`, then open `http://localhost:3000` on the phone.
+
+Check a recording: `make inspect` shows what the newest case stored (ledger, re-hashed files, step
+events, and whether each video segment decodes). `make e2e` runs the whole capture flow in Chrome with
+a fake camera.
+
 Demo logins (local demo only, password `parcelproof-demo`): `asha@demo.parcelproof` and `ravi@demo.parcelproof` (customers), `meera@demo.parcelproof` (seller reviewer).
+
+## Versions
+
+Backend: Python 3.12, FastAPI 0.168, Pydantic 2.14, cedarpy 4.12.2, cryptography 51, strands-agents 1.70.
+Web: Next.js 16.5.3 (App Router, Cache Components), React 19.3, Tailwind CSS 4.3, TypeScript 5.
 
 ## Signing key
 

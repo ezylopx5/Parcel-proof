@@ -57,9 +57,11 @@ def _start(client, who, order_id="ORD-1001", mode="unboxing"):
     return client.post("/api/sessions", json={"order_id": order_id, "mode": mode}, headers=who)
 
 
-def _put(client, who, sid, seq, data, *, kind="video", ctype="video/mp4", sha=None, segment=0):
+def _put(client, who, sid, seq, data, *, kind="video", ctype="video/mp4", sha=None, segment=0, step=None):
     headers = {**who, "Content-Type": ctype, "X-Chunk-Sha256": sha or _b64sha(data),
                "X-Chunk-Kind": kind, "X-Chunk-Segment": str(segment)}
+    if step:
+        headers["X-Chunk-Step"] = step
     return client.put(f"/api/sessions/{sid}/chunks/{seq}", content=data, headers=headers)
 
 
@@ -144,12 +146,14 @@ def test_chunk_upload_is_hash_checked_and_write_once(client, asha, ravi):
     assert _put(client, asha, sid, 1, big).status_code == 413
 
     still = os.urandom(2048)
-    assert _put(client, asha, sid, 1, still, kind="still", ctype="image/jpeg").status_code == 200
+    assert _put(client, asha, sid, 1, still, kind="still", ctype="image/jpeg", step="dance").status_code == 422
+    assert _put(client, asha, sid, 1, still, kind="still", ctype="image/jpeg", step="flatlay").status_code == 200
 
     with db.session_scope() as conn:
         rows = db.rows(conn, "SELECT * FROM ledger WHERE session_id=? ORDER BY seq", (sid,))
         sess = db.row(conn, "SELECT mime_type FROM sessions WHERE session_id=?", (sid,))
-    assert [(r["seq"], r["kind"], r["size"]) for r in rows] == [(0, "video", 4096), (1, "still", 2048)]
+    assert [(r["seq"], r["kind"], r["step"], r["size"]) for r in rows] == [
+        (0, "video", None, 4096), (1, "still", "flatlay", 2048)]
     assert sess["mime_type"] == "video/mp4"
     stored = storage.from_data(rows[0]["path"])
     assert stored.read_bytes() == data

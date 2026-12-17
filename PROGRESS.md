@@ -2,6 +2,35 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
+## M1: capture flow (17 Dec 2026)
+
+**Done**
+- API: login and `/me`; orders list and detail; `POST /api/sessions` (server nonce and `started_at`, capture thresholds from `config/pipeline.yaml`); chunk upload; step events; finalize; `GET /api/cases/{id}`. Cedar on every route; denials and state changes go to the audit log.
+- Chunk upload: Cedar check *before* the body is read, 8 MB cap, server SHA-256 against `X-Chunk-Sha256` (422 on mismatch), write-once file, ledger row only while the session is still open (a late chunk after finalize is removed and refused), idempotent retries, 409 for the same seq with different bytes. A file left behind by a crash between write and insert is adopted on retry if its bytes match.
+- Finalize: the claim is checked against the order's items, then case, job and a `claim_locked` audit entry are written in one transaction.
+- Web app (`apps/web`, Next.js 16): sign-in with demo accounts, my orders, order detail, capture notice, six guided steps, claim screen, case page with polling. Types generated from the OpenAPI schema (`make types`).
+- Capture (`lib/capture/`): `controller.ts` (state machine), `recorder.ts` (MP4 first, WebM fallback, one recorder per segment), `uploader.ts` (one request in flight, WebCrypto SHA-256 of the exact bytes sent, backoff retries), `hints.ts` (brightness, Laplacian sharpness, motion on a 160×120 canvas; `BarcodeDetector` for the QR hint), `steps.ts`. Stills are taken automatically once the picture is steady (1 at the label, 3 at the flat-lay) and tagged with their step. Backgrounding the tab or losing the camera ends the segment and posts `interrupted`; Continue starts a new segment. Wake lock while recording; soft warning at 2:30, hard stop at 5:00.
+- Tools: `scripts/dev.sh`, `scripts/lan_url.sh`, `scripts/inspect_case.py` (`make inspect`), `e2e/capture-smoke.mjs` (`make e2e`).
+- Tests: 58 pytest (10 new API tests, including checksum mismatch, seq conflict, write-once, claim lock, the late-chunk race and the ledger migration). Browser smoke test passes in Chrome 159 with a fake camera: six steps with one interruption and one skip, claim, case page.
+
+**M1 check (browser, fake camera):** case `01MA1B07GVC0A78JH4J1BJKZ0C`: 16 chunks (13 video, 3 stills) with seq 0..15 and no gaps; every file re-hashes to its ledger value; two segments, each joining into valid H.264 (6.94 s and 16.93 s, matching the client offsets to within 70 ms); full event timeline including the interruption and the skip; locked claim and a queued job. **The same check on the Android phone is still to do (needs the user).**
+
+**Decisions**
+- *Keyframe every 2 s* (`videoKeyFrameIntervalDuration`). Chrome's MP4 muxer only closes a fragment at a keyframe, so with the default GOP each "2 s" chunk was about 6 s long (3 chunks for 7 s). With the option: one chunk about every 1.9 s, which keeps the "chunks reach the server before the next ones are recorded" property and the 6 s gap threshold meaningful.
+- *Stills by canvas grab, not `ImageCapture.takePhoto()`.* On Android, `takePhoto()` can reconfigure the camera and stall the running recording; a full-resolution canvas grab never interrupts it.
+- *Ledger `step` column* for stills (new `X-Chunk-Step` header), so the worker knows which step a still belongs to. Added last in the table with a small additive migration in `init_db`, so new and migrated databases have the same column order.
+- *Capture thresholds come from the server* (`StartSessionResponse.capture`), so `config/pipeline.yaml` stays the single place to tune them.
+- *Client-side data fetching* with the bearer token in `localStorage`: the HMAC bearer tokens from section 5 live in the browser, and every page is behind the same auth. The capture page is all browser APIs anyway. Dynamic pages are a server `page.tsx` (metadata) wrapping a client component in `<Suspense>`, as Cache Components requires for `useParams`.
+- *One origin for the phone:* Next.js rewrites `/api/*` to FastAPI, which listens on localhost only (checked: port 8000 refuses LAN connections; port 3000 serves the app and the proxy).
+- *No shadcn/ui yet:* a handful of Tailwind components covers M1; shadcn would add Radix dependencies for no visible gain so far.
+
+**Next (M2)**
+- Worker loop with leased jobs; seal (re-hash, gaps, chain, pace check); assemble originals and `playback.mp4`; frames at 2 fps with quality scores and DCT phash; coverage; model-host detection client; annotated stills.
+
+**Needs the user**
+- Phone test: on the Mac run `PROD=1 make dev`, then follow what `make lan` prints (Chrome flag on the phone, open the URL). Record one guided unboxing; then `make inspect` on the Mac should print `OK`.
+- Create the GitHub repo and send its URL so the local commits can be pushed.
+
 ## M0: scaffold and spikes (17 Dec 2026)
 
 **Done**

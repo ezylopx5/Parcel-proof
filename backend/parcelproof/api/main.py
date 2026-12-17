@@ -31,7 +31,8 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings().cors_origins,
         allow_methods=["GET", "POST", "PUT"],
-        allow_headers=["Authorization", "Content-Type", "X-Chunk-Sha256", "X-Chunk-Kind", "X-Chunk-Segment"],
+        allow_headers=["Authorization", "Content-Type", "X-Chunk-Sha256", "X-Chunk-Kind", "X-Chunk-Segment",
+                       "X-Chunk-Step"],
     )
     errors.install(app)
     for r in (auth.router, orders.router, sessions.router, cases.router):

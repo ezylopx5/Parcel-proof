@@ -1,0 +1,1536 @@
+{
+ "components": {
+  "schemas": {
+   "CaptureConfig": {
+    "description": "Live-hint thresholds and time limits for the capture screen (config/pipeline.yaml: capture).",
+    "properties": {
+     "blur_laplacian": {
+      "title": "Blur Laplacian",
+      "type": "number"
+     },
+     "dark_brightness": {
+      "title": "Dark Brightness",
+      "type": "number"
+     },
+     "flatlay_stills": {
+      "title": "Flatlay Stills",
+      "type": "integer"
+     },
+     "hard_stop_s": {
+      "title": "Hard Stop S",
+      "type": "integer"
+     },
+     "hint_interval_ms": {
+      "title": "Hint Interval Ms",
+      "type": "integer"
+     },
+     "motion_diff": {
+      "title": "Motion Diff",
+      "type": "number"
+     },
+     "soft_warning_s": {
+      "title": "Soft Warning S",
+      "type": "integer"
+     },
+     "still_diff": {
+      "title": "Still Diff",
+      "type": "number"
+     },
+     "still_hold_s": {
+      "title": "Still Hold S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "soft_warning_s",
+     "hard_stop_s",
+     "hint_interval_ms",
+     "dark_brightness",
+     "blur_laplacian",
+     "motion_diff",
+     "still_diff",
+     "still_hold_s",
+     "flatlay_stills"
+    ],
+    "title": "CaptureConfig",
+    "type": "object"
+   },
+   "CaseDecision": {
+    "properties": {
+     "action": {
+      "enum": [
+       "replace",
+       "refund",
+       "more_info",
+       "decline"
+      ],
+      "title": "Action",
+      "type": "string"
+     },
+     "at": {
+      "title": "At",
+      "type": "string"
+     },
+     "by": {
+      "title": "By",
+      "type": "string"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "action",
+     "reason",
+     "by",
+     "at"
+    ],
+    "title": "CaseDecision",
+    "type": "object"
+   },
+   "CaseOut": {
+    "properties": {
+     "agent_output": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Agent Output"
+     },
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "claim": {
+      "$ref": "#/components/schemas/StoredClaim"
+     },
+     "created_at": {
+      "title": "Created At",
+      "type": "string"
+     },
+     "decision": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CaseDecision"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "evidence_strength": {
+      "anyOf": [
+       {
+        "enum": [
+         "strong",
+         "moderate",
+         "weak"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Evidence Strength"
+     },
+     "media": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Media",
+      "type": "object"
+     },
+     "notice_draft": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notice Draft"
+     },
+     "notice_sent_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notice Sent At"
+     },
+     "order_id": {
+      "title": "Order Id",
+      "type": "string"
+     },
+     "report": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Report"
+     },
+     "status": {
+      "enum": [
+       "queued",
+       "analyzing",
+       "ready",
+       "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "waiting_for_model_host": {
+      "default": false,
+      "title": "Waiting For Model Host",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "case_id",
+     "order_id",
+     "title",
+     "status",
+     "created_at",
+     "claim"
+    ],
+    "title": "CaseOut",
+    "type": "object"
+   },
+   "CatalogItem": {
+    "properties": {
+     "critical": {
+      "default": false,
+      "title": "Critical",
+      "type": "boolean"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "item_id": {
+      "title": "Item Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "phrases": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Phrases",
+      "type": "array"
+     },
+     "quantity": {
+      "minimum": 1.0,
+      "title": "Quantity",
+      "type": "integer"
+     },
+     "reference_image": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference Image"
+     },
+     "size_class": {
+      "enum": [
+       "small",
+       "medium",
+       "large"
+      ],
+      "title": "Size Class",
+      "type": "string"
+     }
+    },
+    "required": [
+     "item_id",
+     "name",
+     "phrases",
+     "quantity",
+     "size_class"
+    ],
+    "title": "CatalogItem",
+    "type": "object"
+   },
+   "ChunkReceipt": {
+    "properties": {
+     "duplicate": {
+      "default": false,
+      "title": "Duplicate",
+      "type": "boolean"
+     },
+     "received_at": {
+      "title": "Received At",
+      "type": "string"
+     },
+     "seq": {
+      "title": "Seq",
+      "type": "integer"
+     },
+     "sha256_b64": {
+      "title": "Sha256 B64",
+      "type": "string"
+     }
+    },
+    "required": [
+     "seq",
+     "received_at",
+     "sha256_b64"
+    ],
+    "title": "ChunkReceipt",
+    "type": "object"
+   },
+   "Claim": {
+    "additionalProperties": false,
+    "properties": {
+     "all_good": {
+      "title": "All Good",
+      "type": "boolean"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ClaimItem"
+      },
+      "maxItems": 50,
+      "title": "Items",
+      "type": "array"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 2000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "required": [
+     "all_good"
+    ],
+    "title": "Claim",
+    "type": "object"
+   },
+   "ClaimItem": {
+    "additionalProperties": false,
+    "properties": {
+     "item_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Item Id",
+      "type": "string"
+     },
+     "type": {
+      "enum": [
+       "missing",
+       "wrong",
+       "damaged"
+      ],
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "item_id",
+     "type"
+    ],
+    "title": "ClaimItem",
+    "type": "object"
+   },
+   "FinalizeRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "claim": {
+      "$ref": "#/components/schemas/Claim"
+     }
+    },
+    "required": [
+     "claim"
+    ],
+    "title": "FinalizeRequest",
+    "type": "object"
+   },
+   "FinalizeResponse": {
+    "properties": {
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "chunks_received": {
+      "title": "Chunks Received",
+      "type": "integer"
+     },
+     "claim_stated_at": {
+      "title": "Claim Stated At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "case_id",
+     "claim_stated_at",
+     "chunks_received"
+    ],
+    "title": "FinalizeResponse",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "LoginRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "email": {
+      "maxLength": 200,
+      "minLength": 3,
+      "title": "Email",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "LoginRequest",
+    "type": "object"
+   },
+   "LoginResponse": {
+    "properties": {
+     "token": {
+      "title": "Token",
+      "type": "string"
+     },
+     "user": {
+      "$ref": "#/components/schemas/UserOut"
+     }
+    },
+    "required": [
+     "token",
+     "user"
+    ],
+    "title": "LoginResponse",
+    "type": "object"
+   },
+   "OrderDetail": {
+    "properties": {
+     "case_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Case Id"
+     },
+     "case_status": {
+      "anyOf": [
+       {
+        "enum": [
+         "queued",
+         "analyzing",
+         "ready",
+         "failed"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Case Status"
+     },
+     "created_at": {
+      "title": "Created At",
+      "type": "string"
+     },
+     "customer_id": {
+      "title": "Customer Id",
+      "type": "string"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/CatalogItem"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "model_number": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Number"
+     },
+     "order_id": {
+      "title": "Order Id",
+      "type": "string"
+     },
+     "product_id": {
+      "title": "Product Id",
+      "type": "string"
+     },
+     "seller_id": {
+      "title": "Seller Id",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "order_id",
+     "product_id",
+     "title",
+     "seller_id",
+     "status",
+     "created_at",
+     "customer_id",
+     "items"
+    ],
+    "title": "OrderDetail",
+    "type": "object"
+   },
+   "OrderSummary": {
+    "properties": {
+     "case_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Case Id"
+     },
+     "case_status": {
+      "anyOf": [
+       {
+        "enum": [
+         "queued",
+         "analyzing",
+         "ready",
+         "failed"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Case Status"
+     },
+     "created_at": {
+      "title": "Created At",
+      "type": "string"
+     },
+     "order_id": {
+      "title": "Order Id",
+      "type": "string"
+     },
+     "product_id": {
+      "title": "Product Id",
+      "type": "string"
+     },
+     "seller_id": {
+      "title": "Seller Id",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "order_id",
+     "product_id",
+     "title",
+     "seller_id",
+     "status",
+     "created_at"
+    ],
+    "title": "OrderSummary",
+    "type": "object"
+   },
+   "SessionEventReceipt": {
+    "properties": {
+     "event_id": {
+      "title": "Event Id",
+      "type": "integer"
+     },
+     "received_at": {
+      "title": "Received At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "event_id",
+     "received_at"
+    ],
+    "title": "SessionEventReceipt",
+    "type": "object"
+   },
+   "SessionEventRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "mime_type": {
+      "anyOf": [
+       {
+        "maxLength": 100,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mime Type"
+     },
+     "offset_ms": {
+      "anyOf": [
+       {
+        "maximum": 3600000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Offset Ms"
+     },
+     "segment": {
+      "default": 0,
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "Segment",
+      "type": "integer"
+     },
+     "step": {
+      "anyOf": [
+       {
+        "enum": [
+         "label",
+         "sealed",
+         "open",
+         "unpack",
+         "flatlay",
+         "empty_box"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Step"
+     },
+     "type": {
+      "enum": [
+       "step",
+       "skip",
+       "segment_start",
+       "interrupted",
+       "stop"
+      ],
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type"
+    ],
+    "title": "SessionEventRequest",
+    "type": "object"
+   },
+   "StartSessionRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "mode": {
+      "default": "unboxing",
+      "enum": [
+       "unboxing",
+       "packing",
+       "followup"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "order_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Order Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "order_id"
+    ],
+    "title": "StartSessionRequest",
+    "type": "object"
+   },
+   "StartSessionResponse": {
+    "properties": {
+     "capture": {
+      "$ref": "#/components/schemas/CaptureConfig"
+     },
+     "chunk_seconds": {
+      "title": "Chunk Seconds",
+      "type": "integer"
+     },
+     "max_chunk_bytes": {
+      "title": "Max Chunk Bytes",
+      "type": "integer"
+     },
+     "mode": {
+      "enum": [
+       "unboxing",
+       "packing",
+       "followup"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "nonce": {
+      "title": "Nonce",
+      "type": "string"
+     },
+     "session_id": {
+      "title": "Session Id",
+      "type": "string"
+     },
+     "started_at": {
+      "title": "Started At",
+      "type": "string"
+     },
+     "steps": {
+      "items": {
+       "enum": [
+        "label",
+        "sealed",
+        "open",
+        "unpack",
+        "flatlay",
+        "empty_box"
+       ],
+       "type": "string"
+      },
+      "title": "Steps",
+      "type": "array"
+     }
+    },
+    "required": [
+     "session_id",
+     "nonce",
+     "started_at",
+     "mode",
+     "steps",
+     "chunk_seconds",
+     "max_chunk_bytes",
+     "capture"
+    ],
+    "title": "StartSessionResponse",
+    "type": "object"
+   },
+   "StoredClaim": {
+    "additionalProperties": false,
+    "properties": {
+     "all_good": {
+      "title": "All Good",
+      "type": "boolean"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ClaimItem"
+      },
+      "maxItems": 50,
+      "title": "Items",
+      "type": "array"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 2000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "stated_at": {
+      "title": "Stated At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "all_good",
+     "stated_at"
+    ],
+    "title": "StoredClaim",
+    "type": "object"
+   },
+   "UserOut": {
+    "properties": {
+     "display_name": {
+      "title": "Display Name",
+      "type": "string"
+     },
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "role": {
+      "enum": [
+       "customer",
+       "reviewer"
+      ],
+      "title": "Role",
+      "type": "string"
+     },
+     "seller_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Seller Id"
+     },
+     "user_id": {
+      "title": "User Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "user_id",
+     "email",
+     "display_name",
+     "role"
+    ],
+    "title": "UserOut",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "ParcelProof API",
+  "version": "0.1.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/api/auth/login": {
+   "post": {
+    "operationId": "login_api_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LoginResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Login",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/cases/{case_id}": {
+   "get": {
+    "operationId": "get_case_api_cases__case_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaseOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Case",
+    "tags": [
+     "cases"
+    ]
+   }
+  },
+  "/api/health": {
+   "get": {
+    "operationId": "health_api_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Health Api Health Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health",
+    "tags": [
+     "meta"
+    ]
+   }
+  },
+  "/api/me": {
+   "get": {
+    "operationId": "me_api_me_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Me",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/orders": {
+   "get": {
+    "operationId": "list_orders_api_orders_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/OrderSummary"
+         },
+         "title": "Response List Orders Api Orders Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Orders",
+    "tags": [
+     "orders"
+    ]
+   }
+  },
+  "/api/orders/{order_id}": {
+   "get": {
+    "operationId": "get_order_api_orders__order_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Order",
+    "tags": [
+     "orders"
+    ]
+   }
+  },
+  "/api/sessions": {
+   "post": {
+    "operationId": "start_session_api_sessions_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StartSessionRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StartSessionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Start Session",
+    "tags": [
+     "sessions"
+    ]
+   }
+  },
+  "/api/sessions/{session_id}/chunks/{seq}": {
+   "put": {
+    "operationId": "upload_chunk_api_sessions__session_id__chunks__seq__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "title": "Session Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "seq",
+      "required": true,
+      "schema": {
+       "maximum": 100000,
+       "minimum": 0,
+       "title": "Seq",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-chunk-sha256",
+      "required": true,
+      "schema": {
+       "maxLength": 100,
+       "title": "X-Chunk-Sha256",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-chunk-kind",
+      "required": true,
+      "schema": {
+       "enum": [
+        "video",
+        "still"
+       ],
+       "title": "X-Chunk-Kind",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-chunk-segment",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 1000,
+       "minimum": 0,
+       "title": "X-Chunk-Segment",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-chunk-step",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "label",
+          "sealed",
+          "open",
+          "unpack",
+          "flatlay",
+          "empty_box"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Chunk-Step"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChunkReceipt"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Upload Chunk",
+    "tags": [
+     "sessions"
+    ]
+   }
+  },
+  "/api/sessions/{session_id}/events": {
+   "post": {
+    "operationId": "post_event_api_sessions__session_id__events_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "title": "Session Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SessionEventRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionEventReceipt"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Event",
+    "tags": [
+     "sessions"
+    ]
+   }
+  },
+  "/api/sessions/{session_id}/finalize": {
+   "post": {
+    "operationId": "finalize_api_sessions__session_id__finalize_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "title": "Session Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FinalizeRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FinalizeResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Finalize",
+    "tags": [
+     "sessions"
+    ]
+   }
+  }
+ }
+}

@@ -1,6 +1,6 @@
 PY := backend/.venv/bin/python
 
-.PHONY: setup keys seed test lint api worker web dev lan clean-data
+.PHONY: setup keys seed test lint api worker web web-prod dev lan types e2e inspect clean-data
 
 setup:            ## create the Python venv and install the web app
 	cd backend && uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e ".[dev]"
@@ -26,6 +26,20 @@ worker:           ## analysis worker (calls the Colab model host)
 
 web:              ## Next.js on 0.0.0.0:3000 (reachable from the phone)
 	cd apps/web && npm run dev -- --hostname 0.0.0.0 --port 3000
+
+web-prod:         ## production build of the web app on 0.0.0.0:3000
+	cd apps/web && npx next build && npx next start --hostname 0.0.0.0 --port 3000
+
+types:            ## regenerate apps/web/lib/api-types.gen.ts from the FastAPI schema
+	scripts/gen_api_types.sh
+
+e2e:              ## capture smoke test in Chrome with a fake camera (needs make api and make web running)
+	@test -f data/fixtures/fakecam.y4m || ffmpeg -loglevel error -y -loop 1 -i data/fixtures/coco-39769.jpg -t 2 -r 15 \
+	  -vf "scale=640:480:force_original_aspect_ratio=increase,crop=640:480" -pix_fmt yuv420p data/fixtures/fakecam.y4m
+	cd apps/web && node e2e/capture-smoke.mjs --video ../../data/fixtures/fakecam.y4m
+
+inspect:          ## what the newest case stored: ledger, re-hash, events, playable segments
+	$(PY) scripts/inspect_case.py
 
 dev:              ## api + worker + web together
 	scripts/dev.sh
