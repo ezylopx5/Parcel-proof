@@ -2,7 +2,7 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
-## M2: analysis worker (17 Dec 2026, in progress)
+## M2: analysis worker (17 Dec 2026)
 
 **Done**
 - `worker/main.py`: leased jobs (15 min lease, stale leases reclaimed), 3 attempts with back-off, then the case is marked failed with an audit entry. If the model host is down, the job waits and retries every 30 s without using up an attempt; the case page says so (`waiting_for_model_host`). `python -m parcelproof.worker` (`make worker`), `make analyse CASE=… [STUB=1]` for one case.
@@ -22,8 +22,15 @@ The coding agent's log: what's done, what's next, blockers, and decisions with r
 - *Arrival-gap threshold raised from 6 s to 10 s.* On the phone hotspot, the label still uploaded between two video chunks and made an honest 6.3 s gap. 10 s still catches a pause in the recording, and the pace check covers the rest.
 - *The case stays "analyzing" after M2.* It becomes "ready" only when M3 writes the signed report, so the customer never sees a half-finished result.
 
-**Next**
-- Run Grounding DINO on the Colab model host against the phone recording and check the boxes (needs the user to start Colab). Then tag `m2`.
+**Checked with the real model host** (Grounding DINO Base on a Colab L4, through the tunnel): the running worker picked up the three queued cases as soon as `.env` pointed at the new host, and finished each in one attempt.
+- Phone case: 32 unpack, flat-lay and empty-box frames in 4 requests, 17 s. No boxes for the charger, cable or earphones (the claim says all three are missing). 10 "SIM ejector tool" boxes at 0.31–0.46 that are really the phone: Grounding DINO's known habit of matching every prompt phrase to something. They stay amber candidates; the M3 verifier is there to reject them. This case goes into the M3 tests as a known false positive.
+- Fake-camera cases (a photo of cats and two TV remotes) on the hamper and accessory orders: no boxes, as expected.
+- Positive check: the same photo with the heater prompt finds the remote at 0.33 with the right box; the second remote scores 0.28, just under the 0.30 threshold. The pre-event benchmark scored them 0.44 and 0.33 with a two-phrase prompt; the order's seven-phrase prompt lowers scores. The golden-set sweep (0.25–0.40) will settle the threshold.
+- While the host was down, the jobs waited (`model_host_unavailable`, no attempts used) and the case page said so.
+- An old API test case whose "video" was 300 KB of random bytes fails at assembly ("moov atom not found") and is marked failed after 3 attempts, as intended.
+
+**Next (M3)**
+- Verifier (qwen3-vl crop and flat-lay checks through the Ollama passthrough), `decide.py` with a test per rules-table row, `report.json`, manifest and signature, Verify page, `golden_run.py`, tamper test.
 
 ## M1: capture flow (17 Dec 2026)
 
