@@ -2,6 +2,33 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
+## M4: evidence assistant, reviewer, notifications (17 Dec 2026)
+
+**Done**
+- Strands agent (`agent/`): `OllamaModel` on the model host's `/api/chat` passthrough (bearer header, qwen3-vl:8b-instruct, temperature 0.2, 6 tool calls, 60 s per model call), typed output through `structured_output_model`. Six tools over an in-memory snapshot of the signed report (`get_case`, `get_item_evidence`, `get_coverage`, `get_integrity`, `draft_seller_notice`, `suggest_followup_capture`). Each call asks Cedar as `Agent::"evidence-assistant"` first, counts against the limit, must name this case, and is recorded. Before each run the agent's forbidden actions (Decide, SendNotice, SetItemStatus) are asked too, so the trace and the audit log show `agent-never-decides` at work.
+- Guard (`agent/guard.py`): cited statuses must equal the report's; blocked words in the summary, suggestions or notice trigger one regeneration and then the template; reviewer bullets must name an item, step or integrity fact, must not put a wrong status word next to an item, and may only give frame times that the evidence lists. "Footage confirms" becomes "footage shows" and "is missing" becomes "was not seen" in the customer summary. Short briefs are topped up with template bullets.
+- Templates (`agent/templates.py`) write the same four fields from the signed report alone; they are used when `AGENT=template`, the host is down, the run times out or the guard rejects the output. The agent never blocks a case.
+- Worker: after signing, runs the agent once (stored in `agent_runs` with prompt hash, tool trace, accepted or fallback and why; Cedar decisions to the audit log), then marks the case ready and notifies the customer.
+- API: `GET /api/media/{token}` (5-minute HMAC URLs for annotated stills and playback, Range for seeking), `POST /api/cases/{id}/send` (customer; the only way a notice reaches the seller; edits allowed), `GET /api/review/cases`, `POST /api/cases/{id}/decision` (reviewer, required reason, locked by the DB trigger, customer notified), `GET /api/cases/{id}/trace`, `POST /api/cases/{id}/ask` (P1 reviewer Q&A, same tools and guard), `GET /api/notifications` and `POST /api/notifications/read`. `GET /api/cases/{id}` cuts the case by Cedar: reviewers get risk signals, the brief, step marks and the customer's 30-day case count (P1); customers get the summary and suggestions only.
+- Cedar: `ListNotifications` action and the `own-notifications` policy (13 policies).
+- Web: customer report with the summary, annotated thumbnails and flat-lay stills, the editable notice and **Send to seller**, and the seller's decision. Reviewer queue (`/review`) and case page (`/review/cases/[id]`): video with step and evidence markers, stills, items with every verifier answer, integrity and reviewer-only signals, the brief, decision form, Q&A and the Access and agent trace panel. Notification bell on every page.
+- Scripts: `explain_case.py` (rerun the assistant, print the trace), `e2e/review-flow.mjs`. `dev.sh` sets `PP_PUBLIC_URL` to the LAN address so verify links in notices open on the phone.
+- Tests: 136 pytest (24 new: guard rules including the two failures seen with the real model, tools and Cedar decisions, call limit and wrong case, accepted output, blocked word regenerated once, status mismatch and errors falling back, `agent_runs` and audit rows, customer and reviewer cuts of a case, media tokens with Range, send, decision lock, notifications, trace, Q&A permissions).
+
+**Checked with the real agent** (qwen3-vl:8b-instruct on the Colab L4): the phone case explained in 13–22 s with 4–5 tool calls, all allowed by `agent-read-and-draft`; the three permission checks denied by `agent-never-decides` (and `statuses-come-from-code`). Two real failures shaped the guard: a bullet said "SIM ejector tool: inconclusive" for a not-observed item (its cited statuses were right), and bullets carried made-up times ("0:00:00–0:00:15"). Both are now caught. One run of four fell back to the template after a model error and was shown as such in the trace. In Chrome, `e2e/review-flow.mjs` passed on a test case: summary and draft, Send, the case in the reviewer's queue with the notice, brief, items, integrity and the trace with the denials, the decision, and the customer seeing it.
+
+**Decisions**
+- *The agent reads a snapshot, not the database.* SQLite connections can't cross threads, Strands may run tools in parallel, and the agent should only ever see what was signed.
+- *Customers never get the reviewer brief or risk signals*, decided by the same Cedar action (`ViewRiskSignals`) that hides them in the report.
+- *Media links are capability URLs* minted only after Cedar allows `ViewCase`, good for one file for 5 minutes, so `<img>` and `<video>` work without the bearer token. The reviewer page fetches fresh links if the video errors after expiry.
+- *Nothing reaches the seller without the customer's tap*, and a decision can't change once saved (DB trigger), shown as "locked".
+
+**Next (M5, P1)**
+- QR seal image for orders (`GET /api/orders/{id}/seal`), packing capture if time allows, follow-up clip, Playwright smoke for the review flow in `make`.
+
+**Needs the user**
+- Nothing new for M4. Still open: print the labels and record the golden set, then fill in `tests/golden/labels.csv`.
+
 ## M3: verifier, rules, signed report, Verify page (17 Dec 2026)
 
 **Done**

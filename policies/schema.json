@@ -5,19 +5,38 @@
         "shape": {
           "type": "Record",
           "attributes": {
-            "role": { "type": "String" },
-            "seller_id": { "type": "String" }
+            "role": {
+              "type": "String"
+            },
+            "seller_id": {
+              "type": "String"
+            }
           }
         }
       },
-      "Agent": { "shape": { "type": "Record", "attributes": {} } },
-      "App": { "shape": { "type": "Record", "attributes": {} } },
+      "Agent": {
+        "shape": {
+          "type": "Record",
+          "attributes": {}
+        }
+      },
+      "App": {
+        "shape": {
+          "type": "Record",
+          "attributes": {}
+        }
+      },
       "Order": {
         "shape": {
           "type": "Record",
           "attributes": {
-            "customer": { "type": "Entity", "name": "User" },
-            "seller_id": { "type": "String" }
+            "customer": {
+              "type": "Entity",
+              "name": "User"
+            },
+            "seller_id": {
+              "type": "String"
+            }
           }
         }
       },
@@ -25,9 +44,17 @@
         "shape": {
           "type": "Record",
           "attributes": {
-            "owner": { "type": "Entity", "name": "User" },
-            "order": { "type": "Entity", "name": "Order" },
-            "status": { "type": "String" }
+            "owner": {
+              "type": "Entity",
+              "name": "User"
+            },
+            "order": {
+              "type": "Entity",
+              "name": "Order"
+            },
+            "status": {
+              "type": "String"
+            }
           }
         }
       },
@@ -35,40 +62,249 @@
         "shape": {
           "type": "Record",
           "attributes": {
-            "customer": { "type": "Entity", "name": "User" },
-            "seller_id": { "type": "String" }
+            "customer": {
+              "type": "Entity",
+              "name": "User"
+            },
+            "seller_id": {
+              "type": "String"
+            }
           }
         }
       }
     },
     "actions": {
-      "ListOrders": { "appliesTo": { "principalTypes": ["User"], "resourceTypes": ["App"] } },
-      "ReviewQueue": { "appliesTo": { "principalTypes": ["User"], "resourceTypes": ["App"] } },
-      "ViewOrder": { "appliesTo": { "principalTypes": ["User"], "resourceTypes": ["Order"] } },
-      "PrintSeal": { "appliesTo": { "principalTypes": ["User"], "resourceTypes": ["Order"] } },
-      "StartSession": {
+      "ListOrders": {
         "appliesTo": {
-          "principalTypes": ["User"],
-          "resourceTypes": ["Order"],
-          "context": { "type": "Record", "attributes": { "mode": { "type": "String" } } }
+          "principalTypes": [
+            "User"
+          ],
+          "resourceTypes": [
+            "App"
+          ]
         }
       },
-      "UploadChunk": { "appliesTo": { "principalTypes": ["User"], "resourceTypes": ["Session"] } },
-      "PostEvent": { "appliesTo": { "principalTypes": ["User"], "resourceTypes": ["Session"] } },
-      "Finalize": { "appliesTo": { "principalTypes": ["User"], "resourceTypes": ["Session"] } },
-      "ViewCase": { "appliesTo": { "principalTypes": ["User"], "resourceTypes": ["Case"] } },
-      "SendNotice": { "appliesTo": { "principalTypes": ["User", "Agent"], "resourceTypes": ["Case"] } },
-      "StartFollowup": { "appliesTo": { "principalTypes": ["User"], "resourceTypes": ["Case"] } },
-      "ViewRiskSignals": { "appliesTo": { "principalTypes": ["User"], "resourceTypes": ["Case"] } },
-      "Decide": { "appliesTo": { "principalTypes": ["User", "Agent"], "resourceTypes": ["Case"] } },
-      "AskAgent": { "appliesTo": { "principalTypes": ["User"], "resourceTypes": ["Case"] } },
-      "SetItemStatus": { "appliesTo": { "principalTypes": ["User", "Agent"], "resourceTypes": ["Case"] } },
-      "ReadCase": { "appliesTo": { "principalTypes": ["Agent"], "resourceTypes": ["Case"] } },
-      "ReadItemEvidence": { "appliesTo": { "principalTypes": ["Agent"], "resourceTypes": ["Case"] } },
-      "ReadCoverage": { "appliesTo": { "principalTypes": ["Agent"], "resourceTypes": ["Case"] } },
-      "ReadIntegrity": { "appliesTo": { "principalTypes": ["Agent"], "resourceTypes": ["Case"] } },
-      "DraftNotice": { "appliesTo": { "principalTypes": ["Agent"], "resourceTypes": ["Case"] } },
-      "SuggestFollowup": { "appliesTo": { "principalTypes": ["Agent"], "resourceTypes": ["Case"] } }
+      "ReviewQueue": {
+        "appliesTo": {
+          "principalTypes": [
+            "User"
+          ],
+          "resourceTypes": [
+            "App"
+          ]
+        }
+      },
+      "ViewOrder": {
+        "appliesTo": {
+          "principalTypes": [
+            "User"
+          ],
+          "resourceTypes": [
+            "Order"
+          ]
+        }
+      },
+      "PrintSeal": {
+        "appliesTo": {
+          "principalTypes": [
+            "User"
+          ],
+          "resourceTypes": [
+            "Order"
+          ]
+        }
+      },
+      "StartSession": {
+        "appliesTo": {
+          "principalTypes": [
+            "User"
+          ],
+          "resourceTypes": [
+            "Order"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "mode": {
+                "type": "String"
+              }
+            }
+          }
+        }
+      },
+      "UploadChunk": {
+        "appliesTo": {
+          "principalTypes": [
+            "User"
+          ],
+          "resourceTypes": [
+            "Session"
+          ]
+        }
+      },
+      "PostEvent": {
+        "appliesTo": {
+          "principalTypes": [
+            "User"
+          ],
+          "resourceTypes": [
+            "Session"
+          ]
+        }
+      },
+      "Finalize": {
+        "appliesTo": {
+          "principalTypes": [
+            "User"
+          ],
+          "resourceTypes": [
+            "Session"
+          ]
+        }
+      },
+      "ViewCase": {
+        "appliesTo": {
+          "principalTypes": [
+            "User"
+          ],
+          "resourceTypes": [
+            "Case"
+          ]
+        }
+      },
+      "SendNotice": {
+        "appliesTo": {
+          "principalTypes": [
+            "User",
+            "Agent"
+          ],
+          "resourceTypes": [
+            "Case"
+          ]
+        }
+      },
+      "StartFollowup": {
+        "appliesTo": {
+          "principalTypes": [
+            "User"
+          ],
+          "resourceTypes": [
+            "Case"
+          ]
+        }
+      },
+      "ViewRiskSignals": {
+        "appliesTo": {
+          "principalTypes": [
+            "User"
+          ],
+          "resourceTypes": [
+            "Case"
+          ]
+        }
+      },
+      "Decide": {
+        "appliesTo": {
+          "principalTypes": [
+            "User",
+            "Agent"
+          ],
+          "resourceTypes": [
+            "Case"
+          ]
+        }
+      },
+      "AskAgent": {
+        "appliesTo": {
+          "principalTypes": [
+            "User"
+          ],
+          "resourceTypes": [
+            "Case"
+          ]
+        }
+      },
+      "SetItemStatus": {
+        "appliesTo": {
+          "principalTypes": [
+            "User",
+            "Agent"
+          ],
+          "resourceTypes": [
+            "Case"
+          ]
+        }
+      },
+      "ReadCase": {
+        "appliesTo": {
+          "principalTypes": [
+            "Agent"
+          ],
+          "resourceTypes": [
+            "Case"
+          ]
+        }
+      },
+      "ReadItemEvidence": {
+        "appliesTo": {
+          "principalTypes": [
+            "Agent"
+          ],
+          "resourceTypes": [
+            "Case"
+          ]
+        }
+      },
+      "ReadCoverage": {
+        "appliesTo": {
+          "principalTypes": [
+            "Agent"
+          ],
+          "resourceTypes": [
+            "Case"
+          ]
+        }
+      },
+      "ReadIntegrity": {
+        "appliesTo": {
+          "principalTypes": [
+            "Agent"
+          ],
+          "resourceTypes": [
+            "Case"
+          ]
+        }
+      },
+      "DraftNotice": {
+        "appliesTo": {
+          "principalTypes": [
+            "Agent"
+          ],
+          "resourceTypes": [
+            "Case"
+          ]
+        }
+      },
+      "SuggestFollowup": {
+        "appliesTo": {
+          "principalTypes": [
+            "Agent"
+          ],
+          "resourceTypes": [
+            "Case"
+          ]
+        }
+      },
+      "ListNotifications": {
+        "appliesTo": {
+          "principalTypes": [
+            "User"
+          ],
+          "resourceTypes": [
+            "App"
+          ]
+        }
+      }
     }
   }
 }

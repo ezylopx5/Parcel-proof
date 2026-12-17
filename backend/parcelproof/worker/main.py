@@ -14,7 +14,9 @@ import time
 from datetime import timedelta
 from typing import Any
 
+from parcelproof.agent.run import explain_case
 from parcelproof.core import db
+from parcelproof.core.notify import notify
 from parcelproof.core.timeutil import iso, utcnow
 from parcelproof.pipeline.run import run_case
 from parcelproof.providers import Detector, ModelHostUnavailable
@@ -61,7 +63,8 @@ def _set_sessions(conn: sqlite3.Connection, case_id: str, status: str) -> None:
         conn.execute("UPDATE sessions SET status=? WHERE session_id=? AND status='analyzing'", (status, sid))
 
 
-def process_job(conn: sqlite3.Connection, job: dict[str, Any], detector: Detector | None = None) -> str:
+def process_job(conn: sqlite3.Connection, job: dict[str, Any], detector: Detector | None = None,
+                agent: str | None = None) -> str:
     """Runs one claimed job. Returns 'done', 'waiting' (model host), 'retry' or 'failed'."""
     case_id, job_id = job["case_id"], job["job_id"]
     extra = {"case_id": case_id, "job_id": job_id}
@@ -101,13 +104,25 @@ def process_job(conn: sqlite3.Connection, job: dict[str, Any], detector: Detecto
         log.exception("analysis %s", "failed" if final else "will retry", extra={**extra, "event": "job_error"})
         return "failed" if final else "retry"
 
+    # The evidence assistant explains the signed report (M4). It never raises and never blocks the case:
+    # if the model host is down or the output fails the guard, the templates write the explanation.
+    pending = db.row(conn, "SELECT 1 FROM cases WHERE case_id=? AND report_path IS NOT NULL AND agent_output_json IS NULL",
+                     (case_id,))
+    if pending:
+        outcome = explain_case(conn, case_id, mode=agent)
+        if outcome is not None:
+            log.info("explanation written by %s", outcome.source,
+                     extra={**extra, "event": "agent_done", "duration_ms": outcome.duration_ms})
+
     now = iso(utcnow())
     with db.transaction(conn):
         conn.execute("UPDATE jobs SET status='done', last_error=NULL, updated_at=? WHERE job_id=?", (now, job_id))
-        case = db.row(conn, "SELECT report_path FROM cases WHERE case_id=?", (case_id,))
+        case = db.row(conn, "SELECT report_path, customer_id, order_id FROM cases WHERE case_id=?", (case_id,))
         if case and case["report_path"]:  # the signed report exists (M3): the case is ready
             conn.execute("UPDATE cases SET status='ready', updated_at=? WHERE case_id=?", (now, case_id))
             _set_sessions(conn, case_id, "done")
+            notify(conn, case["customer_id"], "report_ready",
+                   f"Your evidence report for order {case['order_id']} is ready.", case_id, once=True)
         db.audit(conn, WORKER, "analysis_done",
                  {"job_id": job_id, "stages_ms": summary["stages_ms"], "coverage_full": summary["coverage"]["full"]},
                  case_id=case_id)

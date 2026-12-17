@@ -69,6 +69,13 @@ Analyse without signing: `make analyse CASE=<id>` runs the pipeline and prints t
 replays the labelled golden set (`tests/golden/labels.csv`), optionally over several detector thresholds
 (`make golden BT=0.25,0.30,0.35,0.40`).
 
+Review: sign in as the reviewer to see the queue at `/review`. Each case page has the playback video with
+step and evidence markers, annotated stills, the item table, an integrity panel with reviewer-only signals,
+the assistant's brief, a decision form (a person decides, with a reason) and the **Access and agent trace**
+panel: every Cedar decision and every tool call the Strands agent made, including the actions Cedar denied
+it. `scripts/explain_case.py <id>` reruns the assistant on a signed case and prints the trace;
+`node apps/web/e2e/review-flow.mjs <id> [--send] [--decide]` walks the customer and reviewer pages in Chrome.
+
 Demo logins (local demo only, password `parcelproof-demo`): `asha@demo.parcelproof` and `ravi@demo.parcelproof` (customers), `meera@demo.parcelproof` (seller reviewer).
 
 ## Versions

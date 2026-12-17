@@ -63,6 +63,12 @@ permit (
 )
   when { principal.role == "reviewer" && resource.seller_id == principal.seller_id };
 
+// ---------------------------------------------------------------- everyone
+
+// Each signed-in user reads only their own notifications (the query filters by the caller's ID).
+@id("own-notifications")
+permit (principal is User, action == Action::"ListNotifications", resource is App);
+
 // ---------------------------------------------------------------- the Strands evidence assistant
 
 @id("agent-read-and-draft")

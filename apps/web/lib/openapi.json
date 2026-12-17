@@ -1,6 +1,200 @@
 {
  "components": {
   "schemas": {
+   "AgentRunOut": {
+    "properties": {
+     "accepted": {
+      "title": "Accepted",
+      "type": "boolean"
+     },
+     "created_at": {
+      "title": "Created At",
+      "type": "string"
+     },
+     "duration_ms": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duration Ms"
+     },
+     "fallback_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fallback Reason"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "model_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Id"
+     },
+     "run_id": {
+      "title": "Run Id",
+      "type": "string"
+     },
+     "tool_calls": {
+      "items": {
+       "$ref": "#/components/schemas/AgentToolCall"
+      },
+      "title": "Tool Calls",
+      "type": "array"
+     }
+    },
+    "required": [
+     "run_id",
+     "kind",
+     "model_id",
+     "accepted",
+     "fallback_reason",
+     "duration_ms",
+     "created_at",
+     "tool_calls"
+    ],
+    "title": "AgentRunOut",
+    "type": "object"
+   },
+   "AgentToolCall": {
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "decision": {
+      "enum": [
+       "allow",
+       "deny"
+      ],
+      "title": "Decision",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "ms": {
+      "default": 0,
+      "title": "Ms",
+      "type": "integer"
+     },
+     "outcome": {
+      "title": "Outcome",
+      "type": "string"
+     },
+     "policy_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Policy Ids",
+      "type": "array"
+     },
+     "tool": {
+      "title": "Tool",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "tool",
+     "action",
+     "decision",
+     "policy_ids",
+     "outcome"
+    ],
+    "title": "AgentToolCall",
+    "type": "object"
+   },
+   "AskRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "question": {
+      "maxLength": 500,
+      "minLength": 3,
+      "title": "Question",
+      "type": "string"
+     }
+    },
+    "required": [
+     "question"
+    ],
+    "title": "AskRequest",
+    "type": "object"
+   },
+   "AskResponse": {
+    "properties": {
+     "answer": {
+      "title": "Answer",
+      "type": "string"
+     },
+     "run_id": {
+      "title": "Run Id",
+      "type": "string"
+     },
+     "source": {
+      "enum": [
+       "agent",
+       "template"
+      ],
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "answer",
+     "source",
+     "run_id"
+    ],
+    "title": "AskResponse",
+    "type": "object"
+   },
+   "AuditEntry": {
+    "properties": {
+     "actor": {
+      "title": "Actor",
+      "type": "string"
+     },
+     "details": {
+      "additionalProperties": true,
+      "title": "Details",
+      "type": "object"
+     },
+     "event": {
+      "title": "Event",
+      "type": "string"
+     },
+     "ts": {
+      "title": "Ts",
+      "type": "string"
+     }
+    },
+    "required": [
+     "ts",
+     "actor",
+     "event",
+     "details"
+    ],
+    "title": "AuditEntry",
+    "type": "object"
+   },
    "BindingOut": {
     "properties": {
      "detail": {
@@ -143,6 +337,18 @@
      "claim": {
       "$ref": "#/components/schemas/StoredClaim"
      },
+     "claims_30d": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "reviewers: this customer's cases in the last 30 days",
+      "title": "Claims 30D"
+     },
      "created_at": {
       "title": "Created At",
       "type": "string"
@@ -184,6 +390,7 @@
       "additionalProperties": {
        "type": "string"
       },
+      "description": "playback and frame:{frame_id} -> 5-minute URL",
       "title": "Media",
       "type": "object"
      },
@@ -233,8 +440,25 @@
       "title": "Status",
       "type": "string"
      },
+     "step_marks": {
+      "description": "reviewers: where each step starts",
+      "items": {
+       "$ref": "#/components/schemas/StepMark"
+      },
+      "title": "Step Marks",
+      "type": "array"
+     },
      "title": {
       "title": "Title",
+      "type": "string"
+     },
+     "viewer_role": {
+      "default": "customer",
+      "enum": [
+       "customer",
+       "reviewer"
+      ],
+      "title": "Viewer Role",
       "type": "string"
      },
      "waiting_for_model_host": {
@@ -473,6 +697,33 @@
      "steps"
     ],
     "title": "CoverageResult",
+    "type": "object"
+   },
+   "DecisionRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "action": {
+      "enum": [
+       "replace",
+       "refund",
+       "more_info",
+       "decline"
+      ],
+      "title": "Action",
+      "type": "string"
+     },
+     "reason": {
+      "maxLength": 1000,
+      "minLength": 5,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "action",
+     "reason"
+    ],
+    "title": "DecisionRequest",
     "type": "object"
    },
    "EvidenceCheck": {
@@ -826,6 +1077,94 @@
     "title": "LoginResponse",
     "type": "object"
    },
+   "MarkReadRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "ids": {
+      "description": "empty marks all as read",
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 200,
+      "title": "Ids",
+      "type": "array"
+     }
+    },
+    "title": "MarkReadRequest",
+    "type": "object"
+   },
+   "NotificationList": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/NotificationOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "unread": {
+      "title": "Unread",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "unread",
+     "items"
+    ],
+    "title": "NotificationList",
+    "type": "object"
+   },
+   "NotificationOut": {
+    "properties": {
+     "body": {
+      "title": "Body",
+      "type": "string"
+     },
+     "case_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Case Id"
+     },
+     "created_at": {
+      "title": "Created At",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "notification_id": {
+      "title": "Notification Id",
+      "type": "string"
+     },
+     "read_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Read At"
+     }
+    },
+    "required": [
+     "notification_id",
+     "case_id",
+     "kind",
+     "body",
+     "created_at"
+    ],
+    "title": "NotificationOut",
+    "type": "object"
+   },
    "OrderDetail": {
     "properties": {
      "case_id": {
@@ -1151,6 +1490,117 @@
     "title": "ReportNote",
     "type": "object"
    },
+   "ReviewCaseSummary": {
+    "properties": {
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "claim_all_good": {
+      "title": "Claim All Good",
+      "type": "boolean"
+     },
+     "claim_types": {
+      "items": {
+       "enum": [
+        "missing",
+        "wrong",
+        "damaged"
+       ],
+       "type": "string"
+      },
+      "title": "Claim Types",
+      "type": "array"
+     },
+     "claims_30d": {
+      "title": "Claims 30D",
+      "type": "integer"
+     },
+     "created_at": {
+      "title": "Created At",
+      "type": "string"
+     },
+     "customer_name": {
+      "title": "Customer Name",
+      "type": "string"
+     },
+     "decision": {
+      "anyOf": [
+       {
+        "enum": [
+         "replace",
+         "refund",
+         "more_info",
+         "decline"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decision"
+     },
+     "evidence_strength": {
+      "anyOf": [
+       {
+        "enum": [
+         "strong",
+         "moderate",
+         "weak"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Evidence Strength"
+     },
+     "notice_sent_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notice Sent At"
+     },
+     "order_id": {
+      "title": "Order Id",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "queued",
+       "analyzing",
+       "ready",
+       "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "case_id",
+     "order_id",
+     "title",
+     "customer_name",
+     "status",
+     "created_at",
+     "claim_all_good",
+     "claim_types",
+     "claims_30d"
+    ],
+    "title": "ReviewCaseSummary",
+    "type": "object"
+   },
    "RiskSignal": {
     "properties": {
      "code": {
@@ -1167,6 +1617,40 @@
      "detail"
     ],
     "title": "RiskSignal",
+    "type": "object"
+   },
+   "SendNoticeRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "text": {
+      "anyOf": [
+       {
+        "maxLength": 1500,
+        "minLength": 10,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "the customer's edited notice; omit to send the draft as is",
+      "title": "Text"
+     }
+    },
+    "title": "SendNoticeRequest",
+    "type": "object"
+   },
+   "SendNoticeResponse": {
+    "properties": {
+     "notice_sent_at": {
+      "title": "Notice Sent At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "notice_sent_at"
+    ],
+    "title": "SendNoticeResponse",
     "type": "object"
    },
    "SessionEventReceipt": {
@@ -1348,6 +1832,33 @@
     "title": "StartSessionResponse",
     "type": "object"
    },
+   "StepMark": {
+    "properties": {
+     "step": {
+      "enum": [
+       "label",
+       "sealed",
+       "open",
+       "unpack",
+       "flatlay",
+       "empty_box"
+      ],
+      "title": "Step",
+      "type": "string"
+     },
+     "t": {
+      "description": "seconds into playback.mp4",
+      "title": "T",
+      "type": "number"
+     }
+    },
+    "required": [
+     "step",
+     "t"
+    ],
+    "title": "StepMark",
+    "type": "object"
+   },
    "StepResult": {
     "properties": {
      "passed": {
@@ -1442,6 +1953,35 @@
      "stated_at"
     ],
     "title": "StoredClaim",
+    "type": "object"
+   },
+   "TraceOut": {
+    "properties": {
+     "agent_runs": {
+      "items": {
+       "$ref": "#/components/schemas/AgentRunOut"
+      },
+      "title": "Agent Runs",
+      "type": "array"
+     },
+     "audit": {
+      "items": {
+       "$ref": "#/components/schemas/AuditEntry"
+      },
+      "title": "Audit",
+      "type": "array"
+     },
+     "audit_chain_ok": {
+      "title": "Audit Chain Ok",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "audit_chain_ok",
+     "audit",
+     "agent_runs"
+    ],
+    "title": "TraceOut",
     "type": "object"
    },
    "UserOut": {
@@ -1719,6 +2259,271 @@
     ]
    }
   },
+  "/api/cases/{case_id}/ask": {
+   "post": {
+    "description": "Reviewer Q&A with the evidence assistant (P1). Same tools, same Cedar checks, same guard.",
+    "operationId": "ask_api_cases__case_id__ask_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AskResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ask",
+    "tags": [
+     "review"
+    ]
+   }
+  },
+  "/api/cases/{case_id}/decision": {
+   "post": {
+    "operationId": "decide_api_cases__case_id__decision_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DecisionRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaseDecision"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Decide",
+    "tags": [
+     "review"
+    ]
+   }
+  },
+  "/api/cases/{case_id}/send": {
+   "post": {
+    "description": "The customer sends the drafted notice to the seller. Nothing is sent without this tap (ADR-008).",
+    "operationId": "send_notice_api_cases__case_id__send_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SendNoticeRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SendNoticeResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Send Notice",
+    "tags": [
+     "cases"
+    ]
+   }
+  },
+  "/api/cases/{case_id}/trace": {
+   "get": {
+    "description": "Who and what touched this case: Cedar decisions, the pipeline, the agent's tool calls and denials.",
+    "operationId": "trace_api_cases__case_id__trace_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TraceOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Trace",
+    "tags": [
+     "review"
+    ]
+   }
+  },
   "/api/health": {
    "get": {
     "operationId": "health_api_health_get",
@@ -1788,6 +2593,156 @@
     "summary": "Me",
     "tags": [
      "auth"
+    ]
+   }
+  },
+  "/api/media/{token}": {
+   "get": {
+    "operationId": "get_media_api_media__token__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "token",
+      "required": true,
+      "schema": {
+       "title": "Token",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       },
+       "image/jpeg": {},
+       "video/mp4": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Media",
+    "tags": [
+     "media"
+    ]
+   }
+  },
+  "/api/notifications": {
+   "get": {
+    "operationId": "list_notifications_api_notifications_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NotificationList"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Notifications",
+    "tags": [
+     "notifications"
+    ]
+   }
+  },
+  "/api/notifications/read": {
+   "post": {
+    "operationId": "mark_read_api_notifications_read_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MarkReadRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NotificationList"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Mark Read",
+    "tags": [
+     "notifications"
     ]
    }
   },
@@ -1899,6 +2854,59 @@
     "summary": "Get Order",
     "tags": [
      "orders"
+    ]
+   }
+  },
+  "/api/review/cases": {
+   "get": {
+    "operationId": "review_queue_api_review_cases_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ReviewCaseSummary"
+         },
+         "title": "Response Review Queue Api Review Cases Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Review Queue",
+    "tags": [
+     "review"
     ]
    }
   },

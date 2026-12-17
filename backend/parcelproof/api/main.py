@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from parcelproof.api import errors
-from parcelproof.api.routers import auth, cases, orders, sessions, verify
+from parcelproof.api.routers import auth, cases, media, notifications, orders, review, sessions, verify
 from parcelproof.core import db, keys
 from parcelproof.core.config import settings
 from parcelproof.core.logs import setup_logging
@@ -35,7 +35,8 @@ def create_app() -> FastAPI:
                        "X-Chunk-Step"],
     )
     errors.install(app)
-    for r in (auth.router, orders.router, sessions.router, cases.router, verify.router):
+    for r in (auth.router, orders.router, sessions.router, cases.router, review.router, notifications.router,
+              media.router, verify.router):
         app.include_router(r)
 
     @app.get("/api/health", tags=["meta"])

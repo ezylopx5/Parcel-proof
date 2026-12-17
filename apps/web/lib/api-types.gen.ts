@@ -38,6 +38,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cases/{case_id}/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask
+         * @description Reviewer Q&A with the evidence assistant (P1). Same tools, same Cedar checks, same guard.
+         */
+        post: operations["ask_api_cases__case_id__ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_api_cases__case_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Notice
+         * @description The customer sends the drafted notice to the seller. Nothing is sent without this tap (ADR-008).
+         */
+        post: operations["send_notice_api_cases__case_id__send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_id}/trace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Trace
+         * @description Who and what touched this case: Cedar decisions, the pipeline, the agent's tool calls and denials.
+         */
+        get: operations["trace_api_cases__case_id__trace_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -72,6 +149,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/media/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Media */
+        get: operations["get_media_api_media__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Notifications */
+        get: operations["list_notifications_api_notifications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Read */
+        post: operations["mark_read_api_notifications_read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/orders": {
         parameters: {
             query?: never;
@@ -98,6 +226,23 @@ export interface paths {
         };
         /** Get Order */
         get: operations["get_order_api_orders__order_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Review Queue */
+        get: operations["review_queue_api_review_cases_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -195,6 +340,78 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AgentRunOut */
+        AgentRunOut: {
+            /** Accepted */
+            accepted: boolean;
+            /** Created At */
+            created_at: string;
+            /** Duration Ms */
+            duration_ms: number | null;
+            /** Fallback Reason */
+            fallback_reason: string | null;
+            /** Kind */
+            kind: string;
+            /** Model Id */
+            model_id: string | null;
+            /** Run Id */
+            run_id: string;
+            /** Tool Calls */
+            tool_calls: components["schemas"]["AgentToolCall"][];
+        };
+        /** AgentToolCall */
+        AgentToolCall: {
+            /** Action */
+            action: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "allow" | "deny";
+            /** Kind */
+            kind: string;
+            /**
+             * Ms
+             * @default 0
+             */
+            ms: number;
+            /** Outcome */
+            outcome: string;
+            /** Policy Ids */
+            policy_ids: string[];
+            /** Tool */
+            tool: string;
+        };
+        /** AskRequest */
+        AskRequest: {
+            /** Question */
+            question: string;
+        };
+        /** AskResponse */
+        AskResponse: {
+            /** Answer */
+            answer: string;
+            /** Run Id */
+            run_id: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "agent" | "template";
+        };
+        /** AuditEntry */
+        AuditEntry: {
+            /** Actor */
+            actor: string;
+            /** Details */
+            details: {
+                [key: string]: unknown;
+            };
+            /** Event */
+            event: string;
+            /** Ts */
+            ts: string;
+        };
         /** BindingOut */
         BindingOut: {
             /**
@@ -260,6 +477,11 @@ export interface components {
             /** Case Id */
             case_id: string;
             claim: components["schemas"]["StoredClaim"];
+            /**
+             * Claims 30D
+             * @description reviewers: this customer's cases in the last 30 days
+             */
+            claims_30d?: number | null;
             /** Created At */
             created_at: string;
             decision?: components["schemas"]["CaseDecision"] | null;
@@ -267,7 +489,10 @@ export interface components {
             evidence_strength?: ("strong" | "moderate" | "weak") | null;
             /** Items */
             items?: components["schemas"]["CatalogItem"][];
-            /** Media */
+            /**
+             * Media
+             * @description playback and frame:{frame_id} -> 5-minute URL
+             */
             media?: {
                 [key: string]: string;
             };
@@ -283,8 +508,19 @@ export interface components {
              * @enum {string}
              */
             status: "queued" | "analyzing" | "ready" | "failed";
+            /**
+             * Step Marks
+             * @description reviewers: where each step starts
+             */
+            step_marks?: components["schemas"]["StepMark"][];
             /** Title */
             title: string;
+            /**
+             * Viewer Role
+             * @default customer
+             * @enum {string}
+             */
+            viewer_role: "customer" | "reviewer";
             /**
              * Waiting For Model Host
              * @default false
@@ -374,6 +610,16 @@ export interface components {
             full: boolean;
             /** Steps */
             steps: components["schemas"]["StepResult"][];
+        };
+        /** DecisionRequest */
+        DecisionRequest: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "replace" | "refund" | "more_info" | "decline";
+            /** Reason */
+            reason: string;
         };
         /**
          * EvidenceCheck
@@ -525,6 +771,36 @@ export interface components {
             token: string;
             user: components["schemas"]["UserOut"];
         };
+        /** MarkReadRequest */
+        MarkReadRequest: {
+            /**
+             * Ids
+             * @description empty marks all as read
+             */
+            ids?: string[];
+        };
+        /** NotificationList */
+        NotificationList: {
+            /** Items */
+            items: components["schemas"]["NotificationOut"][];
+            /** Unread */
+            unread: number;
+        };
+        /** NotificationOut */
+        NotificationOut: {
+            /** Body */
+            body: string;
+            /** Case Id */
+            case_id: string | null;
+            /** Created At */
+            created_at: string;
+            /** Kind */
+            kind: string;
+            /** Notification Id */
+            notification_id: string;
+            /** Read At */
+            read_at?: string | null;
+        };
         /** OrderDetail */
         OrderDetail: {
             /** Case Id */
@@ -634,12 +910,55 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** ReviewCaseSummary */
+        ReviewCaseSummary: {
+            /** Case Id */
+            case_id: string;
+            /** Claim All Good */
+            claim_all_good: boolean;
+            /** Claim Types */
+            claim_types: ("missing" | "wrong" | "damaged")[];
+            /** Claims 30D */
+            claims_30d: number;
+            /** Created At */
+            created_at: string;
+            /** Customer Name */
+            customer_name: string;
+            /** Decision */
+            decision?: ("replace" | "refund" | "more_info" | "decline") | null;
+            /** Evidence Strength */
+            evidence_strength?: ("strong" | "moderate" | "weak") | null;
+            /** Notice Sent At */
+            notice_sent_at?: string | null;
+            /** Order Id */
+            order_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "analyzing" | "ready" | "failed";
+            /** Title */
+            title: string;
+        };
         /** RiskSignal */
         RiskSignal: {
             /** Code */
             code: string;
             /** Detail */
             detail: string;
+        };
+        /** SendNoticeRequest */
+        SendNoticeRequest: {
+            /**
+             * Text
+             * @description the customer's edited notice; omit to send the draft as is
+             */
+            text?: string | null;
+        };
+        /** SendNoticeResponse */
+        SendNoticeResponse: {
+            /** Notice Sent At */
+            notice_sent_at: string;
         };
         /** SessionEventReceipt */
         SessionEventReceipt: {
@@ -699,6 +1018,19 @@ export interface components {
             /** Steps */
             steps: ("label" | "sealed" | "open" | "unpack" | "flatlay" | "empty_box")[];
         };
+        /** StepMark */
+        StepMark: {
+            /**
+             * Step
+             * @enum {string}
+             */
+            step: "label" | "sealed" | "open" | "unpack" | "flatlay" | "empty_box";
+            /**
+             * T
+             * @description seconds into playback.mp4
+             */
+            t: number;
+        };
         /** StepResult */
         StepResult: {
             /** Passed */
@@ -735,6 +1067,15 @@ export interface components {
             note?: string | null;
             /** Stated At */
             stated_at: string;
+        };
+        /** TraceOut */
+        TraceOut: {
+            /** Agent Runs */
+            agent_runs: components["schemas"]["AgentRunOut"][];
+            /** Audit */
+            audit: components["schemas"]["AuditEntry"][];
+            /** Audit Chain Ok */
+            audit_chain_ok: boolean;
         };
         /** UserOut */
         UserOut: {
@@ -874,6 +1215,150 @@ export interface operations {
             };
         };
     };
+    ask_api_cases__case_id__ask_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_api_cases__case_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseDecision"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_notice_api_cases__case_id__send_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendNoticeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SendNoticeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trace_api_cases__case_id__trace_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TraceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_api_health_get: {
         parameters: {
             query?: never;
@@ -914,6 +1399,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_media_api_media__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "image/jpeg": unknown;
+                    "video/mp4": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_notifications_api_notifications_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_read_api_notifications_read_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkReadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationList"];
                 };
             };
             /** @description Validation Error */
@@ -978,6 +1562,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_queue_api_review_cases_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewCaseSummary"][];
                 };
             };
             /** @description Validation Error */

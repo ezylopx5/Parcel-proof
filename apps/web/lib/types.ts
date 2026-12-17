@@ -27,3 +27,27 @@ export type ItemStatus = ItemResult["status"];
 export type ClaimOutcomeOut = S["ClaimOutcomeOut"];
 export type ClaimOutcome = ClaimOutcomeOut["outcome"];
 export type VerifyResponse = S["VerifyResponse"];
+export type EvidenceCheck = S["EvidenceCheck"];
+export type CaseDecision = S["CaseDecision"];
+export type DecisionAction = CaseDecision["action"];
+export type DecisionRequest = S["DecisionRequest"];
+export type StepMark = S["StepMark"];
+export type ReviewCaseSummary = S["ReviewCaseSummary"];
+export type NotificationOut = S["NotificationOut"];
+export type NotificationList = S["NotificationList"];
+export type TraceOut = S["TraceOut"];
+export type AgentRunOut = S["AgentRunOut"];
+export type AuditEntry = S["AuditEntry"];
+export type AskResponse = S["AskResponse"];
+export type SendNoticeResponse = S["SendNoticeResponse"];
+
+/** The evidence assistant's saved output (cases.agent_output_json). Customers get only the first four fields. */
+export type AgentOutput = {
+  customer_summary?: string;
+  suggestions?: string[];
+  followups?: { item_ids: string[]; reason: string }[];
+  source?: "agent" | "template";
+  reviewer_brief?: string[];
+  cited_statuses?: Record<string, string>;
+  run_id?: string;
+};

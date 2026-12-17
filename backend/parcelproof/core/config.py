@@ -39,6 +39,7 @@ class Settings:
     verifier: str
     agent: str
     cors_origins: list[str] = field(default_factory=list)
+    public_url: str = "http://localhost:3000"
     auth_token_ttl_s: int = 12 * 3600
     media_token_ttl_s: int = 300
 
@@ -73,6 +74,7 @@ def load_settings() -> Settings:
         verifier=env.get("VERIFIER", "modelhost"),
         agent=env.get("AGENT", "strands"),
         cors_origins=[o for o in env.get("PP_CORS_ORIGINS", "http://localhost:3000").split(",") if o],
+        public_url=env.get("PP_PUBLIC_URL", "http://localhost:3000").rstrip("/"),
     )
 
 

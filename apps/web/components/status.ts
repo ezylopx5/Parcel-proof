@@ -1,4 +1,6 @@
-import type { CaseStatus, ClaimOutcome, ItemStatus } from "@/lib/types";
+import type { CaseStatus, ClaimOutcome, DecisionAction, ItemStatus, Report, Step } from "@/lib/types";
+
+type EvidenceStrength = Report["evidence_strength"];
 
 export const CASE_STATUS: Record<CaseStatus, { label: string; tone: "info" | "good" | "warn" | "bad" }> = {
   queued: { label: "Waiting to analyse", tone: "info" },
@@ -30,4 +32,26 @@ export const OUTCOME: Record<ClaimOutcome, { label: string; tone: Tone }> = {
   supported: { label: "the footage agrees", tone: "good" },
   contradicted: { label: "the footage shows the item", tone: "warn" },
   unverified: { label: "can't be confirmed from the footage", tone: "neutral" },
+};
+
+export const DECISION: Record<DecisionAction, { label: string; tone: Tone }> = {
+  replace: { label: "Replacement approved", tone: "good" },
+  refund: { label: "Refund approved", tone: "good" },
+  more_info: { label: "More information requested", tone: "info" },
+  decline: { label: "Claim declined", tone: "warn" },
+};
+
+export const STRENGTH: Record<EvidenceStrength, { label: string; tone: Tone }> = {
+  strong: { label: "Strong evidence", tone: "good" },
+  moderate: { label: "Moderate evidence", tone: "info" },
+  weak: { label: "Weak evidence", tone: "warn" },
+};
+
+export const STEP_LABEL: Record<Step, string> = {
+  label: "Label",
+  sealed: "Sealed box",
+  open: "Opening",
+  unpack: "Unpacking",
+  flatlay: "Flat-lay",
+  empty_box: "Empty box",
 };

@@ -340,5 +340,110 @@ class CaseOut(BaseModel):
     decision: CaseDecision | None = None
     notice_draft: str | None = None
     notice_sent_at: str | None = None
-    media: dict[str, str] = Field(default_factory=dict)
+    media: dict[str, str] = Field(default_factory=dict, description="playback and frame:{frame_id} -> 5-minute URL")
     waiting_for_model_host: bool = False
+    viewer_role: Literal["customer", "reviewer"] = "customer"
+    step_marks: list[StepMark] = Field(default_factory=list, description="reviewers: where each step starts")
+    claims_30d: int | None = Field(default=None, description="reviewers: this customer's cases in the last 30 days")
+
+
+# ---------------------------------------------------------------- M4: reviewer, notices, notifications, trace
+
+
+class StepMark(BaseModel):
+    step: Step
+    t: float = Field(description="seconds into playback.mp4")
+
+
+class SendNoticeRequest(Strict):
+    text: str | None = Field(default=None, min_length=10, max_length=1500,
+                             description="the customer's edited notice; omit to send the draft as is")
+
+
+class SendNoticeResponse(BaseModel):
+    notice_sent_at: str
+
+
+class DecisionRequest(Strict):
+    action: DecisionAction
+    reason: str = Field(min_length=5, max_length=1000)
+
+
+class ReviewCaseSummary(BaseModel):
+    case_id: str
+    order_id: str
+    title: str
+    customer_name: str
+    status: CaseStatus
+    created_at: str
+    claim_all_good: bool
+    claim_types: list[ClaimType]
+    evidence_strength: EvidenceStrength | None = None
+    notice_sent_at: str | None = None
+    decision: DecisionAction | None = None
+    claims_30d: int
+
+
+class NotificationOut(BaseModel):
+    notification_id: str
+    case_id: str | None
+    kind: str
+    body: str
+    created_at: str
+    read_at: str | None = None
+
+
+class NotificationList(BaseModel):
+    unread: int
+    items: list[NotificationOut]
+
+
+class MarkReadRequest(Strict):
+    ids: list[str] = Field(default_factory=list, max_length=200, description="empty marks all as read")
+
+
+class AuditEntry(BaseModel):
+    ts: str
+    actor: str
+    event: str
+    details: dict
+
+
+class AgentToolCall(BaseModel):
+    kind: str
+    tool: str
+    action: str
+    decision: Literal["allow", "deny"]
+    policy_ids: list[str]
+    outcome: str
+    ms: int = 0
+
+
+class AgentRunOut(BaseModel):
+    run_id: str
+    kind: str
+    model_id: str | None
+    accepted: bool
+    fallback_reason: str | None
+    duration_ms: int | None
+    created_at: str
+    tool_calls: list[AgentToolCall]
+
+
+class TraceOut(BaseModel):
+    audit_chain_ok: bool
+    audit: list[AuditEntry]
+    agent_runs: list[AgentRunOut]
+
+
+class AskRequest(Strict):
+    question: str = Field(min_length=3, max_length=500)
+
+
+class AskResponse(BaseModel):
+    answer: str
+    source: Literal["agent", "template"]
+    run_id: str
+
+
+CaseOut.model_rebuild()
