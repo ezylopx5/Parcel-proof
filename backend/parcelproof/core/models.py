@@ -194,6 +194,7 @@ class CaseOut(BaseModel):
     title: str
     status: CaseStatus
     created_at: str
+    items: list[CatalogItem] = Field(default_factory=list)  # what the order should contain
     claim: StoredClaim
     evidence_strength: EvidenceStrength | None = None
     report: dict | None = None

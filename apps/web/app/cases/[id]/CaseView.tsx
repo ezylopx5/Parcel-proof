@@ -53,7 +53,11 @@ export function CaseView() {
             <Card className="flex items-center gap-3">
               <span className="h-5 w-5 flex-none animate-spin rounded-full border-2 border-slate-300 border-t-brand" />
               <p className="text-[15px]">
-                Checking every item in your recording. This page updates by itself.
+                {kase.waiting_for_model_host
+                  ? "Analysis is waiting for the model host. It starts by itself as soon as the host is back."
+                  : kase.status === "analyzing"
+                    ? "Checking every item in your recording. This page updates by itself."
+                    : "Your recording is saved and queued for analysis. This page updates by itself."}
               </p>
             </Card>
           )}
@@ -69,7 +73,10 @@ export function CaseView() {
               <ul className="mt-2 space-y-1 text-[15px]">
                 {(kase.claim.items ?? []).map((i) => (
                   <li key={i.item_id}>
-                    <span className="font-medium">{i.item_id}</span>: {i.type}
+                    <span className="font-medium">
+                      {kase.items?.find((it) => it.item_id === i.item_id)?.name ?? i.item_id}
+                    </span>
+                    : {i.type}
                   </li>
                 ))}
                 {kase.claim.note && <li className="text-muted">“{kase.claim.note}”</li>}

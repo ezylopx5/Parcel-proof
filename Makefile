@@ -1,6 +1,6 @@
 PY := backend/.venv/bin/python
 
-.PHONY: setup keys seed test lint api worker web web-prod dev lan types e2e inspect clean-data
+.PHONY: setup keys seed test lint api worker analyse web web-prod dev lan types e2e inspect clean-data
 
 setup:            ## create the Python venv and install the web app
 	cd backend && uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e ".[dev]"
@@ -23,6 +23,9 @@ api:              ## FastAPI on localhost:8000
 
 worker:           ## analysis worker (calls the Colab model host)
 	cd backend && .venv/bin/python -m parcelproof.worker
+
+analyse:          ## run the pipeline on one case and print the summary: make analyse [CASE=id] [STUB=1]
+	cd backend && .venv/bin/python -m parcelproof.worker.run_local $(CASE) $(if $(STUB),--stub,)
 
 web:              ## Next.js on 0.0.0.0:3000 (reachable from the phone)
 	cd apps/web && npm run dev -- --hostname 0.0.0.0 --port 3000

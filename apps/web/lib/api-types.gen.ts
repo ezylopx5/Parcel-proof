@@ -230,6 +230,8 @@ export interface components {
             decision?: components["schemas"]["CaseDecision"] | null;
             /** Evidence Strength */
             evidence_strength?: ("strong" | "moderate" | "weak") | null;
+            /** Items */
+            items?: components["schemas"]["CatalogItem"][];
             /** Media */
             media?: {
                 [key: string]: string;

@@ -52,10 +52,10 @@ export function stepSpecs(cfg: CaptureConfig): Record<Step, StepSpec> {
     },
     empty_box: {
       title: "Empty box",
-      prompt: "Show the inside of the empty box and the packing.",
+      prompt: "Show the inside of the empty box and the packing. Hold still for a photo.",
       minSeconds: 3,
-      hints: [],
-      stills: 0,
+      hints: ["still", "dark", "blur"],
+      stills: 1,
     },
   };
 }

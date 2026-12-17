@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start the API (localhost:8000), the worker (once it exists) and the web app (0.0.0.0:3000) together.
+# Start the API (localhost:8000), the analysis worker and the web app (0.0.0.0:3000) together.
 # Ctrl-C stops all of them. PROD=1 serves a production build (next build + next start) instead of next dev.
 set -euo pipefail
 cd "$(dirname "$0")/.."

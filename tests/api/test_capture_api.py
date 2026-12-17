@@ -208,6 +208,8 @@ def test_finalize_locks_the_claim(client, asha, ravi, meera):
     assert case.status_code == 200
     assert case.json()["status"] == "queued"
     assert case.json()["claim"]["items"] == [{"item_id": "mug", "type": "missing"}]
+    assert "mug" in {i["item_id"] for i in case.json()["items"]}
+    assert case.json()["waiting_for_model_host"] is False
     assert client.get(f"/api/cases/{case_id}", headers=ravi).status_code == 403
     assert client.get(f"/api/cases/{case_id}", headers=meera).status_code == 200
 

@@ -140,6 +140,13 @@
       ],
       "title": "Evidence Strength"
      },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/CatalogItem"
+      },
+      "title": "Items",
+      "type": "array"
+     },
      "media": {
       "additionalProperties": {
        "type": "string"

@@ -2,6 +2,29 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
+## M2: analysis worker (17 Dec 2026, in progress)
+
+**Done**
+- `worker/main.py`: leased jobs (15 min lease, stale leases reclaimed), 3 attempts with back-off, then the case is marked failed with an audit entry. If the model host is down, the job waits and retries every 30 s without using up an attempt; the case page says so (`waiting_for_model_host`). `python -m parcelproof.worker` (`make worker`), `make analyse CASE=… [STUB=1]` for one case.
+- Seal (`pipeline/ledger.py`): every chunk re-hashed against the ledger, missing seq numbers, chain head recomputed, arrival gaps within a segment, interruptions, and the pace check (wall time ≥ media time − 5 s).
+- Assemble: each segment's chunks joined into a write-once original under `evidence/`, plus one `playback.mp4` (H.264, all segments in order) under `derived/`.
+- Frames: 2 fps, scored for brightness and sharpness, DCT perceptual hash to drop near-duplicates, capped per step and in total (flat-lay and empty box first, at least 2 per step). Stills are always kept.
+- Coverage per step (recorded, skipped, usable frames, stills, passed and why not); `full` needs both the flat-lay and the empty box.
+- Detection through the model host (`providers/modelhost_client.py`): one prompt built from the expected items' phrases, batches of 8, results cached per image and query, labels mapped back to items, thresholds, too-large boxes dropped, NMS per item. A stub detector for tests and offline runs.
+- Annotated stills: flat-lay stills and each item's best frame, boxes drawn in the candidate colour (they become green or red once M3 verifies them).
+- The case page shows item names instead of IDs, and says "queued" until the worker starts.
+- Tests: 74 pytest (16 new: phash, frame selection, coverage, label matching, NMS, a full pipeline run on a generated two-segment capture, tamper checks for a changed byte and a deleted ledger row, and the worker's lease, retry and wait rules).
+
+**Checked on the phone recording** (case `01MA1E3SCBMR83DR7AM6QWAQM2`, stub detector): all 70 chunks re-hash, no gaps, pace ok (wall 150.2 s vs media 150.0 s), 300 frames decoded, 40 kept plus 4 stills, coverage full. About 12 s in all, 9 s of it building `playback.mp4`.
+
+**Decisions**
+- *The blur threshold stays at 60.* The empty-box frames scored a median of 26, and looking at them showed real motion blur, so the metric was right. Instead the empty-box step now asks the user to hold still and takes one automatic still, like the label step.
+- *Arrival-gap threshold raised from 6 s to 10 s.* On the phone hotspot, the label still uploaded between two video chunks and made an honest 6.3 s gap. 10 s still catches a pause in the recording, and the pace check covers the rest.
+- *The case stays "analyzing" after M2.* It becomes "ready" only when M3 writes the signed report, so the customer never sees a half-finished result.
+
+**Next**
+- Run Grounding DINO on the Colab model host against the phone recording and check the boxes (needs the user to start Colab). Then tag `m2`.
+
 ## M1: capture flow (17 Dec 2026)
 
 **Done**
