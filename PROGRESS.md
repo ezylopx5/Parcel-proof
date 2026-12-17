@@ -13,7 +13,9 @@ The coding agent's log: what's done, what's next, blockers, and decisions with r
 - Tools: `scripts/dev.sh`, `scripts/lan_url.sh`, `scripts/inspect_case.py` (`make inspect`), `e2e/capture-smoke.mjs` (`make e2e`).
 - Tests: 58 pytest (10 new API tests, including checksum mismatch, seq conflict, write-once, claim lock, the late-chunk race and the ledger migration). Browser smoke test passes in Chrome 159 with a fake camera: six steps with one interruption and one skip, claim, case page.
 
-**M1 check (browser, fake camera):** case `01MA1B07GVC0A78JH4J1BJKZ0C`: 16 chunks (13 video, 3 stills) with seq 0..15 and no gaps; every file re-hashes to its ledger value; two segments, each joining into valid H.264 (6.94 s and 16.93 s, matching the client offsets to within 70 ms); full event timeline including the interruption and the skip; locked claim and a queued job. **The same check on the Android phone is still to do (needs the user).**
+**M1 check (browser, fake camera):** case `01MA1B07GVC0A78JH4J1BJKZ0C`: 16 chunks (13 video, 3 stills) with seq 0..15 and no gaps; every file re-hashes to its ledger value; two segments, each joining into valid H.264 (6.94 s and 16.93 s, matching the client offsets to within 70 ms); full event timeline including the interruption and the skip; locked claim and a queued job.
+
+**M1 check (Android phone, Chrome, 17 Dec 12:52 IST): passed.** Case `01MA1E3SCBMR83DR7AM6QWAQM2`: a 2:30 guided recording, 70 chunks (66 video, 4 stills) with seq 0..69 and no gaps, 32.9 MB; every file re-hashes to its ledger value; the segment joins into valid H.264 720×1280 (149.97 s vs the client's stop offset of 150.04 s); stills tagged label 1, flat-lay 3; all six step events. A video chunk arrived about every 2.3 s, so the keyframe option works on the phone's encoder too. The campus Wi-Fi blocked phone-to-Mac traffic (client isolation); the phone's hotspot worked, as ADR-008 planned.
 
 **Decisions**
 - *Keyframe every 2 s* (`videoKeyFrameIntervalDuration`). Chrome's MP4 muxer only closes a fragment at a keyframe, so with the default GOP each "2 s" chunk was about 6 s long (3 chunks for 7 s). With the option: one chunk about every 1.9 s, which keeps the "chunks reach the server before the next ones are recorded" property and the 6 s gap threshold meaningful.
@@ -27,8 +29,11 @@ The coding agent's log: what's done, what's next, blockers, and decisions with r
 **Next (M2)**
 - Worker loop with leased jobs; seal (re-hash, gaps, chain, pace check); assemble originals and `playback.mp4`; frames at 2 fps with quality scores and DCT phash; coverage; model-host detection client; annotated stills.
 
+**Found in the phone test, to fix with the report page (M3/M4)**
+- The case page lists claim items by ID ("charger") instead of name ("wall charger").
+- "Checking every item…" shows while the case is only queued; it should say it is waiting until the worker starts.
+
 **Needs the user**
-- Phone test: on the Mac run `PROD=1 make dev`, then follow what `make lan` prints (Chrome flag on the phone, open the URL). Record one guided unboxing; then `make inspect` on the Mac should print `OK`.
 - Create the GitHub repo and send its URL so the local commits can be pushed.
 
 ## M0: scaffold and spikes (17 Dec 2026)
