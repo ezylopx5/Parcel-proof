@@ -87,7 +87,7 @@ function Result({ checks, manifest, report }: { checks: Check[]; manifest: Manif
     <>
       <div
         role="status"
-        className={`relative overflow-hidden rounded-2xl p-5 ${
+        className={`relative rounded-2xl p-5 ${
           failed.length
             ? "bg-rose-600 text-white"
             : ok
@@ -95,7 +95,7 @@ function Result({ checks, manifest, report }: { checks: Check[]; manifest: Manif
               : "bg-amber-100 text-amber-900"
         }`}
       >
-        {ok && <PineArt className="absolute -bottom-1 right-3 hidden h-20 w-14 winter:block" />}
+        {ok && <PineArt className="absolute bottom-0 right-3 hidden h-20 w-14 winter:block" />}
         <p className="flex items-center gap-2 text-xl font-bold">
           {ok && (
             <span aria-hidden className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-brand text-base text-on-brand winter:bg-white winter:text-emerald-700">
