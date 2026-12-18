@@ -1,6 +1,6 @@
 PY := backend/.venv/bin/python
 
-.PHONY: setup keys seed test lint api worker analyse verify tamper golden labels e2e-verify e2e-review web web-prod dev lan types e2e inspect clean-data
+.PHONY: setup keys seed test lint api worker analyse verify tamper golden labels e2e-verify e2e-review web web-prod dev lan types e2e inspect cleanup clean-data
 
 setup:            ## create the Python venv and install the web app
 	cd backend && uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e ".[dev]"
@@ -19,7 +19,7 @@ lint:
 	cd backend && .venv/bin/ruff check parcelproof ../tests ../scripts
 
 api:              ## FastAPI on localhost:8000
-	cd backend && .venv/bin/uvicorn parcelproof.api.main:app --host 127.0.0.1 --port 8000
+	cd backend && .venv/bin/uvicorn parcelproof.api.main:app --host 127.0.0.1 --port 8000 --no-access-log
 
 worker:           ## analysis worker (calls the Colab model host)
 	cd backend && .venv/bin/python -m parcelproof.worker
@@ -67,6 +67,9 @@ dev:              ## api + worker + web together
 
 lan:              ## print the URL to open on the phone
 	scripts/lan_url.sh
+
+cleanup:          ## retention: list (or with APPLY=1 delete) cases past 30 days and unfinished sessions past a day
+	backend/.venv/bin/python scripts/cleanup.py $(if $(APPLY),--apply,)
 
 clean-data:       ## delete derived media only (evidence and DB are kept)
 	rm -rf data/derived

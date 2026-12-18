@@ -245,3 +245,16 @@ def test_late_chunk_after_finalize_is_not_ledgered(client, asha):
     from parcelproof.core import storage
 
     assert not storage.chunk_path(sid, 0, "mp4").exists()
+
+
+def test_login_is_throttled_per_email(client):
+    from parcelproof.api.routers import auth
+
+    auth._failures.clear()
+    bad = {"email": "ravi@demo.parcelproof", "password": "wrong-password"}
+    codes = [client.post("/api/auth/login", json=bad).status_code for _ in range(auth.MAX_FAILURES + 1)]
+    assert codes == [401] * auth.MAX_FAILURES + [429]
+    assert client.post("/api/auth/login", json={**bad, "password": PASSWORD}).status_code == 429  # still locked
+    assert client.post("/api/auth/login", json={"email": "asha@demo.parcelproof", "password": PASSWORD}).status_code == 200
+    auth._failures.clear()
+    assert client.post("/api/auth/login", json={**bad, "password": PASSWORD}).status_code == 200

@@ -16,7 +16,7 @@ if [ -z "${PP_PUBLIC_URL:-}" ]; then
   [ -n "${ip:-}" ] && export PP_PUBLIC_URL="http://$ip:3000"
 fi
 
-(cd backend && exec .venv/bin/uvicorn parcelproof.api.main:app --host 127.0.0.1 --port 8000) &
+(cd backend && exec .venv/bin/uvicorn parcelproof.api.main:app --host 127.0.0.1 --port 8000 --no-access-log) &
 pids+=($!)
 
 if [ -f backend/parcelproof/worker/__main__.py ]; then
