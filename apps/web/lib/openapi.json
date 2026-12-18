@@ -172,6 +172,17 @@
       "title": "Actor",
       "type": "string"
      },
+     "actor_label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Actor Label"
+     },
      "details": {
       "additionalProperties": true,
       "title": "Details",
@@ -2135,10 +2146,20 @@
      "audit_chain_ok": {
       "title": "Audit Chain Ok",
       "type": "boolean"
+     },
+     "case_chain_ok": {
+      "title": "Case Chain Ok",
+      "type": "boolean"
+     },
+     "off_chain": {
+      "title": "Off Chain",
+      "type": "integer"
      }
     },
     "required": [
      "audit_chain_ok",
+     "case_chain_ok",
+     "off_chain",
      "audit",
      "agent_runs"
     ],

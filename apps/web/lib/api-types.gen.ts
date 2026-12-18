@@ -443,6 +443,8 @@ export interface components {
         AuditEntry: {
             /** Actor */
             actor: string;
+            /** Actor Label */
+            actor_label?: string | null;
             /** Details */
             details: {
                 [key: string]: unknown;
@@ -1176,6 +1178,10 @@ export interface components {
             audit: components["schemas"]["AuditEntry"][];
             /** Audit Chain Ok */
             audit_chain_ok: boolean;
+            /** Case Chain Ok */
+            case_chain_ok: boolean;
+            /** Off Chain */
+            off_chain: number;
         };
         /** UserOut */
         UserOut: {

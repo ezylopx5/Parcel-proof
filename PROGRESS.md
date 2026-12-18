@@ -2,6 +2,16 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
+## After M6: trace panel fixes and winter screenshots (19 Dec 2026)
+
+**Done**
+- The reviewer's trace panel checked the whole audit log, so five entries forked on 18 Dec (two requests at once, before the atomic append in ae9397e) showed "Audit chain broken" on every case. `db.audit_chain_status` now follows the chain from the newest entry back to genesis and reports per case; all seven test cases are intact, and the panel says how many entries elsewhere are off the chain. An edit anywhere on the chain still fails every case. Tests: fork, a case's own entry off the chain, tampering, empty log.
+- Phone layout: tool calls stack on small screens and nothing runs past the card; repeated audit lines collapse into one with a count (`lib/audit.ts`, tested); people show by name instead of user ID.
+- README images of the heater report, heater review and trace panel retaken in the winter theme. Write-up limitations mention the five off-chain entries.
+
+**Decisions**
+- The forked entries stay: the log is append-only, and rewriting it would defeat its purpose.
+
 ## After M6: the pages on Vercel (19 Dec 2026)
 
 **Done**

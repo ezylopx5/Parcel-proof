@@ -423,6 +423,7 @@ class MarkReadRequest(Strict):
 class AuditEntry(BaseModel):
     ts: str
     actor: str
+    actor_label: str | None = None  # a person's display name; None for the worker, agent and system
     event: str
     details: dict
 
@@ -449,7 +450,9 @@ class AgentRunOut(BaseModel):
 
 
 class TraceOut(BaseModel):
-    audit_chain_ok: bool
+    audit_chain_ok: bool  # the whole log is one unbroken chain
+    case_chain_ok: bool  # every audit row of this case is on the chain from the newest row back to genesis
+    off_chain: int  # rows elsewhere in the log that are not on that chain
     audit: list[AuditEntry]
     agent_runs: list[AgentRunOut]
 

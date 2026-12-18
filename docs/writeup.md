@@ -211,6 +211,10 @@ the reviewer flow. Web unit tests cover the one-line answer at the top of the re
   means more cases go to a person.
 - **Local key trust:** the signing key lives on the laptop that runs the app.
 - **The model host** depends on a Colab session being up. Without it, cases wait in the queue.
+- **Five audit entries are off the chain** in the test database. Before a fix on 18 Dec, two requests at the
+  same moment could both chain onto the same entry. The log is append-only, so they stay. The reviewer page
+  checks each case's entries against the chain from the newest entry back to the first; none of the five
+  belong to a case.
 
 ## 9. What's next
 

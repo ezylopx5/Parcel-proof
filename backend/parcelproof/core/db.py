@@ -7,7 +7,7 @@ import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from parcelproof.core.config import settings
 from parcelproof.core.crypto import sha256_hex
@@ -107,14 +107,44 @@ def _append_audit(conn: sqlite3.Connection, actor: str, event: str, details: dic
     return digest
 
 
+def _audit_digest(r: sqlite3.Row, prev_hash: str) -> str:
+    return sha256_hex(f"{prev_hash}|{r['case_id'] or ''}|{r['ts']}|{r['actor']}|{r['event']}|{r['details_json']}".encode())
+
+
 def verify_audit_chain(conn: sqlite3.Connection) -> tuple[bool, int | None]:
     """Recomputes the whole chain. Returns (ok, first_bad_id)."""
     prev_hash = AUDIT_GENESIS
     for r in conn.execute("SELECT * FROM audit ORDER BY id"):
-        expected = sha256_hex(
-            f"{prev_hash}|{r['case_id'] or ''}|{r['ts']}|{r['actor']}|{r['event']}|{r['details_json']}".encode()
-        )
-        if r["prev_hash"] != prev_hash or r["hash"] != expected:
+        if r["prev_hash"] != prev_hash or r["hash"] != _audit_digest(r, prev_hash):
             return False, r["id"]
         prev_hash = r["hash"]
     return True, None
+
+
+class ChainStatus(NamedTuple):
+    log_ok: bool  # the whole log is one unbroken chain (verify_audit_chain)
+    case_ok: bool  # every row of the case is on the chain from the newest row back to genesis
+    off_chain: int  # rows of the log that are not on that chain
+
+
+def audit_chain_status(conn: sqlite3.Connection, case_id: str) -> ChainStatus:
+    """Follows the chain from the newest row back to genesis, checking every hash on the way.
+
+    A row left off that chain was either edited or lost a race (before the append became atomic, two requests
+    at once could chain onto the same row). A case is intact only when the walk reaches genesis and every row
+    of the case is on it, so an edit anywhere on the chain still fails every case."""
+    rows = conn.execute("SELECT * FROM audit ORDER BY id").fetchall()
+    log_ok = verify_audit_chain(conn)[0]
+    by_hash = {r["hash"]: r for r in rows}
+    on_chain: set[int] = set()
+    reached_genesis = not rows
+    r = rows[-1] if rows else None
+    while r is not None and r["hash"] == _audit_digest(r, r["prev_hash"]):
+        on_chain.add(r["id"])
+        if r["prev_hash"] == AUDIT_GENESIS:
+            reached_genesis = True
+            break
+        prev = by_hash.get(r["prev_hash"])
+        r = prev if prev is not None and prev["id"] < r["id"] else None
+    case_rows = {x["id"] for x in rows if x["case_id"] == case_id}
+    return ChainStatus(log_ok, reached_genesis and case_rows <= on_chain, len(rows) - len(on_chain))

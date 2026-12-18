@@ -75,8 +75,8 @@ graph LR
 ## Example: a room heater
 
 <p align="center">
-  <img src="docs/images/heater-report.png" width="270" alt="Evidence report for a room heater: the footage shows the manual that was claimed missing">
-  <img src="docs/images/heater-review.png" width="520" alt="Reviewer case page: claim contradicted, weak evidence, timeline marks, the Strands agent's brief">
+  <img src="docs/images/heater-report.png" width="270" alt="Evidence report for a room heater: the footage shows the manual that was claimed missing, winter theme">
+  <img src="docs/images/heater-review.png" width="520" alt="Reviewer case page: claim contradicted, weak evidence, timeline marks, the Strands agent's brief, winter theme">
 </p>
 
 An order for an **Usha 2 Rod Quartz Room Heater** should contain the heater and its instruction manual. The claim
@@ -104,7 +104,7 @@ says the manual is missing.
   the actions Cedar denied the agent:
 
 <p align="center">
-  <img src="docs/images/trace.png" width="820" alt="Access and agent trace: Cedar denies the agent Decide, SendNotice and SetItemStatus">
+  <img src="docs/images/trace.png" width="820" alt="Access and agent trace: Cedar denies the agent Decide, SendNotice and SetItemStatus, winter theme">
 </p>
 
 Both are AWS open source and run locally. No AWS account or paid service is used: the app runs on a laptop and the

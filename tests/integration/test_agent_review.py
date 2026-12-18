@@ -204,7 +204,10 @@ def test_trace_and_ask(api):
     c, h, case_id = api
     assert c.get(f"/api/cases/{case_id}/trace", headers=h["asha"]).status_code == 403
     t = c.get(f"/api/cases/{case_id}/trace", headers=h["meera"]).json()
-    assert t["audit_chain_ok"] and t["agent_runs"]
+    assert t["audit_chain_ok"] and t["case_chain_ok"] and t["off_chain"] == 0 and t["agent_runs"]
+    labels = {a["actor_label"] for a in t["audit"] if a["actor"].startswith("User::")}
+    assert "Meera Shah (WarmHome reviewer)" in labels  # people by name, not by ID
+    assert all(a["actor_label"] is None for a in t["audit"] if not a["actor"].startswith("User::"))
     assert any(a["event"] == "agent_authz" and a["details"]["action"] == "Decide" and a["details"]["decision"] == "deny"
                for a in t["audit"])
     assert c.post(f"/api/cases/{case_id}/ask", json={"question": "Was the cable seen?"}, headers=h["asha"]).status_code == 403

@@ -91,16 +91,22 @@ def trace(case_id: str, conn: Conn, user: CurrentUser) -> TraceOut:
     """Who and what touched this case: Cedar decisions, the pipeline, the agent's tool calls and denials."""
     case = load_case(conn, case_id)
     require(conn, user, "ViewRiskSignals", ("Case", case_id), [authz.case_entity(case)], case_id=case_id)
-    ok, _ = db.verify_audit_chain(conn)
-    audit = [AuditEntry(ts=a["ts"], actor=a["actor"], event=a["event"], details=db.loads(a["details_json"], {}))
-             for a in db.rows(conn, "SELECT * FROM audit WHERE case_id=? ORDER BY id DESC LIMIT 200", (case_id,))]
+    chain = db.audit_chain_status(conn, case_id)
+    rows = db.rows(conn, "SELECT * FROM audit WHERE case_id=? ORDER BY id DESC LIMIT 200", (case_id,))
+    user_ids = sorted({a["actor"].removeprefix("User::") for a in rows if a["actor"].startswith("User::")})
+    names = {u["user_id"]: u["display_name"] for u in db.rows(
+        conn, f"SELECT user_id, display_name FROM users WHERE user_id IN ({','.join('?' * len(user_ids))})", tuple(user_ids))}
+    audit = [AuditEntry(ts=a["ts"], actor=a["actor"], event=a["event"], details=db.loads(a["details_json"], {}),
+                        actor_label=names.get(a["actor"].removeprefix("User::")) if a["actor"].startswith("User::") else None)
+             for a in rows]
     runs = [AgentRunOut(run_id=r["run_id"], kind=r["kind"], model_id=r["model_id"], accepted=bool(r["accepted"]),
                         fallback_reason=r["fallback_reason"], duration_ms=r["duration_ms"], created_at=r["created_at"],
                         tool_calls=[AgentToolCall(**{k: t.get(k) for k in AgentToolCall.model_fields if k in t})
                                     for t in db.loads(r["tool_calls_json"], [])])
             for r in db.rows(conn, "SELECT * FROM agent_runs WHERE case_id=? ORDER BY created_at DESC LIMIT 20",
                              (case_id,))]
-    return TraceOut(audit_chain_ok=ok, audit=audit, agent_runs=runs)
+    return TraceOut(audit_chain_ok=chain.log_ok, case_chain_ok=chain.case_ok, off_chain=chain.off_chain,
+                    audit=audit, agent_runs=runs)
 
 
 @router.post("/cases/{case_id}/ask", response_model=AskResponse)

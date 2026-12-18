@@ -8,6 +8,7 @@ import { ProductCheck } from "@/components/ProductCheck";
 import { CASE_STATUS, DECISION, ITEM_STATUS, OUTCOME, STEP_LABEL, STRENGTH, capitalise, formatTime } from "@/components/status";
 import { Badge, Button, Card, Notice, Spinner } from "@/components/ui";
 import { api, errorText } from "@/lib/api";
+import { groupRepeats } from "@/lib/audit";
 import { useAuth } from "@/lib/auth";
 import { claimVerdict, type Tone } from "@/lib/verdict";
 import type {
@@ -543,8 +544,8 @@ function TracePanel({ caseId, refreshKey }: { caseId: string; refreshKey: number
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold">Access and agent trace</p>
         {trace && (
-          <Badge tone={trace.audit_chain_ok ? "good" : "bad"}>
-            {trace.audit_chain_ok ? "Audit hash chain intact" : "Audit chain broken"}
+          <Badge tone={trace.case_chain_ok ? "good" : "bad"}>
+            {trace.audit_chain_ok ? "Audit hash chain intact" : trace.case_chain_ok ? "Audit trail intact" : "Audit chain broken"}
           </Badge>
         )}
       </div>
@@ -552,9 +553,16 @@ function TracePanel({ caseId, refreshKey }: { caseId: string; refreshKey: number
         Every request and every agent tool call is checked by Cedar (policies/parcelproof.cedar). The evidence
         assistant is a Strands agent.
       </p>
+      {trace && !trace.audit_chain_ok && trace.case_chain_ok && (
+        <p className="mt-1 text-xs text-muted">
+          Every entry for this case is on the hash chain. {trace.off_chain} other{" "}
+          {trace.off_chain === 1 ? "entry" : "entries"} in the log {trace.off_chain === 1 ? "is" : "are"} not; none
+          belong to this case.
+        </p>
+      )}
       {error && <Notice>{error}</Notice>}
       {trace && (
-        <div className="mt-3 grid gap-4 lg:grid-cols-2">
+        <div className="mt-3 grid gap-4 lg:grid-cols-2 [&>div]:min-w-0">
           <div>
             <p className="text-sm font-semibold">Strands agent runs</p>
             {trace.agent_runs.length === 0 && <p className="text-sm text-muted">No runs yet.</p>}
@@ -568,7 +576,22 @@ function TracePanel({ caseId, refreshKey }: { caseId: string; refreshKey: number
                   </span>
                 </div>
                 {r.fallback_reason && <p className="mt-1 text-xs text-amber-800 winter:text-amber-300">Why: {r.fallback_reason}</p>}
-                <table className="mt-2 w-full text-left text-xs [&_td]:pr-2 [&_th]:pr-2">
+                <ul className="mt-2 divide-y divide-line text-xs sm:hidden">
+                  {r.tool_calls.map((t, n) => (
+                    <li key={n} className="py-1.5">
+                      <p className="font-medium wrap-anywhere">{t.kind === "permission_check" ? <em>check only</em> : t.tool}</p>
+                      <p className="mt-0.5">
+                        {t.action} ·{" "}
+                        <span className={t.decision === "allow" ? "text-emerald-700 winter:text-emerald-300" : "font-semibold text-rose-700 winter:text-rose-300"}>
+                          {t.decision}
+                          {t.outcome !== "ok" && t.outcome !== "checked" ? ` (${t.outcome})` : ""}
+                        </span>{" "}
+                        <span className="font-mono text-[10px] text-muted wrap-anywhere">[{t.policy_ids.join(", ")}]</span>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+                <table className="mt-2 hidden w-full text-left text-xs sm:table [&_td]:pr-2 [&_th]:pr-2">
                   <thead className="text-muted">
                     <tr>
                       <th className="py-1 font-normal">Tool</th>
@@ -597,8 +620,8 @@ function TracePanel({ caseId, refreshKey }: { caseId: string; refreshKey: number
           <div>
             <p className="text-sm font-semibold">Audit log (newest first)</p>
             <ul className="mt-2 max-h-[28rem] space-y-1 overflow-y-auto text-xs">
-              {trace.audit.map((a, n) => (
-                <AuditLine key={n} a={a} />
+              {groupRepeats(trace.audit).map((g, n) => (
+                <AuditLine key={n} a={g.entry} count={g.count} oldest={g.oldest} />
               ))}
             </ul>
           </div>
@@ -608,17 +631,23 @@ function TracePanel({ caseId, refreshKey }: { caseId: string; refreshKey: number
   );
 }
 
-function AuditLine({ a }: { a: AuditEntry }) {
+function AuditLine({ a, count, oldest }: { a: AuditEntry; count: number; oldest: string }) {
   const d = a.details as Record<string, unknown>;
   const decision = typeof d.decision === "string" ? d.decision : null;
   const policies = (d.policies ?? d.policy_ids) as string[] | undefined;
   return (
-    <li className="rounded-lg bg-sunken px-2 py-1">
-      <span className="text-muted">{formatTime(a.ts)}</span> <span className="font-mono">{a.actor}</span>{" "}
+    <li className="rounded-lg bg-sunken px-2 py-1 wrap-anywhere">
+      <span className="text-muted">{formatTime(a.ts)}</span>{" "}
+      {a.actor_label ? <span className="font-medium">{a.actor_label}</span> : <span className="font-mono">{a.actor}</span>}{" "}
       <span className="font-medium">{a.event}</span>
       {typeof d.action === "string" && <> · {d.action}</>}
       {decision && <span className={decision === "allow" ? " text-emerald-700 winter:text-emerald-300" : " font-semibold text-rose-700 winter:text-rose-300"}> → {decision}</span>}
       {policies && policies.length > 0 && <span className="font-mono text-[10px] text-muted"> [{policies.join(", ")}]</span>}
+      {count > 1 && (
+        <span className="text-muted" title={`${count} times, from ${formatTime(oldest)}`}>
+          {" "}· ×{count} since {formatTime(oldest)}
+        </span>
+      )}
     </li>
   );
 }
