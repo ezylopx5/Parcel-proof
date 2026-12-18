@@ -8,10 +8,13 @@ footage contradicts, without ever calling anyone a fraud.
 Built for WeMakeDevs Winter Hacks (17–20 Dec 2026) · [Write-up](docs/writeup.md) · Demo video: *coming soon*
 
 <p align="center">
-  <img src="docs/images/start.png" width="250" alt="Before you start: the six guided steps">
-  <img src="docs/images/report.png" width="250" alt="Evidence report: the footage backs your claim">
-  <img src="docs/images/verify.png" width="250" alt="Verify page: the signature checks out">
+  <img src="docs/images/start.png" width="250" alt="Before you start: the six guided steps, winter theme">
+  <img src="docs/images/report.png" width="250" alt="Evidence report: the footage backs your claim, winter theme">
+  <img src="docs/images/verify.png" width="250" alt="Verify page: the signature checks out, winter theme">
 </p>
+
+The **Winter theme** switch in the top bar turns the snow on and off; off gives the
+[normal look](docs/images/report-normal.png). The phone remembers the choice.
 
 ## The problem
 

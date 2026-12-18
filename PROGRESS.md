@@ -2,6 +2,20 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
+## After M6: winter theme and a new normal look (18 Dec 2026)
+
+**Done**
+- A **Winter theme** switch (top bar on every page, plus login and Verify). Off: the normal look, navy top bar, orange buttons and card icons. On: night sky, stars, snowfall, mountains with pines and a lit cabin, fairy lights along the top, frosted cards with snow caps, glowing blue buttons. Both follow the user's mockups.
+- The choice is remembered on the device (`localStorage` "pp-theme") and applied by a small head script before the first paint, so a saved winter choice never flashes the normal look. Blocked storage still lets the switch work for the visit. Logic and script tested in `lib/theme.test.mjs`.
+- Colours are theme values in `globals.css`, swapped under `data-theme="winter"`; a `winter:` variant covers tinted surfaces. Recording stays a plain camera view (it covers all decoration), and snow and lights stand still when the phone asks for reduced motion.
+
+**Decisions**
+- No Amazon logo marks (the smile arrow and swoosh in the normal-look mockup): plain open-box drawings instead, so the app never looks like an official Amazon product.
+- Normal look: orange is the brand and the "footage backs your claim" colour, so "the footage shows something different" uses rose; winter uses green and amber.
+- The mockup's Orders / Reports / Help links aren't added: those pages don't exist.
+
+**Checked**: web unit tests 18/18, tsc and eslint clean, `next build`, capture e2e on a throwaway database, browser checks (switch, reload without flash, blocked storage, reduced motion, decoration never takes taps, camera covers it), 168 pytest.
+
 ## After M6: a friendlier interface and a clean README (18 Dec 2026)
 
 **Done**
