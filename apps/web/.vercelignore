@@ -1,0 +1,6 @@
+.next
+node_modules
+e2e
+tsconfig.tsbuildinfo
+.DS_Store
+.env*

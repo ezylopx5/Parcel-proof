@@ -2,6 +2,15 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
+## After M6: the pages on Vercel (19 Dec 2026)
+
+**Done**
+- `apps/web` deployed to Vercel (project `parcelproof`, production). Its `/api` rewrite points at the Mac's HTTPS link through `PP_API_ORIGIN`, so the database, evidence, signing key and model calls stay on the Mac. Steps in `docs/development.md`; `apps/web/.vercelignore` keeps the local build, tests and env files out of the upload.
+- Checked on the live site: pages load; the demo password is refused and the demo buttons are hidden; an account's own password signs in and lists its orders; the camera opens on the capture page; the Verify page loads; no page errors.
+
+**Decisions**
+- Pages only, not a full move: moving the database, evidence and worker off the Mac would undo ADR-001 to ADR-004 and ADR-007, and was too much work before the deadline. The site works only while the Mac, the app and the tunnel run, and needs a redeploy when the tunnel's address changes.
+
 ## After M6: two heater unboxings from YouTube, imported for the demo (18 Dec 2026)
 
 **Done**

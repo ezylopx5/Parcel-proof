@@ -65,6 +65,21 @@ carry Cloudflare's headers or come from any address that isn't this machine or a
 (`backend/parcelproof/api/public_link.py`). The link changes every time the tunnel restarts; stop it with Ctrl-C
 when you're done. Verify links in seller notices still use the home address.
 
+### The pages on Vercel
+
+Vercel can serve the pages under a fixed `vercel.app` address while everything else stays on the Mac: its `/api`
+rewrite (`PP_API_ORIGIN`, read at build time) points at the HTTPS link above. Requests arrive through that link, so
+the same public-link sign-in rules apply. The site works only while the Mac, the app and the tunnel are running, and
+it must be redeployed whenever the tunnel's address changes.
+
+```bash
+cd apps/web
+vercel link --project parcelproof                    # once
+vercel env rm PP_API_ORIGIN production --yes          # skip the first time
+vercel env add PP_API_ORIGIN production               # paste the tunnel's https:// address
+vercel deploy --prod
+```
+
 Demo logins (local only, password `parcelproof-demo`): `asha@demo.parcelproof` and `ravi@demo.parcelproof`
 (customers), `meera@demo.parcelproof` (seller reviewer).
 
