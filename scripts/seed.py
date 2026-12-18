@@ -149,6 +149,16 @@ TEST_PRODUCTS = [
              "description": "a short USB charging cable"},
         ],
     },
+    {
+        "product_id": "women-trousers",
+        "title": "Women's Trousers (1 pair)",
+        "model_number": None,
+        "items": [
+            {"item_id": "trousers", "name": "women's trousers", "phrases": ["trousers", "pants"],
+             "quantity": 1, "size_class": "medium", "critical": True,
+             "description": "a pair of women's trousers"},
+        ],
+    },
 ]
 
 ORDERS = [  # (order_id, customer email, product_id)
@@ -163,6 +173,7 @@ TEST_ORDERS = [
     ("ORD-1007", "tester@demo.parcelproof", "oneplus-nordce2lite"),
     ("ORD-1008", "tester@demo.parcelproof", "bosch-gsb450"),
     ("ORD-1009", "tester@demo.parcelproof", "blackhead-remover"),
+    ("ORD-1010", "tester@demo.parcelproof", "women-trousers"),
 ]
 
 
