@@ -71,6 +71,29 @@ graph LR
     Worker -->|"frames and crops"| Host["Model host on a Colab GPU<br/>Grounding DINO + qwen3-vl"]
 ```
 
+## Example: a room heater
+
+<p align="center">
+  <img src="docs/images/heater-report.png" width="270" alt="Evidence report for a room heater: the footage shows the manual that was claimed missing">
+  <img src="docs/images/heater-review.png" width="520" alt="Reviewer case page: claim contradicted, weak evidence, timeline marks, the Strands agent's brief">
+</p>
+
+An order for an **Usha 2 Rod Quartz Room Heater** should contain the heater and its instruction manual. The claim
+says the manual is missing.
+
+- **What ParcelProof found:** Grounding DINO boxed both items and qwen3-vl confirmed them. The manual is seen at
+  76 s, as the booklet comes out of the box.
+- **The outcome:** the claim is **contradicted**, worded as "the footage shows the item", never as an accusation.
+  The reviewer sees the exact frames on the timeline and makes the call.
+- **Why the evidence is "weak":** this video wasn't recorded in the app. Nothing ties it to the order (no shipping
+  label), it arrived faster than live, and it has no flat-lay or empty-box shot. ParcelProof says so rather than
+  overstating its result, and the Strands agent's brief names the same three signals.
+
+> Footage: the public YouTube video "Usha 2 Rod Quartz Room Heater -800Watt - UNBOXING | Demo || Best Room Heater
+> for Winter" (channel watermark "ANUPAM"), imported with `scripts/import_video.py` to show the pipeline at work. It
+> isn't a live ParcelProof capture, and the "manual missing" claim was set by us for this example. All rights to
+> the footage stay with its creator.
+
 ## Where AWS fits
 
 - **[Strands Agents](https://strandsagents.com)** runs the evidence assistant. It has read-only tools and typed
