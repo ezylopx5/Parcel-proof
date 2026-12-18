@@ -3,6 +3,8 @@
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ClaimForm } from "@/components/ClaimForm";
+import { HoldStillRing } from "@/components/HoldStillRing";
+import { StepIcon } from "@/components/StepIcon";
 import { StepStrip } from "@/components/StepStrip";
 import { Button, ButtonLink, Card, Notice, Spinner } from "@/components/ui";
 import { api, errorText } from "@/lib/api";
@@ -220,6 +222,8 @@ function RecordingOverlay({ snap, error, onAction }: {
   const last = snap.stepIndex === session.steps.length - 1;
   const stills = snap.stills[step] ?? 0;
   const waiting = uploads ? uploads.pending : 0;
+  const nextStep = last ? null : session.steps[snap.stepIndex + 1];
+  const needsPhoto = spec.stills > 0;
 
   return (
     <>
@@ -271,11 +275,25 @@ function RecordingOverlay({ snap, error, onAction }: {
         </div>
       )}
 
+      {phase === "recording" && needsPhoto && (
+        <HoldStillRing
+          key={step}
+          progress={snap.hints.steadyMs / (cfg.still_hold_s * 1000)}
+          done={stills >= spec.stills}
+        />
+      )}
+
       {/* bottom sheet */}
       {phase === "recording" && (
         <div className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-black/75 px-5 pt-5 pb-[max(env(safe-area-inset-bottom),20px)] text-white backdrop-blur">
-          <p className="text-xs font-semibold uppercase tracking-widest text-teal-300">{spec.title}</p>
-          <p className="mt-1 text-xl font-semibold leading-snug">{spec.prompt}</p>
+          <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-teal-300">
+            <StepIcon step={step} className="h-5 w-5" />
+            {spec.title}
+          </p>
+          <p className="mt-1.5 text-2xl font-semibold leading-snug">{spec.prompt}</p>
+          {nextStep && specs[nextStep] && (
+            <p className="mt-1 text-sm text-white/60">Next: {specs[nextStep].title}</p>
+          )}
           <div className="mt-3 flex min-h-8 flex-wrap gap-2">
             <Hints snap={snap} />
             {elapsed / 1000 >= cfg.soft_warning_s && (
@@ -332,17 +350,5 @@ function Hints({ snap }: { snap: CaptureSnapshot }) {
   if (spec.hints.includes("dark") && h.dark) out.push(<Chip key="dark" tone="warn">Too dark. Add light.</Chip>);
   if (spec.hints.includes("blur") && h.blurry) out.push(<Chip key="blur" tone="warn">Too blurry. Hold steady.</Chip>);
   if (spec.hints.includes("motion") && h.fast) out.push(<Chip key="fast" tone="warn">Moving too fast. Turn slowly.</Chip>);
-  if (spec.hints.includes("still") && (snap.stills[step] ?? 0) < spec.stills) {
-    const need = cfg.still_hold_s * 1000;
-    const pct = Math.min(100, Math.round((h.steadyMs / need) * 100));
-    out.push(
-      <span key="still" className="flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm">
-        Hold still
-        <span className="h-1.5 w-16 overflow-hidden rounded-full bg-white/25">
-          <span className="block h-full bg-teal-300 transition-[width]" style={{ width: `${pct}%` }} />
-        </span>
-      </span>,
-    );
-  }
   return <>{out}</>;
 }

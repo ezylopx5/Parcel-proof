@@ -21,3 +21,12 @@ body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* The hold-still tick: stays a moment, then fades (played once when the class is added). */
+@keyframes pp-fade-out {
+  0%, 65% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.pp-fade-out {
+  animation: pp-fade-out 1.6s ease-out forwards;
+}

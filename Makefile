@@ -51,7 +51,7 @@ types:            ## regenerate apps/web/lib/api-types.gen.ts from the FastAPI s
 e2e:              ## capture smoke test in Chrome with a fake camera (needs make api and make web running)
 	@test -f data/fixtures/fakecam.y4m || ffmpeg -loglevel error -y -loop 1 -i data/fixtures/coco-39769.jpg -t 2 -r 15 \
 	  -vf "scale=640:480:force_original_aspect_ratio=increase,crop=640:480" -pix_fmt yuv420p data/fixtures/fakecam.y4m
-	cd apps/web && node e2e/capture-smoke.mjs --video ../../data/fixtures/fakecam.y4m
+	cd apps/web && node e2e/capture-smoke.mjs --video $(CURDIR)/data/fixtures/fakecam.y4m  # Chrome needs an absolute path
 
 e2e-verify:       ## Verify page in Chrome: verified, one flipped byte fails, restored (make e2e-verify CASE=id)
 	cd apps/web && node e2e/verify-page.mjs $(CASE)
