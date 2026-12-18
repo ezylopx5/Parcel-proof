@@ -7,6 +7,8 @@ export function SceneDecor() {
   return (
     <div aria-hidden className="pointer-events-none">
       {/* normal look: one soft orange wave in the bottom-left corner */}
+      {/* (wider screens only: on a phone it would peek out behind the cards) */}
+      <div className="hidden sm:block">
       <svg className="pp-wave fixed bottom-0 left-0 -z-10 h-28 w-56 winter:hidden" viewBox="0 0 220 110" preserveAspectRatio="none">
         <defs>
           <linearGradient id="pp-wave-fill" x1="0" y1="0" x2="1" y2="1">
@@ -17,6 +19,7 @@ export function SceneDecor() {
         <path d="M0 18C40 30 70 62 112 80c34 15 70 20 108 30H0V18Z" fill="url(#pp-wave-fill)" opacity="0.9" />
         <path d="M0 50c30 6 58 26 90 42 22 10 40 14 60 18H0V50Z" fill="#fde7c4" opacity="0.6" />
       </svg>
+      </div>
 
       {/* winter look */}
       <div className="hidden winter:block">

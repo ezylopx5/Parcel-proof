@@ -59,9 +59,9 @@ export function CaseView() {
       {!kase && !error && <Spinner label="Loading the case" />}
       {kase && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-muted">
-              {kase.title} · {kase.order_id}
+          <div className="flex items-center justify-between gap-3">
+            <p className="min-w-0 text-sm text-muted">
+              {kase.title} · <span className="whitespace-nowrap">{kase.order_id}</span>
             </p>
             <Badge tone={CASE_STATUS[kase.status].tone}>{CASE_STATUS[kase.status].label}</Badge>
           </div>

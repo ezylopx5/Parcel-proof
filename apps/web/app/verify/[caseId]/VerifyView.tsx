@@ -10,6 +10,8 @@ import { Badge, Card, CardTitle, Spinner } from "@/components/ui";
 import type { Report, VerifyResponse } from "@/lib/types";
 import { b64ToBytes, type Check, type Manifest, runChecks } from "@/lib/verify";
 
+const DT = "mt-2.5 text-xs font-semibold uppercase tracking-wide text-muted first:mt-0 sm:mt-0 sm:text-sm sm:font-normal sm:normal-case sm:tracking-normal";
+
 type State =
   | { phase: "loading" }
   | { phase: "missing" }
@@ -122,7 +124,7 @@ function Result({ checks, manifest, report }: { checks: Check[]; manifest: Manif
               </span>
               <div className="min-w-0">
                 <p className="font-medium">{c.label}</p>
-                {c.detail && <p className="whitespace-pre-line break-all text-sm text-muted">{c.detail}</p>}
+                {c.detail && <p className="whitespace-pre-line text-sm text-muted wrap-anywhere">{c.detail}</p>}
               </div>
             </li>
           ))}
@@ -132,14 +134,15 @@ function Result({ checks, manifest, report }: { checks: Check[]; manifest: Manif
       {manifest && session && (
         <Card>
           <CardTitle icon={<DocIcon className="h-6 w-6" />}>What was signed</CardTitle>
-          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt className="text-muted">Order</dt><dd>{manifest.order_id}</dd>
-            <dt className="text-muted">Recording started</dt><dd>{session.started_at}</dd>
-            <dt className="text-muted">Claim locked</dt><dd>{manifest.claim_stated_at}</dd>
-            <dt className="text-muted">Signed</dt><dd>{manifest.created_at}</dd>
-            <dt className="text-muted">Chunks</dt><dd>{session.chunks.length}</dd>
-            <dt className="text-muted">Chain head</dt><dd className="break-all font-mono text-xs">{session.chain_head}</dd>
-            <dt className="text-muted">Pipeline</dt><dd>{manifest.pipeline_version}</dd>
+          {/* On a phone each label sits above its value, so long values are not squeezed. */}
+          <dl className="mt-2 grid grid-cols-1 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-4 sm:gap-y-1">
+            <dt className={DT}>Order</dt><dd>{manifest.order_id}</dd>
+            <dt className={DT}>Recording started</dt><dd className="tabular-nums">{session.started_at}</dd>
+            <dt className={DT}>Claim locked</dt><dd className="tabular-nums">{manifest.claim_stated_at}</dd>
+            <dt className={DT}>Signed</dt><dd className="tabular-nums">{manifest.created_at}</dd>
+            <dt className={DT}>Chunks</dt><dd>{session.chunks.length}</dd>
+            <dt className={DT}>Chain head</dt><dd className="break-all font-mono text-xs">{session.chain_head}</dd>
+            <dt className={DT}>Pipeline</dt><dd>{manifest.pipeline_version}</dd>
           </dl>
         </Card>
       )}

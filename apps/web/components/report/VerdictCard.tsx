@@ -31,11 +31,11 @@ export function VerdictCard({ verdict, caption }: { verdict: Verdict; caption?: 
     <section aria-label="Result" className={`pp-card rounded-2xl p-4 shadow-sm ring-1 ${BOX[verdict.tone]}`}>
       {art && (
         <>
-          <OpenBoxArt className="absolute bottom-2 right-2 h-16 w-20 winter:hidden" />
+          <OpenBoxArt className="absolute bottom-2 right-2 h-12 w-16 winter:hidden sm:h-16 sm:w-20" />
           <PineArt className="absolute bottom-1 right-3 hidden h-20 w-14 winter:block" />
         </>
       )}
-      <div className={`flex items-start gap-3 ${art && verdict.lines.length === 0 ? "pr-20" : ""}`}>
+      <div className={`flex items-start gap-3 ${art && verdict.lines.length === 0 ? "pr-16 sm:pr-20" : ""}`}>
         <span
           aria-hidden
           className={`flex h-9 w-9 flex-none items-center justify-center rounded-full text-lg font-bold ${mark.cls}`}
@@ -48,7 +48,7 @@ export function VerdictCard({ verdict, caption }: { verdict: Verdict; caption?: 
         </div>
       </div>
       {verdict.lines.length > 0 && (
-        <ul className={`mt-3 space-y-1.5 pl-12 text-[15px] ${art ? "pr-20" : ""}`}>
+        <ul className={`mt-3 space-y-1.5 pl-12 text-[15px] ${art ? "pr-14 sm:pr-20" : ""}`}>
           {verdict.lines.map((l) => (
             <li key={l.name} className="flex items-baseline gap-2">
               <span aria-hidden className={`h-2 w-2 flex-none translate-y-[-1px] rounded-full ${DOT[l.tone]}`} />

@@ -32,8 +32,8 @@ export function OrdersList() {
               className="pp-card block rounded-2xl bg-card p-4 shadow-sm ring-1 ring-line transition hover:ring-brand"
             >
               <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-semibold">{o.title}</p>
+                <div className="min-w-0">
+                  <p className="text-[17px] font-bold leading-snug tracking-tight">{o.title}</p>
                   <p className="mt-0.5 text-sm text-muted">
                     {o.order_id} · {capitalise(o.status)}
                   </p>

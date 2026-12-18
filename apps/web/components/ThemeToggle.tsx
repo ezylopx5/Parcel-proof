@@ -32,19 +32,27 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       aria-checked={on}
       aria-label="Winter theme"
       onClick={() => applyTheme(toggled(theme), document.documentElement, storage())}
-      className={`pp-theme-switch inline-flex min-h-10 items-center gap-2 rounded-full px-2.5 text-sm font-medium ring-1 transition ${
-        on ? "bg-sky-400/15 text-white ring-sky-300/60" : "bg-white/10 text-white ring-white/25 hover:bg-white/15"
+      className={`pp-theme-switch inline-flex min-h-10 flex-none items-center gap-2 rounded-full text-sm font-semibold transition sm:px-3 sm:ring-1 ${
+        on ? "text-white sm:bg-sky-400/15 sm:ring-sky-300/60" : "text-white sm:bg-white/10 sm:ring-white/25 sm:hover:bg-white/15"
       } ${className}`}
     >
-      <Snowflake className="h-5 w-5" />
-      <span className="hidden sm:inline">Winter theme{on ? " on" : ""}</span>
+      {/* wider screens: "❄ Winter theme" label beside the switch, as in the mockup */}
+      <Snowflake className="hidden h-5 w-5 sm:block" />
+      <span className="hidden sm:inline">Winter theme</span>
+      {/* the switch itself; on phones the snowflake rides in the knob so the bar keeps room for the logo */}
       <span
         aria-hidden
-        className={`relative h-6 w-10 flex-none rounded-full transition-colors ${on ? "bg-sky-500" : "bg-white/30"}`}
+        className={`relative h-7 w-12 flex-none rounded-full ring-1 transition-colors sm:h-6 sm:w-10 sm:ring-0 ${
+          on ? "bg-sky-500 ring-sky-300/60" : "bg-white/25 ring-white/30"
+        }`}
       >
         <span
-          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-[left] ${on ? "left-[18px]" : "left-0.5"}`}
-        />
+          className={`absolute top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-white shadow transition-[left] sm:h-5 sm:w-5 ${
+            on ? "left-[22px] sm:left-[18px]" : "left-0.5"
+          }`}
+        >
+          <Snowflake className={`h-4 w-4 sm:hidden ${on ? "text-sky-600" : "text-slate-500"}`} />
+        </span>
       </span>
     </button>
   );

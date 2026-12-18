@@ -17,7 +17,7 @@ export function Button({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   return (
     <button
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold transition disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-bold tracking-tight transition disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   );
@@ -32,7 +32,7 @@ export function ButtonLink({ href, children, variant = "primary", className = ""
   return (
     <Link
       href={href}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold transition ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-bold tracking-tight transition ${VARIANTS[variant]} ${className}`}
     >
       {children}
     </Link>
@@ -51,7 +51,7 @@ export function Card({ children, className = "", surface = "bg-card ring-1 ring-
 /** A card heading with an optional brand-coloured line icon (as in the mockups). */
 export function CardTitle({ icon, children, className = "" }: { icon?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <p className={`flex items-center gap-2 font-semibold ${className}`}>
+    <p className={`flex items-center gap-2 text-[17px] font-bold tracking-tight ${className}`}>
       {icon && <span className="flex-none text-brand">{icon}</span>}
       <span>{children}</span>
     </p>
@@ -69,7 +69,7 @@ const TONES: Record<Tone, string> = {
 
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${TONES[tone]}`}>
+    <span className={`inline-flex flex-none items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${TONES[tone]}`}>
       {children}
     </span>
   );

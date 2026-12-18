@@ -2,6 +2,16 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
+## After M6: phone header fix and normal-look polish (18 Dec 2026)
+
+**Done**
+- The top bar showed "P…" instead of the logo: its row was capped at 448 px, so the switch label and full name pushed the logo out. The row now uses the full width; the logo never shrinks and the user's name gives way first (first name only on phones).
+- On phones the switch is a compact toggle with a snowflake in the knob (still named "Winter theme" for screen readers); from tablet width up it shows "Winter theme" in full.
+- New font: Plus Jakarta Sans. Bolder titles, card headings and buttons; softer card shadows; the corner wave shows on wider screens only.
+- Phone fixes: status badges stay on one line, the report's box picture is smaller so the result lines have room, and the Verify page stacks each label above its value so timestamps don't break.
+
+**Checked**: logo whole and no sideways scroll at 320 to 1280 px in both looks; the 13 theme checks again; web unit tests 18/18; `next build`; 168 pytest. README screenshots retaken.
+
 ## After M6: winter theme and a new normal look (18 Dec 2026)
 
 **Done**

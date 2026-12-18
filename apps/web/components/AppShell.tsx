@@ -17,7 +17,7 @@ export function AppShell({ auth, title, back, wide = false, children }: {
   const router = useRouter();
   return (
     <>
-      <TopBar home={homeFor(auth.user.role)} wide={wide}>
+      <TopBar home={homeFor(auth.user.role)}>
         <NotificationBell role={auth.user.role} />
         <UserMenu
           name={auth.user.display_name}
@@ -33,7 +33,7 @@ export function AppShell({ auth, title, back, wide = false, children }: {
             ← {back.label}
           </Link>
         )}
-        <h1 className="mb-4 text-2xl font-bold tracking-tight">{title}</h1>
+        <h1 className="mb-4 text-[28px] font-extrabold leading-tight tracking-tight">{title}</h1>
         {children}
       </div>
     </>
@@ -54,17 +54,17 @@ function UserMenu({ name, onSignOut }: { name: string; onSignOut: () => void }) 
   }, [open]);
   const first = name.split(" ")[0] || name;
   return (
-    <div className="relative" ref={box}>
+    <div className="relative min-w-0" ref={box}>
       <button
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`${name}, account menu`}
         onClick={() => setOpen(!open)}
-        className="flex min-h-10 items-center gap-1 rounded-lg px-1.5 text-sm font-medium hover:bg-white/10"
+        className="flex min-h-10 min-w-0 max-w-full items-center gap-1 rounded-lg px-1.5 text-[15px] font-semibold hover:bg-white/10"
       >
-        <span className="max-w-20 truncate sm:hidden">{first}</span>
-        <span className="hidden max-w-40 truncate sm:inline">{name}</span>
+        <span className="min-w-0 truncate sm:hidden">{first}</span>
+        <span className="hidden min-w-0 max-w-48 truncate sm:inline">{name}</span>
         <svg viewBox="0 0 20 20" aria-hidden className="h-4 w-4 flex-none opacity-80">
           <path d="m5 7.5 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
