@@ -6,7 +6,8 @@ import { ClaimForm } from "@/components/ClaimForm";
 import { HoldStillRing } from "@/components/HoldStillRing";
 import { StepIcon } from "@/components/StepIcon";
 import { StepStrip } from "@/components/StepStrip";
-import { Button, ButtonLink, Card, Notice, Spinner } from "@/components/ui";
+import { CameraIcon, ListIcon, OpenBoxArt, Snowflake } from "@/components/Icons";
+import { Button, ButtonLink, Card, CardTitle, Notice, Spinner } from "@/components/ui";
 import { api, errorText } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import {
@@ -143,7 +144,7 @@ export function CaptureScreen() {
         (!auth || !order ? (
           <Spinner />
         ) : snap.phase === "stopped" ? (
-          <main className="mx-auto w-full max-w-md px-4 py-6">
+          <main className="mx-auto w-full max-w-md px-4 py-6 winter:pt-10">
             <ClaimForm
               order={order}
               snap={snap}
@@ -161,20 +162,22 @@ export function CaptureScreen() {
 
 function StartNotice({ order, error, onStart }: { order: OrderDetail; error: string | null; onStart: () => void }) {
   return (
-    <main className="mx-auto w-full max-w-md space-y-4 px-4 py-6">
+    <main className="mx-auto w-full max-w-md space-y-4 px-4 py-6 winter:pt-10">
       <p className="text-sm text-muted">{order.title}</p>
       <h1 className="text-2xl font-bold tracking-tight">Before you start</h1>
       <p className="text-[15px] text-muted">One take, six guided steps. The screen tells you what to show next.</p>
       <StepStrip />
-      <Card>
-        <p className="mb-2 font-semibold">Have ready</p>
-        <ul className="list-disc space-y-1 pl-5 text-[15px]">
+      <Card surface="bg-brand-soft ring-1 ring-brand-line winter:bg-card winter:ring-line">
+        <OpenBoxArt className="absolute bottom-2 right-2 h-16 w-20 winter:hidden" />
+        <Snowflake className="absolute right-3 top-3 hidden h-7 w-7 text-sky-100/80 winter:block" />
+        <CardTitle icon={<ListIcon className="h-6 w-6" />} className="mb-2">Have ready</CardTitle>
+        <ul className="list-disc space-y-1 pl-5 pr-20 text-[15px] marker:text-brand winter:pr-0">
           <li>The sealed parcel, label facing up</li>
           <li>A clear table with good light</li>
           <li>Scissors or a cutter</li>
         </ul>
       </Card>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 rounded-2xl bg-slate-100 p-4 text-sm">
+      <dl className="pp-card grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 rounded-2xl bg-sunken p-4 text-sm ring-1 ring-line">
         <dt className="font-semibold">Recorded</dt>
         <dd>Rear-camera video (no sound) and a few photos</dd>
         <dt className="font-semibold">Who sees it</dt>
@@ -185,6 +188,7 @@ function StartNotice({ order, error, onStart }: { order: OrderDetail; error: str
       <p className="text-sm text-muted">Recording is optional. Keep this screen open until you finish.</p>
       {error && <Notice>{error}</Notice>}
       <Button className="w-full" onClick={onStart}>
+        <CameraIcon className="h-6 w-6" />
         Start recording
       </Button>
       <ButtonLink href={`/orders/${order.order_id}`} variant="ghost" className="w-full">
@@ -255,7 +259,7 @@ function RecordingOverlay({ snap, error, onAction }: {
 
       {(phase === "interrupted" || phase === "resuming") && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/70 p-6">
-          <div className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-5 text-ink">
+          <div className="w-full max-w-sm space-y-4 rounded-2xl bg-popover p-5 text-ink">
             <p className="text-lg font-bold">Recording was interrupted</p>
             <p className="text-[15px]">You can continue; the gap will be noted in your report.</p>
             {error && <Notice>{error}</Notice>}

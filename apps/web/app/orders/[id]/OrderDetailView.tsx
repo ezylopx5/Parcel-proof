@@ -39,7 +39,7 @@ export function OrderDetailView() {
                 <li key={item.item_id} className="flex items-center justify-between py-2.5">
                   <span>
                     {item.name}
-                    {item.critical && <span className="ml-2 text-xs font-semibold text-brand">main item</span>}
+                    {item.critical && <span className="ml-2 text-xs font-semibold text-brand-ink">main item</span>}
                   </span>
                   <span className="text-sm text-muted">× {item.quantity}</span>
                 </li>

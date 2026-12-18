@@ -4,8 +4,8 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-brand text-white hover:bg-brand-dark disabled:bg-slate-300 disabled:text-slate-500",
-  secondary: "bg-white text-ink ring-1 ring-line hover:bg-slate-50 disabled:text-slate-400",
+  primary: "pp-btn-primary bg-brand text-on-brand hover:bg-brand-dark disabled:bg-slate-300 disabled:text-slate-500",
+  secondary: "bg-card text-ink ring-1 ring-line hover:bg-sunken disabled:text-muted",
   ghost: "bg-transparent text-muted hover:text-ink disabled:text-slate-300",
   danger: "bg-rose-600 text-white hover:bg-rose-700 disabled:bg-slate-300",
 };
@@ -39,8 +39,23 @@ export function ButtonLink({ href, children, variant = "primary", className = ""
   );
 }
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl bg-white p-4 ring-1 ring-line ${className}`}>{children}</div>;
+/** `surface` replaces the default background and ring (two bg-* classes on one element don't reliably override). */
+export function Card({ children, className = "", surface = "bg-card ring-1 ring-line" }: {
+  children: ReactNode;
+  className?: string;
+  surface?: string;
+}) {
+  return <div className={`pp-card rounded-2xl p-4 shadow-sm ${surface} ${className}`}>{children}</div>;
+}
+
+/** A card heading with an optional brand-coloured line icon (as in the mockups). */
+export function CardTitle({ icon, children, className = "" }: { icon?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <p className={`flex items-center gap-2 font-semibold ${className}`}>
+      {icon && <span className="flex-none text-brand">{icon}</span>}
+      <span>{children}</span>
+    </p>
+  );
 }
 
 type Tone = "neutral" | "info" | "good" | "warn" | "bad";
@@ -63,7 +78,7 @@ export function Badge({ tone = "neutral", children }: { tone?: Tone; children: R
 export function Spinner({ label = "Loading" }: { label?: string }) {
   return (
     <div className="flex items-center gap-3 py-8 text-muted" role="status">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-brand" />
+      <span className="h-5 w-5 animate-spin rounded-full border-2 border-line border-t-brand" />
       <span>{label}…</span>
     </div>
   );
@@ -71,9 +86,9 @@ export function Spinner({ label = "Loading" }: { label?: string }) {
 
 export function Notice({ tone = "bad", children }: { tone?: "bad" | "warn" | "info"; children: ReactNode }) {
   const cls = {
-    bad: "bg-rose-50 text-rose-800 ring-rose-200",
-    warn: "bg-amber-50 text-amber-900 ring-amber-200",
-    info: "bg-sky-50 text-sky-900 ring-sky-200",
+    bad: "bg-rose-50 text-rose-800 ring-rose-200 winter:bg-rose-500/15 winter:text-rose-100 winter:ring-rose-300/40",
+    warn: "bg-amber-50 text-amber-900 ring-amber-200 winter:bg-amber-400/15 winter:text-amber-100 winter:ring-amber-300/40",
+    info: "bg-sky-50 text-sky-900 ring-sky-200 winter:bg-sky-400/15 winter:text-sky-100 winter:ring-sky-300/40",
   }[tone];
   return <div className={`rounded-xl p-3 text-sm ring-1 ${cls}`} role={tone === "bad" ? "alert" : "status"}>{children}</div>;
 }

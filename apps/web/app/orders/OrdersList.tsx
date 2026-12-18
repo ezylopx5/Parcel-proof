@@ -29,7 +29,7 @@ export function OrdersList() {
           <li key={o.order_id}>
             <Link
               href={`/orders/${o.order_id}`}
-              className="block rounded-2xl bg-white p-4 ring-1 ring-line transition hover:ring-brand"
+              className="pp-card block rounded-2xl bg-card p-4 shadow-sm ring-1 ring-line transition hover:ring-brand"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -42,7 +42,7 @@ export function OrdersList() {
                   <Badge tone={CASE_STATUS[o.case_status].tone}>{CASE_STATUS[o.case_status].label}</Badge>
                 )}
               </div>
-              <p className={`mt-3 text-sm font-semibold ${o.case_id ? "text-ink" : "text-brand"}`}>
+              <p className={`mt-3 text-sm font-semibold ${o.case_id ? "text-ink" : "text-brand-ink"}`}>
                 {o.case_id ? "View report →" : "Record unboxing →"}
               </p>
             </Link>

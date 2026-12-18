@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { NotificationList, Role } from "@/lib/types";
+import { BellIcon } from "./Icons";
 import { formatTime } from "./status";
 
 const POLL_MS = 15000;
@@ -56,23 +57,23 @@ export function NotificationBell({ role }: { role: Role }) {
         onClick={toggle}
         aria-label={`Notifications${data?.unread ? `, ${data.unread} new` : ""}`}
         aria-expanded={open}
-        className="relative rounded-lg px-2 py-1 ring-1 ring-line hover:text-ink"
+        className="relative flex min-h-10 min-w-10 items-center justify-center rounded-lg hover:bg-white/10"
       >
-        <span aria-hidden>🔔</span>
+        <BellIcon className="h-6 w-6" />
         {!!data?.unread && (
-          <span className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-rose-600 px-1 text-center text-[11px] font-bold leading-5 text-white">
+          <span className="absolute right-0 top-0.5 min-w-5 rounded-full bg-rose-600 px-1 text-center text-[11px] font-bold leading-5 text-white">
             {data.unread}
           </span>
         )}
       </button>
       {open && (
-        <div className="absolute right-0 z-20 mt-2 w-80 max-w-[85vw] rounded-2xl bg-white p-2 text-ink shadow-lg ring-1 ring-line">
+        <div className="absolute right-0 z-20 mt-2 w-80 max-w-[85vw] rounded-2xl bg-popover p-2 text-ink shadow-lg ring-1 ring-line">
           {!data?.items.length && <p className="p-3 text-sm text-muted">No notifications yet.</p>}
           <ul className="max-h-96 divide-y divide-line overflow-y-auto">
             {data?.items.map((n) => (
               <li key={n.notification_id}>
                 {n.case_id ? (
-                  <Link href={href(n.case_id)} onClick={() => setOpen(false)} className="block rounded-lg p-3 hover:bg-slate-50">
+                  <Link href={href(n.case_id)} onClick={() => setOpen(false)} className="block rounded-lg p-3 hover:bg-sunken">
                     <Row body={n.body} at={n.created_at} unread={!n.read_at} />
                   </Link>
                 ) : (

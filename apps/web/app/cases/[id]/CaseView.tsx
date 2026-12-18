@@ -9,7 +9,8 @@ import { ProductCheck } from "@/components/ProductCheck";
 import { ItemList } from "@/components/report/ItemList";
 import { VerdictCard } from "@/components/report/VerdictCard";
 import { CASE_STATUS, DECISION, OUTCOME, formatTime } from "@/components/status";
-import { Badge, Button, Card, Notice, Spinner } from "@/components/ui";
+import { MessageIcon, SendIcon } from "@/components/Icons";
+import { Badge, Button, Card, CardTitle, Notice, Spinner } from "@/components/ui";
 import { api, errorText } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { AgentOutput, CaseOut, Report, SendNoticeResponse } from "@/lib/types";
@@ -86,7 +87,7 @@ export function CaseView() {
           )}
 
           {kase.decision && (
-            <Card className="ring-2 ring-brand/40">
+            <Card surface="bg-card ring-2 ring-brand/40">
               <div className="flex items-center justify-between">
                 <p className="font-semibold">The seller&apos;s decision</p>
                 <Badge tone={DECISION[kase.decision.action].tone}>{DECISION[kase.decision.action].label}</Badge>
@@ -168,7 +169,7 @@ function AssistantCard({ agent, report }: { agent: AgentOutput; report: Report |
         </ul>
       )}
       {(agent.followups ?? []).map((f) => (
-        <p key={f.reason} className="mt-2 rounded-lg bg-slate-50 p-2 text-sm">
+        <p key={f.reason} className="mt-2 rounded-lg bg-sunken p-2 text-sm">
           Optional: a short clip{f.item_ids.length > 0 ? ` of the ${f.item_ids.map(name).join(", ")}` : ""} could help.{" "}
           {f.reason}
         </p>
@@ -205,7 +206,7 @@ function NoticeCard({ kase, onSent }: { kase: CaseOut; onSent: (at: string, text
 
   return (
     <Card>
-      <p className="font-semibold">{sent ? "Message sent to the seller" : "Message to the seller"}</p>
+      <CardTitle icon={<MessageIcon className="h-6 w-6" />}>{sent ? "Message sent to the seller" : "Message to the seller"}</CardTitle>
       {sent ? (
         <>
           <p className="mt-2 whitespace-pre-line text-sm [overflow-wrap:anywhere]">{kase.notice_draft}</p>
@@ -225,10 +226,11 @@ function NoticeCard({ kase, onSent }: { kase: CaseOut; onSent: (at: string, text
             onChange={(e) => setText(e.target.value)}
             rows={7}
             maxLength={1500}
-            className="mt-2 w-full rounded-xl p-3 text-sm ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-brand"
+            className="mt-2 w-full rounded-xl bg-card p-3 text-sm ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-brand"
           />
           {error && <Notice>{error}</Notice>}
           <Button className="mt-2 w-full" onClick={send} disabled={busy || text.trim().length < 10}>
+            {!busy && <SendIcon className="h-5 w-5" />}
             {busy ? "Sending…" : "Send to seller"}
           </Button>
         </>
@@ -247,7 +249,7 @@ function ReportDetails({ report, caseId, media, onOpen }: {
   const name = (id: string) => report.items.find((i) => i.item_id === id)?.name ?? id;
   const stills = Object.entries(media).filter(([k]) => k.startsWith("frame:"));
   return (
-    <details className="group rounded-2xl bg-white ring-1 ring-line">
+    <details className="pp-card group rounded-2xl bg-card shadow-sm ring-1 ring-line">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 [&::-webkit-details-marker]:hidden">
         <span>
           <span className="font-semibold">Details</span>
@@ -310,7 +312,7 @@ function ReportDetails({ report, caseId, media, onOpen }: {
           <p className="mt-1 text-sm text-muted">
             The report and every recording file are signed. Anyone with the link can check that nothing changed.
           </p>
-          <Link href={`/verify/${caseId}`} className="mt-1 inline-block text-sm font-medium text-brand underline">
+          <Link href={`/verify/${caseId}`} className="mt-1 inline-block text-sm font-medium text-brand-ink underline">
             Check this report&apos;s signature
           </Link>
         </section>

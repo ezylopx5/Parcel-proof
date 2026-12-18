@@ -1,5 +1,6 @@
 import { ITEM_STATUS } from "@/components/status";
-import { Badge, Card } from "@/components/ui";
+import { FilmIcon } from "@/components/Icons";
+import { Badge, Card, CardTitle } from "@/components/ui";
 import type { Report } from "@/lib/types";
 
 /** Every expected item with what the footage shows; a tap on a photo opens it full screen. */
@@ -10,7 +11,7 @@ export function ItemList({ report, media, onOpen }: {
 }) {
   return (
     <Card>
-      <p className="font-semibold">What the recording shows</p>
+      <CardTitle icon={<FilmIcon className="h-6 w-6" />}>What the recording shows</CardTitle>
       <ul className="mt-2 divide-y divide-line">
         {report.items.map((i) => {
           const thumb = i.annotated ? media[`frame:${i.annotated}`] : undefined;
@@ -27,7 +28,7 @@ export function ItemList({ report, media, onOpen }: {
                   <img src={thumb} alt={alt} className="h-full w-full object-cover" />
                 </button>
               ) : (
-                <span className="flex h-[106px] w-20 flex-none items-center justify-center rounded-lg border border-dashed border-slate-300 px-1 text-center text-xs text-muted">
+                <span className="flex h-[106px] w-20 flex-none items-center justify-center rounded-lg border border-dashed border-line px-1 text-center text-xs text-muted">
                   No photo
                 </span>
               )}

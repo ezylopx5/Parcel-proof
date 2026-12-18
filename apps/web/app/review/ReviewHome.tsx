@@ -39,7 +39,7 @@ export function ReviewHome() {
   return (
     <AppShell auth={auth} title="Review queue" wide>
       <p className="-mt-2 mb-4 text-sm">
-        <Link href="/review/orders" className="font-medium text-brand underline">
+        <Link href="/review/orders" className="font-medium text-brand-ink underline">
           Orders and printable QR seals
         </Link>
       </p>
@@ -63,7 +63,7 @@ function Section({ title, cases }: { title: string; cases: ReviewCaseSummary[] }
       <ul className="grid gap-3 md:grid-cols-2">
         {cases.map((c) => (
           <li key={c.case_id}>
-            <Link href={`/review/cases/${c.case_id}`} className="block rounded-2xl bg-white p-4 ring-1 ring-line hover:ring-brand">
+            <Link href={`/review/cases/${c.case_id}`} className="pp-card block rounded-2xl bg-card p-4 shadow-sm ring-1 ring-line hover:ring-brand">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{c.title}</p>

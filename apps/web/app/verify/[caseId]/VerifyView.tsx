@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { DocIcon, PineArt, ShieldIcon, StackIcon } from "@/components/Icons";
 import { ITEM_STATUS, OUTCOME } from "@/components/status";
-import { Badge, Card, Spinner } from "@/components/ui";
+import { TopBar } from "@/components/TopBar";
+import { Badge, Card, CardTitle, Spinner } from "@/components/ui";
 import type { Report, VerifyResponse } from "@/lib/types";
 import { b64ToBytes, type Check, type Manifest, runChecks } from "@/lib/verify";
 
@@ -16,7 +18,7 @@ type State =
 
 const ICON = { pass: "✓", fail: "✕", warn: "!" } as const;
 const ICON_CLASS = {
-  pass: "bg-emerald-100 text-emerald-700",
+  pass: "bg-emerald-100 text-emerald-700 winter:bg-emerald-500 winter:text-white",
   fail: "bg-rose-100 text-rose-700",
   warn: "bg-amber-100 text-amber-800",
 } as const;
@@ -47,28 +49,33 @@ export function VerifyView({ repoKeyPem }: { repoKeyPem: string | null }) {
   }, [caseId, repoKeyPem]);
 
   return (
-    <main className="mx-auto max-w-2xl space-y-4 px-4 py-6">
-      <header>
-        <p className="text-sm font-semibold text-brand">ParcelProof</p>
-        <h1 className="text-2xl font-bold">Verify an evidence report</h1>
-        <p className="mt-1 break-all text-sm text-muted">Case {caseId}</p>
-      </header>
+    <>
+      <TopBar />
+      <main className="mx-auto w-full max-w-2xl space-y-4 px-4 py-6">
+        <header>
+          <h1 className="flex items-center gap-2 text-2xl font-bold">
+            <ShieldIcon className="h-7 w-7 flex-none text-brand" />
+            Verify an evidence report
+          </h1>
+          <p className="mt-1 break-all text-sm text-muted">Case {caseId}</p>
+        </header>
 
-      {state.phase === "loading" && <Spinner label="Checking the signature and every file" />}
-      {state.phase === "missing" && (
-        <Card>
-          <p className="font-semibold">No signed report for this case</p>
-          <p className="mt-1 text-[15px] text-muted">The case doesn&apos;t exist, or its report isn&apos;t signed yet.</p>
-        </Card>
-      )}
-      {state.phase === "error" && <Card><p className="text-[15px]">{state.message}</p></Card>}
-      {state.phase === "done" && <Result {...state} />}
+        {state.phase === "loading" && <Spinner label="Checking the signature and every file" />}
+        {state.phase === "missing" && (
+          <Card>
+            <p className="font-semibold">No signed report for this case</p>
+            <p className="mt-1 text-[15px] text-muted">The case doesn&apos;t exist, or its report isn&apos;t signed yet.</p>
+          </Card>
+        )}
+        {state.phase === "error" && <Card><p className="text-[15px]">{state.message}</p></Card>}
+        {state.phase === "done" && <Result {...state} />}
 
-      <p className="text-xs text-muted">
-        The signature is checked in your browser against the public key published in the ParcelProof repository.
-        The server also re-hashes every recording chunk, the joined video and the report.
-      </p>
-    </main>
+        <p className="text-xs text-muted">
+          The signature is checked in your browser against the public key published in the ParcelProof repository.
+          The server also re-hashes every recording chunk, the joined video and the report.
+        </p>
+      </main>
+    </>
   );
 }
 
@@ -80,12 +87,24 @@ function Result({ checks, manifest, report }: { checks: Check[]; manifest: Manif
     <>
       <div
         role="status"
-        className={`rounded-2xl p-5 ${failed.length ? "bg-rose-600 text-white" : ok ? "bg-emerald-600 text-white" : "bg-amber-100 text-amber-900"}`}
+        className={`relative overflow-hidden rounded-2xl p-5 ${
+          failed.length
+            ? "bg-rose-600 text-white"
+            : ok
+              ? "pp-card bg-nav text-white ring-1 ring-nav winter:bg-emerald-600/40 winter:ring-emerald-300/50"
+              : "bg-amber-100 text-amber-900"
+        }`}
       >
-        <p className="text-xl font-bold">
-          {failed.length ? "Verification failed" : ok ? "Verified" : "Partly verified"}
+        {ok && <PineArt className="absolute -bottom-1 right-3 hidden h-20 w-14 winter:block" />}
+        <p className="flex items-center gap-2 text-xl font-bold">
+          {ok && (
+            <span aria-hidden className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-brand text-base text-on-brand winter:bg-white winter:text-emerald-700">
+              ✓
+            </span>
+          )}
+          <span>{failed.length ? "Verification failed" : ok ? "Verified" : "Partly verified"}</span>
         </p>
-        <p className="mt-1 text-[15px]">
+        <p className={`mt-1 text-[15px] ${ok ? "winter:pr-16" : ""}`}>
           {failed.length
             ? "Something changed after the report was signed. The failing checks below name what."
             : ok
@@ -112,7 +131,7 @@ function Result({ checks, manifest, report }: { checks: Check[]; manifest: Manif
 
       {manifest && session && (
         <Card>
-          <p className="font-semibold">What was signed</p>
+          <CardTitle icon={<DocIcon className="h-6 w-6" />}>What was signed</CardTitle>
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
             <dt className="text-muted">Order</dt><dd>{manifest.order_id}</dd>
             <dt className="text-muted">Recording started</dt><dd>{session.started_at}</dd>
@@ -128,7 +147,7 @@ function Result({ checks, manifest, report }: { checks: Check[]; manifest: Manif
       {report && (
         <Card>
           <div className="flex items-center justify-between">
-            <p className="font-semibold">Signed results</p>
+            <CardTitle icon={<StackIcon className="h-6 w-6" />}>Signed results</CardTitle>
             <Badge tone={report.evidence_strength === "strong" ? "good" : report.evidence_strength === "moderate" ? "info" : "warn"}>
               Evidence {report.evidence_strength}
             </Badge>
@@ -153,7 +172,7 @@ function Result({ checks, manifest, report }: { checks: Check[]; manifest: Manif
           )}
         </Card>
       )}
-      <p className="text-sm"><Link className="text-brand underline" href="/">ParcelProof home</Link></p>
+      <p className="text-sm"><Link className="text-brand-ink underline" href="/">ParcelProof home</Link></p>
     </>
   );
 }

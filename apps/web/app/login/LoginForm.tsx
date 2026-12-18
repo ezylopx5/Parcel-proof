@@ -51,7 +51,7 @@ export function LoginForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 block w-full rounded-xl border-0 bg-white px-4 py-3 ring-1 ring-line focus:ring-2 focus:ring-brand focus:outline-none"
+            className="mt-1 block w-full rounded-xl border-0 bg-card px-4 py-3 ring-1 ring-line focus:ring-2 focus:ring-brand focus:outline-none"
           />
         </label>
         <label className="block">
@@ -62,7 +62,7 @@ export function LoginForm() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 block w-full rounded-xl border-0 bg-white px-4 py-3 ring-1 ring-line focus:ring-2 focus:ring-brand focus:outline-none"
+            className="mt-1 block w-full rounded-xl border-0 bg-card px-4 py-3 ring-1 ring-line focus:ring-2 focus:ring-brand focus:outline-none"
           />
         </label>
         {error && <Notice>{error}</Notice>}

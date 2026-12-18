@@ -1,18 +1,56 @@
 @import "tailwindcss";
 
+/* `winter:` styles apply when <html data-theme="winter"> (set by the theme switch). */
+@custom-variant winter (&:where([data-theme=winter], [data-theme=winter] *));
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --color-ink: #0f172a;
-  --color-muted: #64748b;
-  --color-line: #e2e8f0;
-  --color-paper: #f8fafc;
-  --color-brand: #0f766e;
-  --color-brand-dark: #115e59;
 }
 
-html,
-body {
+/*
+ * Colours are theme values (not inlined), so the winter look can swap them at runtime.
+ * Normal look: navy and orange. brand = fills and icons; brand-ink = brand-coloured text on light
+ * surfaces (#b45309 on white is 5:1); on-brand = text on a brand fill (#111827 on orange is 8:1).
+ */
+@theme {
+  --color-ink: #0f172a;
+  --color-muted: #5b6577;
+  --color-line: #e4e7ec;
+  --color-paper: #f2f3f5;
+  --color-card: #ffffff;
+  --color-sunken: #f5f6f8;
+  --color-popover: #ffffff;
+  --color-nav: #0f1b2d;
+  --color-on-nav: #ffffff;
+  --color-brand: #f59e0b;
+  --color-brand-dark: #e08a00;
+  --color-brand-ink: #b45309;
+  --color-on-brand: #111827;
+  --color-brand-soft: #fff5e6;
+  --color-brand-line: #fbd9a5;
+}
+
+[data-theme="winter"] {
+  color-scheme: dark;
+  --color-ink: #eef4ff;
+  --color-muted: #b3c4e6;
+  --color-line: rgb(165 196 255 / 0.3);
+  --color-paper: #0b1b3d;
+  --color-card: rgb(26 52 108 / 0.5);
+  --color-sunken: rgb(255 255 255 / 0.08);
+  --color-popover: #142c5c;
+  --color-nav: transparent;
+  --color-on-nav: #ffffff;
+  --color-brand: #3b82f6;
+  --color-brand-dark: #2563eb;
+  --color-brand-ink: #9cc8ff;
+  --color-on-brand: #ffffff;
+  --color-brand-soft: rgb(59 130 246 / 0.16);
+  --color-brand-line: rgb(147 197 253 / 0.45);
+}
+
+html {
   background: var(--color-paper);
   color: var(--color-ink);
 }
@@ -20,6 +58,136 @@ body {
 body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Surfaces that get the winter glass and snow cap. In a layer so utilities can still position them. */
+@layer components {
+  .pp-card,
+  .pp-btn-primary {
+    position: relative;
+  }
+}
+
+/* Normal look: a slight sheen on primary buttons. */
+.pp-btn-primary:not(:disabled) {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0));
+  box-shadow: 0 3px 10px -4px rgb(180 83 9 / 0.55);
+}
+
+/* ---------- Winter look ---------- */
+
+.pp-sky {
+  background: linear-gradient(180deg, #040d24 0%, #0a1d47 45%, #163570 80%, #1d417f 100%);
+}
+
+.pp-stars {
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 42%, #dbe8ff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 46% 12%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 63% 33%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 78% 8%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 46%, #dbe8ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 7% 62%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 36% 70%, #dbe8ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 56% 58%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 94% 76%, #fff 50%, transparent 51%);
+  background-size: 420px 360px;
+  opacity: 0.75;
+}
+
+/* Snow: two tall tiled layers moved by transform (cheap on phones); each loop is one tile high. */
+.pp-snow-layer {
+  position: absolute;
+  inset: -360px 0 0 0;
+  background-repeat: repeat;
+}
+.pp-snow-small {
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 90px 150px, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 170px 80px, #e6efff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 240px 260px, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 60px 300px, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 300px 200px, #e6efff 50%, transparent 51%);
+  background-size: 360px 360px;
+  opacity: 0.7;
+  animation: pp-snowfall 16s linear infinite;
+}
+.pp-snow-big {
+  inset: -480px 0 0 0;
+  background-image:
+    radial-gradient(3px 3px at 40px 60px, #fff 50%, transparent 51%),
+    radial-gradient(2.5px 2.5px at 210px 210px, #fff 50%, transparent 51%),
+    radial-gradient(3px 3px at 380px 120px, #f0f6ff 50%, transparent 51%),
+    radial-gradient(2.5px 2.5px at 120px 400px, #fff 50%, transparent 51%),
+    radial-gradient(3px 3px at 330px 360px, #fff 50%, transparent 51%);
+  background-size: 480px 480px;
+  opacity: 0.55;
+  animation: pp-snowfall-big 26s linear infinite;
+}
+@keyframes pp-snowfall {
+  to { transform: translate3d(0, 360px, 0); }
+}
+@keyframes pp-snowfall-big {
+  to { transform: translate3d(0, 480px, 0); }
+}
+
+/* A string of fairy lights along the top edge (one 120 px tile, repeated). */
+.pp-lights {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='24'%3E%3Cpath d='M0 3Q30 19 60 3T120 3' fill='none' stroke='%23263a33' stroke-width='1.2'/%3E%3Cg%3E%3Ccircle cx='14' cy='9' r='2.6' fill='%23ff8a5c'/%3E%3Ccircle cx='30' cy='13' r='3' fill='%23ffd36b'/%3E%3Ccircle cx='46' cy='9' r='2.6' fill='%238fd3ff'/%3E%3Ccircle cx='74' cy='9' r='2.6' fill='%23ffd36b'/%3E%3Ccircle cx='90' cy='13' r='3' fill='%23ff8a5c'/%3E%3Ccircle cx='106' cy='9' r='2.6' fill='%23b7f0a0'/%3E%3C/g%3E%3C/svg%3E")
+    repeat-x top left / 120px 24px;
+  filter: drop-shadow(0 0 3px rgb(255 214 130 / 0.9));
+  animation: pp-glow 2.6s ease-in-out infinite alternate;
+}
+@keyframes pp-glow {
+  from { opacity: 0.8; }
+  to { opacity: 1; }
+}
+
+/* Keep after every animated rule above, so it wins: nothing moves for people who turned motion off. */
+@media (prefers-reduced-motion: reduce) {
+  .pp-snow-layer,
+  .pp-lights {
+    animation: none;
+  }
+}
+
+/* Room at the bottom so the last card can scroll clear of the scenery. */
+[data-theme="winter"] body {
+  padding-bottom: 6rem;
+}
+
+/* Frosted glass cards with a soft glow (the glow rides on the ring's box-shadow). */
+[data-theme="winter"] .pp-card {
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
+  --tw-shadow: 0 14px 34px -12px rgb(0 0 0 / 0.6), 0 0 24px -6px rgb(110 170 255 / 0.4);
+}
+
+/* Snow caps on cards and primary buttons. */
+[data-theme="winter"] .pp-card::before,
+[data-theme="winter"] .pp-btn-primary::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 8px;
+  right: 8px;
+  height: 15px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M0 10C0 5 6 3 14 3c16-2 32 1 48-1 18-2 36 1 54 0 18-1 34 2 52 0 16-1 28 2 32 7v2c-6 1-12-1-18 1-6 1-10 0-16-1-8-1-12 2-16 3-3 1-5-2-8-3-16-1-30 1-46 0-12-1-16 2-20 4-3 1-5-3-8-4-16-1-28 1-42 0-8 0-14 2-18 2s-8-1-8-3Z' fill='%23f3f8ff'/%3E%3C/svg%3E")
+    top / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.3));
+}
+
+/* Glowing blue primary buttons. */
+[data-theme="winter"] .pp-btn-primary:not(:disabled) {
+  background-image: linear-gradient(180deg, #4f96ff 0%, #2766e3 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(190 220 255 / 0.6),
+    0 0 20px rgb(80 150 255 / 0.55),
+    0 8px 20px -8px rgb(0 0 0 / 0.6);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
 }
 
 /* The hold-still tick: stays a moment, then fades (played once when the class is added). */

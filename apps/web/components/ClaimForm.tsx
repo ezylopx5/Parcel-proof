@@ -52,7 +52,7 @@ export function ClaimForm({ order, snap, submitting, error, onSubmit }: {
           aria-pressed={allGood === true}
           onClick={() => setAllGood(true)}
           className={`min-h-16 rounded-2xl px-3 text-base font-semibold ring-2 transition ${
-            allGood === true ? "bg-emerald-50 text-emerald-800 ring-emerald-500" : "bg-white ring-line"
+            allGood === true ? "bg-emerald-50 text-emerald-800 ring-emerald-500 winter:bg-emerald-500/20 winter:text-emerald-100" : "bg-card ring-line"
           }`}
         >
           ✓ All good
@@ -61,7 +61,7 @@ export function ClaimForm({ order, snap, submitting, error, onSubmit }: {
           aria-pressed={allGood === false}
           onClick={() => setAllGood(false)}
           className={`min-h-16 rounded-2xl px-3 text-base font-semibold ring-2 transition ${
-            allGood === false ? "bg-rose-50 text-rose-800 ring-rose-500" : "bg-white ring-line"
+            allGood === false ? "bg-rose-50 text-rose-800 ring-rose-500 winter:bg-rose-500/20 winter:text-rose-100" : "bg-card ring-line"
           }`}
         >
           Something&apos;s wrong
@@ -77,7 +77,7 @@ export function ClaimForm({ order, snap, submitting, error, onSubmit }: {
                 {item.name}
                 {item.quantity > 1 && <span className="text-muted"> × {item.quantity}</span>}
               </p>
-              <div role="radiogroup" aria-label={item.name} className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1">
+              <div role="radiogroup" aria-label={item.name} className="grid grid-cols-4 gap-1 rounded-xl bg-sunken p-1 ring-1 ring-line">
                 {CHOICES.map((c) => {
                   const selected = (marks[item.item_id] ?? null) === c.value;
                   return (
@@ -87,7 +87,7 @@ export function ClaimForm({ order, snap, submitting, error, onSubmit }: {
                       aria-checked={selected}
                       onClick={() => setMarks((m) => ({ ...m, [item.item_id]: c.value }))}
                       className={`min-h-10 rounded-lg text-sm font-medium transition ${
-                        selected ? (c.value ? "bg-rose-600 text-white" : "bg-white text-ink shadow-sm") : "text-muted"
+                        selected ? (c.value ? "bg-rose-600 text-white" : "bg-popover text-ink shadow-sm ring-1 ring-line") : "text-muted"
                       }`}
                     >
                       {c.label}
@@ -103,7 +103,7 @@ export function ClaimForm({ order, snap, submitting, error, onSubmit }: {
               value={note}
               onChange={(e) => setNote(e.target.value.slice(0, 2000))}
               rows={3}
-              className="mt-1 block w-full rounded-xl border-0 bg-white px-3 py-2 ring-1 ring-line focus:ring-2 focus:ring-brand focus:outline-none"
+              className="mt-1 block w-full rounded-xl border-0 bg-card px-3 py-2 ring-1 ring-line focus:ring-2 focus:ring-brand focus:outline-none"
               placeholder="For example: the remote was a different model"
             />
           </label>

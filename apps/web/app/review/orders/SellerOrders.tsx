@@ -67,7 +67,7 @@ export function SellerOrders() {
                   <a
                     href={labels[o.order_id]}
                     download={`${o.order_id}-label.png`}
-                    className="mt-2 inline-block text-sm font-medium text-brand underline"
+                    className="mt-2 inline-block text-sm font-medium text-brand-ink underline"
                   >
                     Download label (PNG)
                   </a>

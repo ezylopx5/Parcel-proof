@@ -141,7 +141,7 @@ export function ReviewCaseView() {
 
           <TracePanel caseId={kase.case_id} refreshKey={traceKey} />
           <p className="mt-4 text-sm">
-            <Link href={`/verify/${kase.case_id}`} className="font-medium text-brand underline">
+            <Link href={`/verify/${kase.case_id}`} className="font-medium text-brand-ink underline">
               Verify this report&apos;s signature
             </Link>
           </p>
@@ -162,7 +162,7 @@ function Markers({ kase, onSeek }: { kase: CaseOut; onSeek: (t: number) => void 
       {(kase.step_marks ?? []).length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {(kase.step_marks ?? []).map((m) => (
-            <button key={m.step} onClick={() => onSeek(m.t)} className="rounded-lg bg-slate-100 px-2 py-1 text-xs hover:bg-slate-200">
+            <button key={m.step} onClick={() => onSeek(m.t)} className="rounded-lg bg-sunken px-2 py-1 text-xs ring-1 ring-line hover:ring-brand">
               {STEP_LABEL[m.step]} · {m.t.toFixed(0)} s
             </button>
           ))}
@@ -175,7 +175,7 @@ function Markers({ kase, onSeek }: { kase: CaseOut; onSeek: (t: number) => void 
               key={e.key}
               onClick={() => onSeek(Math.max(0, e.t - 1))}
               className={`rounded-lg px-2 py-1 text-xs ring-1 ${
-                e.answer === "yes" ? "bg-emerald-50 ring-emerald-200" : e.answer === "no" ? "bg-rose-50 ring-rose-200" : "bg-white ring-line"
+                e.answer === "yes" ? "bg-emerald-50 ring-emerald-200 winter:bg-emerald-500/15 winter:ring-emerald-300/40" : e.answer === "no" ? "bg-rose-50 ring-rose-200 winter:bg-rose-500/15 winter:ring-rose-300/40" : "bg-card ring-line"
               }`}
             >
               {e.answer === "yes" ? "✓" : e.answer === "no" ? "✗" : "?"} {e.name} · {e.t.toFixed(1)} s
@@ -235,7 +235,7 @@ function ClaimCard({ kase }: { kase: CaseOut }) {
         </ul>
       )}
       {kase.claim.note && (
-        <p className="mt-2 rounded-lg bg-slate-50 p-2 text-sm">
+        <p className="mt-2 rounded-lg bg-sunken p-2 text-sm">
           <span className="text-muted">Customer note: </span>“{kase.claim.note}”
         </p>
       )}
@@ -314,9 +314,9 @@ function integrityRows(report: Report): [string, string, boolean][] {
 }
 
 const STRIP_TONE: Record<Tone, string> = {
-  good: "text-emerald-700",
-  info: "text-sky-700",
-  warn: "text-amber-800",
+  good: "text-emerald-700 winter:text-emerald-300",
+  info: "text-sky-700 winter:text-sky-300",
+  warn: "text-amber-800 winter:text-amber-300",
   neutral: "text-ink",
 };
 
@@ -339,7 +339,7 @@ function SummaryStrip({ report }: { report: Report }) {
   return (
     <dl className="mb-4 grid gap-px overflow-hidden rounded-2xl bg-line ring-1 ring-line sm:grid-cols-3">
       {cells.map(([k, v, tone]) => (
-        <div key={k} className="bg-white px-4 py-3">
+        <div key={k} className="bg-card px-4 py-3">
           <dt className="text-xs font-semibold uppercase tracking-wider text-muted">{k}</dt>
           <dd className={`mt-0.5 font-semibold leading-snug ${STRIP_TONE[tone]}`}>{v}</dd>
         </div>
@@ -357,7 +357,7 @@ function IntegrityPanel({ report }: { report: Report }) {
         {rows.map(([k, v, ok]) => (
           <div key={k} className="flex justify-between gap-3 py-1.5">
             <dt className="text-muted">{k}</dt>
-            <dd className={`text-right ${ok ? "" : "font-semibold text-amber-800"}`}>
+            <dd className={`text-right ${ok ? "" : "font-semibold text-amber-800 winter:text-amber-300"}`}>
               {ok ? "✓ " : "! "}
               {v}
             </dd>
@@ -372,14 +372,14 @@ function IntegrityPanel({ report }: { report: Report }) {
         ))}
       </div>
       {(report.risk_signals ?? []).length > 0 && (
-        <div className="mt-3 rounded-xl bg-amber-50 p-3 ring-1 ring-amber-200">
-          <p className="text-sm font-semibold text-amber-900">Reviewer-only signals</p>
-          <ul className="mt-1 list-disc pl-5 text-sm text-amber-900">
+        <div className="mt-3 rounded-xl bg-amber-50 p-3 ring-1 ring-amber-200 winter:bg-amber-400/15 winter:ring-amber-300/40">
+          <p className="text-sm font-semibold text-amber-900 winter:text-amber-100">Reviewer-only signals</p>
+          <ul className="mt-1 list-disc pl-5 text-sm text-amber-900 winter:text-amber-100">
             {(report.risk_signals ?? []).map((r) => (
               <li key={r.code + r.detail}>{r.detail}</li>
             ))}
           </ul>
-          <p className="mt-1 text-xs text-amber-900/80">Signals are for judgement, not verdicts. The customer doesn&apos;t see them.</p>
+          <p className="mt-1 text-xs text-amber-900/80 winter:text-amber-100/80">Signals are for judgement, not verdicts. The customer doesn&apos;t see them.</p>
         </div>
       )}
     </Card>
@@ -396,7 +396,7 @@ function DecisionCard({ kase, onDecided }: { kase: CaseOut; onDecided: (d: CaseD
 
   if (kase.decision) {
     return (
-      <Card className="ring-2 ring-brand/40">
+      <Card surface="bg-card ring-2 ring-brand/40">
         <div className="flex items-center justify-between">
           <p className="font-semibold">Decision</p>
           <Badge tone={DECISION[kase.decision.action].tone}>{DECISION[kase.decision.action].label}</Badge>
@@ -435,7 +435,7 @@ function DecisionCard({ kase, onDecided }: { kase: CaseOut; onDecided: (d: CaseD
             role="radio"
             aria-checked={action === a}
             onClick={() => setAction(a)}
-            className={`rounded-xl px-3 py-2 text-sm font-medium ring-1 ${action === a ? "bg-brand text-white ring-brand" : "bg-white ring-line hover:bg-slate-50"}`}
+            className={`rounded-xl px-3 py-2 text-sm font-medium ring-1 ${action === a ? "bg-brand text-on-brand ring-brand" : "bg-card ring-line hover:bg-sunken"}`}
           >
             {DECISION[a].label}
           </button>
@@ -450,7 +450,7 @@ function DecisionCard({ kase, onDecided }: { kase: CaseOut; onDecided: (d: CaseD
         onChange={(e) => setReason(e.target.value)}
         rows={3}
         maxLength={1000}
-        className="mt-1 w-full rounded-xl p-3 text-sm ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-brand"
+        className="mt-1 w-full rounded-xl bg-card p-3 text-sm ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-brand"
       />
       {error && <Notice>{error}</Notice>}
       <Button className="mt-2 w-full" onClick={submit} disabled={!action || reason.trim().length < 5 || busy}>
@@ -489,7 +489,7 @@ function AskPanel({ caseId, onAsked }: { caseId: string; onAsked: () => void }) 
         {log.map((m) => (
           <li key={m.a.run_id} className="text-sm">
             <p className="font-medium">{m.q}</p>
-            <p className="mt-0.5 rounded-lg bg-slate-50 p-2">
+            <p className="mt-0.5 rounded-lg bg-sunken p-2">
               {m.a.answer}
               <span className="ml-1 text-[11px] text-muted">({m.a.source === "agent" ? "Strands agent" : "fallback"})</span>
             </p>
@@ -512,7 +512,7 @@ function AskPanel({ caseId, onAsked }: { caseId: string; onAsked: () => void }) 
           onChange={(e) => setQ(e.target.value)}
           maxLength={500}
           placeholder="e.g. Where was the cable last seen?"
-          className="min-h-12 min-w-0 flex-1 rounded-xl px-3 text-sm ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-brand"
+          className="min-h-12 min-w-0 flex-1 rounded-xl bg-card px-3 text-sm ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-brand"
         />
         <Button type="submit" variant="secondary" disabled={busy || q.trim().length < 3}>
           {busy ? "…" : "Ask"}
@@ -567,7 +567,7 @@ function TracePanel({ caseId, refreshKey }: { caseId: string; refreshKey: number
                     {r.model_id ?? "no model"} · {((r.duration_ms ?? 0) / 1000).toFixed(1)} s · {formatTime(r.created_at)}
                   </span>
                 </div>
-                {r.fallback_reason && <p className="mt-1 text-xs text-amber-800">Why: {r.fallback_reason}</p>}
+                {r.fallback_reason && <p className="mt-1 text-xs text-amber-800 winter:text-amber-300">Why: {r.fallback_reason}</p>}
                 <table className="mt-2 w-full text-left text-xs [&_td]:pr-2 [&_th]:pr-2">
                   <thead className="text-muted">
                     <tr>
@@ -582,7 +582,7 @@ function TracePanel({ caseId, refreshKey }: { caseId: string; refreshKey: number
                       <tr key={n} className="border-t border-line">
                         <td className="py-1">{t.kind === "permission_check" ? <em>check only</em> : t.tool}</td>
                         <td>{t.action}</td>
-                        <td className={t.decision === "allow" ? "text-emerald-700" : "font-semibold text-rose-700"}>
+                        <td className={t.decision === "allow" ? "text-emerald-700 winter:text-emerald-300" : "font-semibold text-rose-700 winter:text-rose-300"}>
                           {t.decision}
                           {t.outcome !== "ok" && t.outcome !== "checked" ? ` (${t.outcome})` : ""}
                         </td>
@@ -613,11 +613,11 @@ function AuditLine({ a }: { a: AuditEntry }) {
   const decision = typeof d.decision === "string" ? d.decision : null;
   const policies = (d.policies ?? d.policy_ids) as string[] | undefined;
   return (
-    <li className="rounded-lg bg-slate-50 px-2 py-1">
+    <li className="rounded-lg bg-sunken px-2 py-1">
       <span className="text-muted">{formatTime(a.ts)}</span> <span className="font-mono">{a.actor}</span>{" "}
       <span className="font-medium">{a.event}</span>
       {typeof d.action === "string" && <> · {d.action}</>}
-      {decision && <span className={decision === "allow" ? " text-emerald-700" : " font-semibold text-rose-700"}> → {decision}</span>}
+      {decision && <span className={decision === "allow" ? " text-emerald-700 winter:text-emerald-300" : " font-semibold text-rose-700 winter:text-rose-300"}> → {decision}</span>}
       {policies && policies.length > 0 && <span className="font-mono text-[10px] text-muted"> [{policies.join(", ")}]</span>}
     </li>
   );
