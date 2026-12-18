@@ -1,9 +1,14 @@
 """Seed the demo catalog, users and orders. Safe to run again: existing rows are left alone,
 catalog products are refreshed.
 
-Usage: backend/.venv/bin/python scripts/seed.py
+Usage: backend/.venv/bin/python scripts/seed.py [--imports]
+
+--imports also adds the real products from the team's own test unboxings, with orders for a separate test
+customer, for videos brought in with scripts/import_video.py. Use it on a separate data folder
+(PP_DATA_DIR=data/imports) so the demo accounts stay as they are.
 """
 
+import argparse
 import secrets
 import sys
 from pathlib import Path
@@ -90,6 +95,62 @@ PRODUCTS = [
     },
 ]
 
+# Real products from the team's own test unboxings (seed.py --imports, see scripts/import_video.py).
+TEST_USER = ("tester@demo.parcelproof", "Test imports", "customer", None)
+TEST_PRODUCTS = [
+    {
+        "product_id": "oneplus-nordce2lite",
+        "title": "OnePlus Nord CE 2 Lite 5G (Blue Tide, 6 GB/128 GB)",
+        "model_number": "CPH2381",
+        "items": [
+            {"item_id": "phone", "name": "smartphone", "phrases": ["smartphone", "mobile phone"],
+             "quantity": 1, "size_class": "medium", "critical": True,
+             "description": "a smartphone with a large touchscreen"},
+            {"item_id": "adapter", "name": "power adapter", "phrases": ["power adapter", "wall charger", "charger"],
+             "quantity": 1, "size_class": "small", "critical": False,
+             "description": "a white wall charger plug"},
+            {"item_id": "cable", "name": "USB-C cable", "phrases": ["usb cable", "charging cable"],
+             "quantity": 1, "size_class": "small", "critical": False,
+             "description": "a white charging cable"},
+            {"item_id": "simtool", "name": "SIM ejector tool", "phrases": ["sim ejector tool", "metal pin"],
+             "quantity": 1, "size_class": "small", "critical": False,
+             "description": "a tiny metal pin for the SIM tray"},
+        ],
+    },
+    {
+        "product_id": "bosch-gsb450",
+        "title": "Bosch Professional GSB 450 Impact Drill, 450 W",
+        "model_number": "GSB 450",
+        "items": [
+            {"item_id": "drill", "name": "impact drill", "phrases": ["power drill", "electric drill"],
+             "quantity": 1, "size_class": "large", "critical": True,
+             "description": "a blue corded electric drill with a chuck"},
+            {"item_id": "chuckkey", "name": "chuck key", "phrases": ["chuck key", "small black key"],
+             "quantity": 1, "size_class": "small", "critical": False,
+             "description": "a small key for tightening the drill chuck"},
+            {"item_id": "manual", "name": "instruction manual", "phrases": ["instruction manual", "booklet", "leaflet"],
+             "quantity": 1, "size_class": "medium", "critical": False,
+             "description": "printed paper instructions and warranty card"},
+        ],
+    },
+    {
+        "product_id": "blackhead-remover",
+        "title": "Multi-functional Blackhead Remover with 6 Suction Heads",
+        "model_number": None,
+        "items": [
+            {"item_id": "device", "name": "blackhead remover", "phrases": ["blackhead remover", "handheld device"],
+             "quantity": 1, "size_class": "medium", "critical": True,
+             "description": "a white handheld suction device with a display and red buttons"},
+            {"item_id": "heads", "name": "suction heads", "phrases": ["suction heads", "plastic tips"],
+             "quantity": 1, "size_class": "small", "critical": False,
+             "description": "a set of clear plastic suction tips in a tray"},
+            {"item_id": "cable", "name": "USB charging cable", "phrases": ["usb cable", "charging cable"],
+             "quantity": 1, "size_class": "small", "critical": False,
+             "description": "a short USB charging cable"},
+        ],
+    },
+]
+
 ORDERS = [  # (order_id, customer email, product_id)
     ("ORD-1001", "asha@demo.parcelproof", "heater-dh2000"),
     ("ORD-1002", "asha@demo.parcelproof", "hamper-winter"),
@@ -98,14 +159,25 @@ ORDERS = [  # (order_id, customer email, product_id)
     ("ORD-1005", "ravi@demo.parcelproof", "hamper-winter"),
     ("ORD-1006", "ravi@demo.parcelproof", "phonebox-c20"),
 ]
+TEST_ORDERS = [
+    ("ORD-1007", "tester@demo.parcelproof", "oneplus-nordce2lite"),
+    ("ORD-1008", "tester@demo.parcelproof", "bosch-gsb450"),
+    ("ORD-1009", "tester@demo.parcelproof", "blackhead-remover"),
+]
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Seed the demo catalog, users and orders.")
+    ap.add_argument("--imports", action="store_true", help="also add the real test products and their orders")
+    imports = ap.parse_args(argv).imports
+    users = USERS + ([TEST_USER] if imports else [])
+    products = PRODUCTS + (TEST_PRODUCTS if imports else [])
+    orders = ORDERS + (TEST_ORDERS if imports else [])
     with db.session_scope() as conn:
         db.init_db(conn)
         with db.transaction(conn):
             ids = {}
-            for email, name, role, seller in USERS:
+            for email, name, role, seller in users:
                 existing = db.row(conn, "SELECT user_id FROM users WHERE email=?", (email,))
                 if existing:
                     ids[email] = existing["user_id"]
@@ -116,21 +188,21 @@ def main() -> int:
                     "INSERT INTO users VALUES (?,?,?,?,?,?,?)",
                     (uid, email, name, role, seller, hash_password(DEMO_PASSWORD), now_iso()),
                 )
-            for p in PRODUCTS:
+            for p in products:
                 conn.execute(
                     "INSERT INTO products VALUES (?,?,?,?,?,?) ON CONFLICT(product_id) DO UPDATE SET "
                     "title=excluded.title, model_number=excluded.model_number, items_json=excluded.items_json",
                     (p["product_id"], SELLER, p["title"], p["model_number"], None, db.dumps(p["items"])),
                 )
-            for order_id, email, product_id in ORDERS:
+            for order_id, email, product_id in orders:
                 conn.execute(
                     "INSERT OR IGNORE INTO orders VALUES (?,?,?,?,?,?,?)",
                     (order_id, ids[email], SELLER, product_id, secrets.token_hex(8), "delivered", now_iso()),
                 )
         n_users = db.row(conn, "SELECT COUNT(*) AS n FROM users")["n"]
         n_orders = db.row(conn, "SELECT COUNT(*) AS n FROM orders")["n"]
-    print(f"seeded: {n_users} users, {len(PRODUCTS)} products, {n_orders} orders")
-    print(f"demo logins (password '{DEMO_PASSWORD}'): " + ", ".join(u[0] for u in USERS))
+    print(f"seeded: {n_users} users, {len(products)} products, {n_orders} orders")
+    print(f"demo logins (password '{DEMO_PASSWORD}'): " + ", ".join(u[0] for u in users))
     return 0
 
 

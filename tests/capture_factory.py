@@ -22,7 +22,7 @@ def seed() -> None:
     spec = importlib.util.spec_from_file_location("seed", ROOT / "scripts" / "seed.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    mod.main()
+    mod.main([])
 
 
 def make_video(path: Path, seconds: float, size: str = "320x240", rate: int = 10) -> bytes:

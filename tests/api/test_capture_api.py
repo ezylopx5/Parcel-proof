@@ -25,7 +25,7 @@ def client():
     spec = importlib.util.spec_from_file_location("seed", ROOT / "scripts" / "seed.py")
     seed = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(seed)
-    seed.main()
+    seed.main([])
     from parcelproof.api.main import create_app
 
     with TestClient(create_app()) as c:

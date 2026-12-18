@@ -82,6 +82,20 @@ also takes `--send` and `--decide`).
 Verify links in seller notices use `PP_PUBLIC_URL`; `make dev` sets it to the Mac's LAN address so they open
 on the phone.
 
+Test videos recorded outside the app (for example with a phone's camera app) can be imported as cases,
+in a separate data folder so the demo accounts stay as they are:
+
+```bash
+export PP_DATA_DIR=$PWD/data/imports
+backend/.venv/bin/python scripts/seed.py --imports      # adds the real test products, orders ORD-1007..1009
+backend/.venv/bin/python scripts/import_video.py IMG_4789.MOV --order ORD-1007 \
+    --steps label=0,sealed=4,open=22,unpack=26,empty_box=47,flatlay=50
+backend/.venv/bin/python scripts/golden_run.py --labels data/imports/labels.csv
+```
+
+An import is never passed off as a live capture: every server time is the import time, so the report shows
+"faster than live", and the audit log records the source file's name and SHA-256.
+
 Retention: `make cleanup` lists cases older than 30 days and capture sessions left open for more than a day;
 `make cleanup APPLY=1` deletes them (files and rows) and records each deletion in the audit log.
 

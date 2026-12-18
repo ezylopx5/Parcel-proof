@@ -2,6 +2,20 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
+## After M6: importing test videos (18 Dec 2026)
+
+**Done**
+- `scripts/import_video.py`: brings a video recorded outside the app into a case.
+  - It re-encodes the video the way the phone's recorder writes it: fragmented MP4, an init chunk, then one fragment every 2 s.
+  - It writes the ledger, the step marks from the given times, a label still and three flat-lay stills from the full-resolution source, the claim (checked against the order's items) and the job.
+  - Server times are the import time, so the pace check fails: imports are never passed off as live captures. The audit log records `session_imported` with the source file's name, SHA-256 and creation time.
+- `seed.py --imports` adds three real products from the team's own test unboxings for a separate test customer: OnePlus Nord CE 2 Lite 5G (CPH2381), Bosch GSB 450 and a blackhead remover. The demo seed is unchanged.
+- The user's three iPhone recordings are imported into `data/imports` (git-ignored, 70 MB) with an "all good" claim. Their truth labels are in `data/imports/labels.csv`, covering only the items each video clearly shows. With stub models every stage runs: files ok, full step coverage, 40 frames and 4 stills each, pace failed (as it should), no ParcelProof label to bind.
+- Tests: 164 pytest. New tests: an import splits into 2 s chunks that rejoin into the video, steps, stills, claim and audit are recorded, the pace check fails, claim items must be on the order, and unknown steps are refused.
+
+**Needs the user**
+- Start the model host to run the real models on the three imports (`golden_run.py --labels data/imports/labels.csv`).
+
 ## M6: hardening, docs, submission prep (18 Dec 2026)
 
 **Done**
