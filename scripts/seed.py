@@ -159,6 +159,36 @@ TEST_PRODUCTS = [
              "description": "a pair of women's trousers"},
         ],
     },
+    # Public YouTube unboxings, imported for the demo with credit to their channels (not our own recordings).
+    {
+        "product_id": "usha-quartz-2rod",
+        "title": "Usha 2 Rod Quartz Room Heater, 800 W",
+        "model_number": None,
+        "items": [
+            {"item_id": "heater", "name": "quartz room heater", "phrases": ["room heater", "electric heater"],
+             "quantity": 1, "size_class": "large", "critical": True,
+             "description": "a white two-rod quartz room heater with a metal grille and a blue control panel"},
+            {"item_id": "manual", "name": "instruction manual", "phrases": ["instruction manual", "booklet"],
+             "quantity": 1, "size_class": "medium", "critical": False,
+             "description": "a small printed instruction booklet"},
+        ],
+    },
+    {
+        "product_id": "mill-instant-2000",
+        "title": "Mill Instant LED Portable Heater, 2000 W",
+        "model_number": None,
+        "items": [
+            {"item_id": "heater", "name": "panel heater", "phrases": ["panel heater", "electric heater"],
+             "quantity": 1, "size_class": "large", "critical": True,
+             "description": "a flat white rectangular convection panel heater"},
+            {"item_id": "legs", "name": "heater stand", "phrases": ["metal stand", "metal legs"],
+             "quantity": 1, "size_class": "medium", "critical": False,
+             "description": "a curved silver aluminium stand that the heater sits on"},
+            {"item_id": "manual", "name": "instruction manual", "phrases": ["instruction manual", "leaflet"],
+             "quantity": 1, "size_class": "medium", "critical": False,
+             "description": "a printed leaflet with instructions"},
+        ],
+    },
 ]
 
 ORDERS = [  # (order_id, customer email, product_id)
@@ -174,6 +204,8 @@ TEST_ORDERS = [
     ("ORD-1008", "tester@demo.parcelproof", "bosch-gsb450"),
     ("ORD-1009", "tester@demo.parcelproof", "blackhead-remover"),
     ("ORD-1010", "tester@demo.parcelproof", "women-trousers"),
+    ("ORD-1011", "tester@demo.parcelproof", "usha-quartz-2rod"),
+    ("ORD-1012", "tester@demo.parcelproof", "mill-instant-2000"),
 ]
 
 

@@ -2,6 +2,18 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
+## After M6: two heater unboxings from YouTube, imported for the demo (18 Dec 2026)
+
+**Done**
+- Test catalog (`seed.py --imports`): Usha 2 Rod Quartz Room Heater (ORD-1011) and Mill Instant 2000 W (ORD-1012). Both videos imported as labelled test cases: Usha with the claim "instruction manual missing" (the video shows it, so the expected outcome is contradicted), Mill with "all good". Each claim note says it's imported YouTube footage, not a live capture.
+- Only the steps the videos contain are marked (label, sealed box, opening, unpacking). They have no flat-lay or empty-box shot, so an item can come out seen or can't tell, never not seen.
+
+**Decisions**
+- The user chose to show these in the demo video with on-screen credit to each channel and an "imported, not a live capture" label, knowing a copyright claim could block or mute the video.
+- No model numbers invented: both listings have none.
+
+**Next**: analysis waits for the Colab model host.
+
 ## After M6: an HTTPS link for any phone (18 Dec 2026)
 
 **Done**
