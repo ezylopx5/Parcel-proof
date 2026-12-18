@@ -105,6 +105,10 @@ export function CaseView() {
             />
           )}
 
+          {(kase.report?.notes ?? []).map((n) => (
+            <Notice key={n.item_id} tone="info">{n.text}</Notice>
+          ))}
+
           {kase.status === "ready" && kase.notice_draft && (
             <NoticeCard kase={kase} onSent={(at, text) => setCase({ ...kase, notice_sent_at: at, notice_draft: text })} />
           )}
@@ -165,7 +169,8 @@ function AssistantCard({ agent, report }: { agent: AgentOutput; report: Report |
       )}
       {(agent.followups ?? []).map((f) => (
         <p key={f.reason} className="mt-2 rounded-lg bg-slate-50 p-2 text-sm">
-          Optional: a short clip of the {f.item_ids.map(name).join(", ")} could help. {f.reason}
+          Optional: a short clip{f.item_ids.length > 0 ? ` of the ${f.item_ids.map(name).join(", ")}` : ""} could help.{" "}
+          {f.reason}
         </p>
       ))}
       <p className="mt-3 text-xs text-muted">
@@ -251,10 +256,6 @@ function ReportDetails({ report, caseId, media, onOpen }: {
         <span aria-hidden className="text-muted transition group-open:rotate-180">⌄</span>
       </summary>
       <div className="space-y-5 border-t border-line p-4">
-        {(report.notes ?? []).map((n) => (
-          <Notice key={n.item_id} tone="info">{n.text}</Notice>
-        ))}
-
         <section>
           <div className="flex items-center justify-between">
             <p className="font-semibold">Evidence quality</p>
