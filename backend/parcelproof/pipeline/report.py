@@ -35,6 +35,7 @@ ITEM_TEXT = {
     "rejected_boxes_not_in_flatlay": "Not seen: the possible matches were other objects, and it isn't in the flat-lay.",
     "not_in_flatlay": "Not seen anywhere in the recording, and not in the flat-lay.",
     "flatlay_only": "The flat-lay overview suggests it's there, but no clear view confirmed it.",
+    "flatlay_disagrees": "A close-up matched it, but it isn't in the flat-lay (it may be a picture on the packaging).",
     "flatlay_unsure": "Not seen clearly enough to decide.",
     "no_flatlay_check": "There was no flat-lay photo to check.",
 }

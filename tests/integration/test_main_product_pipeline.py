@@ -62,4 +62,4 @@ def test_signed_report_carries_the_check(case_id):
         path = db.row(conn, "SELECT report_path FROM cases WHERE case_id=?", (case_id,))["report_path"]
     r = Report.model_validate_json(storage.from_data(path).read_bytes())
     assert r.main_product.status == "mismatch" and "different" in r.main_product.explanation
-    assert r.claim_outcomes[0].outcome == "supported" and r.pipeline_version == "0.3.0"
+    assert r.claim_outcomes[0].outcome == "supported" and r.pipeline_version == "0.3.1"

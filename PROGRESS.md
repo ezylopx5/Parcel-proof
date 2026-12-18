@@ -13,8 +13,16 @@ The coding agent's log: what's done, what's next, blockers, and decisions with r
 - The user's three iPhone recordings are imported into `data/imports` (git-ignored, 70 MB) with an "all good" claim. Their truth labels are in `data/imports/labels.csv`, covering only the items each video clearly shows. With stub models every stage runs: files ok, full step coverage, 40 frames and 4 stills each, pace failed (as it should), no ParcelProof label to bind.
 - Tests: 164 pytest. New tests: an import splits into 2 s chunks that rejoin into the video, steps, stills, claim and audit are recorded, the pace check fails, claim items must be on the order, and unknown steps are refused.
 
-**Needs the user**
-- Start the model host to run the real models on the three imports (`golden_run.py --labels data/imports/labels.csv`).
+**Checked with the real models** (Colab L4, 18 Dec)
+- On the 8 items the three imports clearly show: 6 observed, 2 inconclusive, 0 wrong, at box thresholds 0.25–0.35 (0.40 drops two more to inconclusive). Items never shown: not observed.
+- Main-product check (the real check pending since M5): match on all three. The model read "OnePlus Nord CE 2 Lite 5G" off the box and "BOSCH" on the drill.
+- The worker signed all three, and the Strands agent's explanations were accepted on the first try (21–27 s). The earlier phone case is unchanged (4 of 4 absent items not observed).
+
+**Found and fixed: product photos on the packaging.**
+- *The problem.* The verifier confirmed the photo printed on the blackhead remover's box, and the drill on the Bosch box, as the real items. A missing item pictured on its box would have looked observed, and an honest "missing" claim contradicted.
+- *What didn't work.* A prompt rule ("a picture of the item is not the item", prompt `v3-real-object`, kept) did not change those answers. Sending the whole photo with the crop outlined caught the drill but not the near-photographic blackhead remover art (tested on 8 crops; not adopted).
+- *What did work.* The flat-lay check said "no" on photos showing only the box art, and "yes" with the real items there.
+- *The fix.* New rule in `decide.py`: a confirmed box that the flat-lay check contradicts is `inconclusive` (`flatlay_disagrees`), never `observed`. AGENTS.md section 6 is updated. None of today's real results changed.
 
 ## M6: hardening, docs, submission prep (18 Dec 2026)
 

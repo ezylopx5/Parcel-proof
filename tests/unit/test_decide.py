@@ -23,8 +23,16 @@ def item(checks=(), flatlay=None, qty=1):
 
 
 def test_observed_needs_a_confirmed_box():
-    d = decide_item(item([("still-9", "yes"), ("s0-1", "no")], flatlay="no"), full_coverage=True)
+    d = decide_item(item([("still-9", "yes"), ("s0-1", "no")], flatlay="yes"), full_coverage=True)
     assert (d.status, d.qty_seen, d.reason) == ("observed", 1, "confirmed")
+
+
+@pytest.mark.parametrize("qty", [1, 2])
+def test_a_confirmed_box_the_flatlay_contradicts_is_inconclusive(qty):
+    # The blackhead remover's photo on its own box was confirmed as the device; the flat-lay check, seeing the
+    # whole table, said no for a box-art-only photo. A missing item pictured on its box must not look observed.
+    d = decide_item(item([("still-50", "yes"), ("still-51", "yes")], flatlay="no", qty=qty), full_coverage=True)
+    assert (d.status, d.qty_seen, d.reason) == ("inconclusive", 1, "flatlay_disagrees")
 
 
 def test_observed_even_without_full_coverage():

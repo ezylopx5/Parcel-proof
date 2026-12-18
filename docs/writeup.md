@@ -168,7 +168,23 @@ Chosen detector threshold: **[fill in]**, the lowest value of 0.25–0.40 that p
     times. Both are now caught.
   - One run in four fell back to the template after a model error, and the trace showed the fallback.
 
-**Tests:** 161 pytest tests, all runnable without a GPU because model calls are stubbed. They cover:
+- **Three real products** (a OnePlus Nord CE 2 Lite 5G, a Bosch GSB 450 drill and a blackhead remover),
+  filmed with a phone's camera app and imported. Imported videos are always marked "faster than live".
+  - Of the 8 items the videos clearly show, 6 were *observed*, 2 *inconclusive* (a small, blurry chuck key,
+    and suction heads sharing a tray with the device) and none wrong.
+  - Items never shown came out *not observed*.
+  - The main-product check matched all three. It read "OnePlus Nord CE 2 Lite 5G" off the box.
+  - The agent explained each case in 21–27 s.
+- **A problem these videos found, and the fix.** The close-up check confirmed the product photos printed on
+  the blackhead remover's and the drill's own boxes as the real items. If an item were missing but pictured on
+  its box, it would have looked observed, and an honest "missing" claim would have looked contradicted.
+  - Asking the model about pictures, even with the whole photo for context, did not catch the realistic box
+    art.
+  - The flat-lay check, which sees the whole table, did: shown only the boxes, it answered "no" ("box with
+    image of drill").
+  - So a confirmed close-up that the flat-lay check contradicts is now *inconclusive*, never *observed*.
+
+**Tests:** 166 pytest tests, all runnable without a GPU because model calls are stubbed. They cover:
 
 - every rule;
 - every Cedar policy and the default-deny cases;
@@ -189,6 +205,8 @@ the reviewer flow.
   ParcelProof sees an honest-looking video. Seller-side packing capture is designed but not built.
 - **Virtual cameras** can feed pre-recorded video. The pace check catches uploads faster than real
   time, but not a replay played back in real time.
+- **Product photos on packaging** can fool the close-up check. The flat-lay cross-check keeps such an item
+  *inconclusive* rather than *observed*, so the customer must lay the real items out.
 - **Small items in clutter** (a SIM pin, a cable) are often *inconclusive*. This is on purpose, but it
   means more cases go to a person.
 - **Local key trust:** the signing key lives on the laptop that runs the app.

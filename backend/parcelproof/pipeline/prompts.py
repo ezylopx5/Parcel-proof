@@ -6,6 +6,10 @@ tool?", qwen3-vl:8b-instruct answered `unsure` about a clearly visible phone (it
 visible"); naming the object first turned that into a clear `no`, and still gave `yes` when asked whether
 the same crop was a smartphone (tested on the Colab L4, 17 Dec).
 
+Both prompts say a picture of the item is not the item. On real unboxings (18 Dec), the verifier confirmed
+"blackhead remover" and "electric drill" on the product photos printed on their own boxes. A missing item
+whose picture is on the box would then look observed, and an honest "missing" claim would look contradicted.
+
 Any output that isn't valid JSON with a known answer becomes `unsure`, so a model failure can only ever
 make an item inconclusive.
 """
@@ -17,13 +21,14 @@ from typing import Any
 
 from parcelproof.providers.base import VERIFIER_ANSWERS, CropAnswer, FlatlayAnswer, ProductAnswer
 
-PROMPT_VERSION = "v2-name-first"
+PROMPT_VERSION = "v3-real-object"
 PRODUCT_PROMPT_VERSION = "p1-name-first"
 
 CROP_SYSTEM = (
     "You check one crop from a parcel unboxing photo. Answer only from what is visible. "
     "First name the main object in the crop. Then answer: yes if it clearly is the expected item, "
-    "no if it is clearly a different object, unsure only if the crop is too unclear to tell."
+    "no if it is clearly a different object, unsure only if the crop is too unclear to tell. "
+    "A picture, drawing or photo of the item printed on a box, bag, paper or screen is not the item: answer no."
 )
 
 CROP_SCHEMA: dict[str, Any] = {
@@ -40,7 +45,8 @@ FLATLAY_SYSTEM = (
     "You check a photo of a parcel's contents laid out on a table. Answer only from what is visible. "
     "First list every separate object you can see. Then, for each expected item, answer yes if it is clearly "
     "visible, no if you are confident it is not in the photo, unsure if you cannot tell (too small, hidden, "
-    "cut off or unclear)."
+    "cut off or unclear). Count only real objects: a picture of an item printed on a box, bag, paper or "
+    "screen does not count."
 )
 
 

@@ -4,14 +4,18 @@ Pure functions: no I/O, no network, no model calls, no config reads. Inputs are 
 the pipeline's outputs; every branch returns a reason code that the report, the UI and the agent explain
 in plain words. Rules (AGENTS.md section 6):
 
-  observed      a detector box the verifier confirmed `yes`; quantity seen = most confirmed boxes in one frame
+  observed      a detector box the verifier confirmed `yes`, and the flat-lay check doesn't say `no`;
+                quantity seen = most confirmed boxes in one frame
   partial       observed, but fewer than expected, with full coverage
   not_observed  no confirmed box, no `unsure` crop, the flat-lay check says `no`, and coverage is full
   inconclusive  everything else
 
 Two signals must agree for a definite status. A box the verifier rejected (`no`) doesn't count for or
 against an item: it was the detector guessing. A crop answered `unsure` means the item may be there, so it
-blocks `not_observed`.
+blocks `not_observed`. A confirmed box that the flat-lay check contradicts (`no`) is disagreement, so the item
+is inconclusive: on real unboxings the verifier confirmed product photos printed on the item's own box, which
+the flat-lay check, looking at the whole table, does not count. A missing item pictured on its box must never
+look observed, or an honest "missing" claim would look contradicted.
 """
 
 from __future__ import annotations
@@ -56,6 +60,8 @@ def decide_item(item: ItemInput, full_coverage: bool) -> ItemDecision:
         return ItemDecision(item.item_id, status, seen, reason)
 
     seen = qty_seen(item.checks)
+    if seen > 0 and item.flatlay == "no":
+        return out("inconclusive", "flatlay_disagrees", seen)
     if seen > 0:
         if seen >= item.expected_qty:
             return out("observed", "confirmed", seen)

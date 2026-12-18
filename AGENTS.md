@@ -274,7 +274,7 @@ The worker turns one capture session into a signed report in nine fixed steps. E
 
 | Status | Rule |
 | --- | --- |
-| Observed | A detector box, confirmed `yes` by the verifier, in a sharp frame. Quantity seen = most verified instances in any one frame |
+| Observed | A detector box, confirmed `yes` by the verifier, in a sharp frame, and the flat-lay call doesn't say `no` (a confirmed box the flat-lay contradicts may be a picture on the packaging: inconclusive). Quantity seen = most verified instances in any one frame |
 | Partial | Observed, but fewer than the expected quantity, with full coverage |
 | Not observed | No verified box anywhere, the flat-lay call says `no` for this item, and coverage is full |
 | Inconclusive | Everything else: a coverage gap, a verifier `unsure`, detector and verifier disagreeing, poor light |
