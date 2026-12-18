@@ -184,11 +184,11 @@ Chosen detector threshold: **[fill in]**, the lowest value of 0.25–0.40 that p
     image of drill").
   - So a confirmed close-up that the flat-lay check contradicts is now *inconclusive*, never *observed*.
 
-**Tests:** 166 pytest tests, all runnable without a GPU because model calls are stubbed. They cover:
+**Tests:** 168 pytest tests, all runnable without a GPU because model calls are stubbed. They cover:
 
 - every rule;
 - every Cedar policy and the default-deny cases;
-- the hash chain, the signatures and the seal;
+- the hash chains (including the audit log under concurrent writers), the signatures and the seal;
 - the database triggers;
 - the agent guard;
 - the API permissions;
@@ -197,7 +197,7 @@ Chosen detector threshold: **[fill in]**, the lowest value of 0.25–0.40 that p
   trying to decide.
 
 Browser tests in Chrome cover the capture flow with a fake camera, the Verify page's tamper check and
-the reviewer flow.
+the reviewer flow. Web unit tests cover the one-line answer at the top of the report.
 
 ## 8. Limitations
 

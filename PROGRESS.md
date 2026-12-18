@@ -2,6 +2,22 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
+## After M6: a friendlier interface and a clean README (18 Dec 2026)
+
+**Done**
+- Report page answers first: one card says what the footage shows about the claim ("The footage backs your claim", "backs part of", "shows something different", "can't confirm"; for an all-good claim, "Everything you expected was seen"), with Send to seller right below it. Bigger item photos open full screen. Evidence quality, product check, flat-lay photos and the signature sit in a folded Details section. The wording comes from `lib/verdict.ts`, tested with Node's built-in runner (`npm test` in `apps/web`).
+- Orders show the next step ("Record unboxing" or "View report"). The order page and the start screen show the six steps as icons.
+- Recording screen: bigger step text, a "Next: …" preview, and a centre ring that fills while the phone is held still, then ticks when the photo is taken. Recordings made on 18 Dec had no photos because the phone wasn't held still long enough; the old cue was a small bar.
+- Reviewer page: a one-line summary (claim, evidence strength, integrity) above the evidence.
+- Agent prompt: tips no longer ask the customer to submit a claim that is already locked (a real output did).
+- README rewritten around the problem and how each risk is addressed; the command reference moved to `docs/development.md`.
+
+**Fixed**
+- The audit log could fork when two requests wrote at the same moment: `audit()` read the last hash and inserted in two separate autocommit steps. Seen on the test-imports database (rows 222 and 223, written 1 ms apart), whose history stays marked broken because the log is append-only. It now takes the write lock first. The demo database's chain is intact.
+- `make e2e` passes the fake-camera file as an absolute path: Chrome 159 ignores a relative path and reports no camera.
+
+**Checks:** 168 pytest, 9 web unit tests, tsc and eslint clean, `next build` passes, `make e2e` passes in Chrome.
+
 ## After M6: importing test videos (18 Dec 2026)
 
 **Done**

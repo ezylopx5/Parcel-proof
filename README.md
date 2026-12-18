@@ -1,120 +1,122 @@
 # ParcelProof
 
-**A neutral witness for the unboxing.** ParcelProof guides a customer through recording a parcel unboxing on their phone, compares what the order should contain with what the footage shows, and produces a signed evidence report that both the customer and the seller can check. It backs an honest missing-item claim, and it flags claims the footage contradicts, without ever calling anyone a fraud.
+**A neutral witness for the unboxing.** ParcelProof guides a customer through recording a parcel unboxing on their
+phone, compares what the order should contain with what the footage shows, and produces a signed evidence report
+that both the customer and the seller can check. It backs an honest missing-item claim, and it flags claims the
+footage contradicts, without ever calling anyone a fraud.
 
-Built for WeMakeDevs Winter Hacks (17–20 Dec 2026). The project brief and every design decision are in [AGENTS.md](AGENTS.md) and [docs/adr](docs/adr/README.md).
+Built for WeMakeDevs Winter Hacks (17–20 Dec 2026) · [Write-up](docs/writeup.md) · Demo video: *coming soon*
 
-> Status: feature-complete for the hackathon (milestones M0–M6, see [PROGRESS.md](PROGRESS.md)). Write-up:
-> [docs/writeup.md](docs/writeup.md). Security checklist: [docs/security.md](docs/security.md).
+<p align="center">
+  <img src="docs/images/start.png" width="250" alt="Before you start: the six guided steps">
+  <img src="docs/images/report.png" width="250" alt="Evidence report: the footage backs your claim">
+  <img src="docs/images/verify.png" width="250" alt="Verify page: the signature checks out">
+</p>
+
+## The problem
+
+In 2025, Indians filed more than 5.1 lakh complaints about e-commerce and quick-commerce platforms on the National
+Consumer Helpline, 91,248 of them against Amazon. Across all platforms, the two largest categories were products not
+delivered (79,818) and wrong products delivered (75,426).
+([Lok Sabha reply, reported by Inc42, 13 Aug 2026](https://inc42.com/buzz/5-1-lakh-complaints-filed-against-ecommerce-platforms-in-2025-govt/))
+
+Every "the item wasn't in the box" dispute has two weak sides:
+
+- **The customer** has no proof. A phone video can be cut, restarted, or recorded on another day, so it proves
+  little, and an honest customer ends up arguing over email.
+- **The seller** can't tell an honest claim from a false one, so they either refund everyone or doubt everyone.
+
+So the real question isn't only "what was in the box?" but also "can anyone trust the evidence?"
+
+## How ParcelProof addresses it
+
+| The risk | What ParcelProof does |
+| --- | --- |
+| The item really wasn't there, but there's no proof | A guided recording in one take: label, sealed box, opening, unpacking, a flat-lay of every item, the empty box. The report says, item by item, what the footage shows. |
+| A video from another day, or of another parcel | Recording happens only inside the app, in a session the server opens for that order. There is no file upload. The shipping label or QR seal ties the parcel to the order, and the main product is checked against the listing. |
+| The video is cut or edited | Video streams to the server in 2-second pieces. The server checks each piece's SHA-256 and stamps its arrival time. Gaps and interruptions are logged, and a recording that arrives faster than real time is flagged. |
+| The report is changed afterwards | The evidence manifest is signed (ECDSA P-256). Anyone can check it on a public Verify page, and changing one byte of any file makes verification fail. |
+| The AI misses or misreads an item | Two independent models must agree before an item counts as seen. Anything uncertain is "Can't tell", never "missing". A picture of the item printed on its box doesn't count. |
+| The result shapes the story | The customer states their claim before seeing any result, and the claim is locked. |
+| An honest customer is treated as a cheat | No fraud wording anywhere. Outcomes are "the footage agrees", "the footage shows the item" or "can't be confirmed". A person at the seller decides. |
+| The AI assistant oversteps | Cedar policies forbid the agent from deciding claims, setting statuses or sending anything. Code checks every status it cites against the pipeline's. |
+
+What it doesn't solve (yet): an item removed before the parcel is sealed, a virtual camera playing a pre-made video
+in real time, and trust in the machine that holds the signing key. The [write-up](docs/writeup.md) covers these
+honestly.
 
 ## How it works
 
-1. The customer records six guided steps in one take: label, sealed box, opening, unpacking, a flat-lay of every item, and the empty box.
-2. Video streams to the server in 2-second chunks. The server checks each chunk's SHA-256, stamps its arrival time, and writes it once.
-3. The customer states their claim **before** seeing any result. The claim is locked.
-4. A worker detects the expected items (Grounding DINO), has a second model confirm each one (qwen3-vl), and applies deterministic rules. An item is "observed" only when both models agree; anything uncertain is "inconclusive". A main-product
-   check compares the main item with the listing (title and model number, read by the model and by OCR).
-5. The report is signed (ECDSA P-256). Anyone can check it on the public Verify page; changing one byte of the evidence makes verification fail.
-6. A **Strands Agents** assistant explains the result and drafts the seller notice. It can read the evidence but never change a status. **Cedar** policies decide every access, including what the agent may do.
-7. A human reviewer on the seller's side makes the decision.
+1. **Record.** The customer follows six on-screen steps in one take. The app takes photos by itself when the phone
+   is held still.
+2. **Upload as you go.** Each 2-second piece is hash-checked and time-stamped by the server.
+3. **Lock the claim.** "All good" or "something's wrong", item by item, before any result is shown.
+4. **Analyse.** Grounding DINO finds each expected item; qwen3-vl confirms it. Deterministic rules decide each
+   item's status.
+5. **Sign.** The report and every file are signed; the Verify page checks the signature in the browser.
+6. **Explain.** A Strands agent writes a plain-language summary and drafts the message to the seller. It can read
+   the evidence but never change it.
+7. **Decide.** A reviewer at the seller sees the video, the evidence, the integrity checks and the agent's trace,
+   and makes the call.
+
+```mermaid
+graph LR
+    Phone["Android Chrome<br/>guided capture"] --> Web["Next.js app"]
+    Web --> API["FastAPI + Cedar"]
+    API --> Store[("SQLite ledger +<br/>write-once evidence")]
+    Worker["Worker: rules,<br/>signing, Strands agent"] --> Store
+    Worker -->|"frames and crops"| Host["Model host on a Colab GPU<br/>Grounding DINO + qwen3-vl"]
+```
 
 ## Where AWS fits
 
-- **[Strands Agents](https://strandsagents.com)** (AWS open source): the evidence assistant. Read-only tools, typed output, and a code guard that discards any output that disagrees with the pipeline's statuses.
-- **[Cedar](https://www.cedarpolicy.com)** (AWS open source): every API route and every agent tool call is authorized by the policies in [policies/parcelproof.cedar](policies/parcelproof.cedar). The agent is forbidden from deciding claims or setting statuses.
+- **[Strands Agents](https://strandsagents.com)** runs the evidence assistant. It has read-only tools and typed
+  output, and a code guard discards any answer that disagrees with the pipeline's statuses.
+- **[Cedar](https://www.cedarpolicy.com)** authorizes every API route and every agent tool call, using the policies in
+  [policies/parcelproof.cedar](policies/parcelproof.cedar). The reviewer's case page shows every decision, including
+  the actions Cedar denied the agent:
 
-No AWS account or paid service is used: the app runs on a laptop and the two models run on a Colab GPU.
+<p align="center">
+  <img src="docs/images/trace.png" width="820" alt="Access and agent trace: Cedar denies the agent Decide, SendNotice and SetItemStatus">
+</p>
 
-## Quick start (macOS)
+Both are AWS open source and run locally. No AWS account or paid service is used: the app runs on a laptop and the
+two models run on a Colab GPU (a free T4 is enough).
 
-Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22+ (tested on 25), FFmpeg, Tesseract, Google Chrome (for `make e2e`), an Android phone with Chrome, and a Google account for Colab.
+## Run it
 
-```bash
-make setup      # Python venv + web app dependencies
-make keys       # signing key and secrets in ~/.parcelproof; public key in keys/
-make seed       # demo users, catalog and orders
-make test       # all tests run without a GPU
-```
-
-Model host: open [colab/model_host.ipynb](colab/model_host.ipynb) in Colab with a GPU runtime, run all cells, then on the Mac:
-
-```bash
-scripts/set_model_host.sh <MODEL_HOST_URL> <MODEL_HOST_TOKEN>
-```
-
-Run the app (API on localhost:8000, web app on port 3000 for the phone):
+You need macOS, Python 3.12 with uv, Node 22+, FFmpeg, Tesseract, Chrome, an Android phone and a Google account for
+Colab.
 
 ```bash
-make dev          # or PROD=1 make dev for a production build (better on the phone)
-make lan          # prints the URL to open on the phone and the one-time Chrome setup
+make setup && make keys && make seed && make test
 ```
 
-On the Android phone, Chrome only allows the camera on a secure origin. Open
-`chrome://flags/#unsafely-treat-insecure-origin-as-secure`, add the URL `make lan` printed
-(for example `http://192.168.1.11:3000`), enable it and relaunch Chrome. Without shared Wi-Fi, connect
-by USB and run `adb reverse tcp:3000 tcp:3000`, then open `http://localhost:3000` on the phone.
+1. Open [colab/model_host.ipynb](colab/model_host.ipynb) in Colab with a GPU and run all cells, then on the Mac:
+   `scripts/set_model_host.sh <MODEL_HOST_URL> <MODEL_HOST_TOKEN>`.
+2. `PROD=1 make dev` starts the API, the worker and the web app; `make lan` prints the link for the phone.
+3. Sign in with a demo account (password `parcelproof-demo`): `asha@demo.parcelproof` (customer) or
+   `meera@demo.parcelproof` (seller reviewer).
 
-Check a recording: `make inspect` shows what the newest case stored (ledger, re-hashed files, step
-events, and whether each video segment decodes). `make e2e` runs the whole capture flow in Chrome with
-a fake camera.
+Phone setup, labels and QR seals, tamper tests, the golden set and every other command are in the
+[development guide](docs/development.md).
 
-Labels: `make labels` writes printable mock shipping labels (order ID plus a signed QR seal) to
-`data/labels/`; reviewers can also download one per order from `/review/orders`. Tape one to each parcel; the worker reads the seal or the order ID to bind the recording
-to its order.
+## Documentation
 
-Check a report: every signed case has a public page at `/verify/<case_id>` that checks the signature in
-the browser and has the server re-hash every file. `make verify CASE=<id>` does the same from the
-terminal. `make tamper CASE=<id>` flips one byte of the case's video so you can watch verification fail;
-`make tamper CASE=<id> RESTORE=1` flips it back.
-
-Analyse without signing: `make analyse CASE=<id>` runs the pipeline and prints the statuses; `make golden`
-replays the labelled golden set (`tests/golden/labels.csv`), optionally over several detector thresholds
-(`make golden BT=0.25,0.30,0.35,0.40`).
-
-Review: sign in as the reviewer to see the queue at `/review`. Each case page has the playback video with
-step and evidence markers, annotated stills, the item table, an integrity panel with reviewer-only signals,
-the assistant's brief, a decision form (a person decides, with a reason) and the **Access and agent trace**
-panel: every Cedar decision and every tool call the Strands agent made, including the actions Cedar denied
-it. `scripts/explain_case.py <id>` reruns the assistant on a signed case and prints the trace;
-`make e2e-review CASE=<id>` walks the customer and reviewer pages in Chrome (read-only; the script
-also takes `--send` and `--decide`).
-
-Verify links in seller notices use `PP_PUBLIC_URL`; `make dev` sets it to the Mac's LAN address so they open
-on the phone.
-
-Test videos recorded outside the app (for example with a phone's camera app) can be imported as cases,
-in a separate data folder so the demo accounts stay as they are:
-
-```bash
-export PP_DATA_DIR=$PWD/data/imports
-backend/.venv/bin/python scripts/seed.py --imports      # adds the real test products, orders ORD-1007..1009
-backend/.venv/bin/python scripts/import_video.py IMG_4789.MOV --order ORD-1007 \
-    --steps label=0,sealed=4,open=22,unpack=26,empty_box=47,flatlay=50
-backend/.venv/bin/python scripts/golden_run.py --labels data/imports/labels.csv
-```
-
-An import is never passed off as a live capture: every server time is the import time, so the report shows
-"faster than live", and the audit log records the source file's name and SHA-256.
-
-Retention: `make cleanup` lists cases older than 30 days and capture sessions left open for more than a day;
-`make cleanup APPLY=1` deletes them (files and rows) and records each deletion in the audit log.
-
-Demo logins (local demo only, password `parcelproof-demo`): `asha@demo.parcelproof` and `ravi@demo.parcelproof` (customers), `meera@demo.parcelproof` (seller reviewer).
-
-## Versions
-
-Backend: Python 3.12, FastAPI 0.168, Pydantic 2.14, cedarpy 4.12.2, cryptography 51, strands-agents 1.70.
-Web: Next.js 16.5.3 (App Router, Cache Components), React 19.3, Tailwind CSS 4.3, TypeScript 5.
+- [Write-up](docs/writeup.md): the problem, the build, results and limits
+- [Development guide](docs/development.md): running, testing and inspecting
+- [Security checklist](docs/security.md)
+- [Architecture decisions](docs/adr/README.md) and the build brief, [AGENTS.md](AGENTS.md)
+- [Demo video script](docs/demo-script.md) and [progress log](PROGRESS.md)
 
 ## Signing key
 
 Reports are signed with the key whose public half is in [keys/signing-public.pem](keys/signing-public.pem).
-
 Fingerprint: `f1e8:d57e:7c12:9944:b92c:dc96:05a3:9f39`
 
 ## Built with
 
-Claude Code (AI coding assistant) was used to write this project. Demo video script: [docs/demo-script.md](docs/demo-script.md).
+Claude Code (an AI coding assistant) was used to write this project.
 
 ## License
 

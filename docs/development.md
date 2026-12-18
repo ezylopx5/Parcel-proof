@@ -1,0 +1,113 @@
+# Development guide
+
+Everything you need to run, test and inspect ParcelProof locally. The [README](../README.md) has the short version.
+
+## Requirements
+
+macOS with Python 3.12 and [uv](https://docs.astral.sh/uv/), Node 22+ (tested on 25), FFmpeg, Tesseract, Google
+Chrome (for the browser tests), an Android phone with Chrome, and a Google account for the Colab model host.
+
+```bash
+make setup      # Python venv + web app dependencies
+make keys       # signing key and secrets in ~/.parcelproof; public key in keys/
+make seed       # demo users, catalog and orders (safe to re-run)
+make test       # all Python tests; no GPU needed (stub providers)
+cd apps/web && npm test   # web unit tests (Node's built-in runner)
+```
+
+## Model host (Colab)
+
+The two models (Grounding DINO Base and qwen3-vl:8b-instruct) run on a Colab GPU behind a token-protected server
+and a Cloudflare tunnel. Open [colab/model_host.ipynb](../colab/model_host.ipynb) with a GPU runtime and run all
+cells. It prints two lines; on the Mac:
+
+```bash
+scripts/set_model_host.sh <MODEL_HOST_URL> <MODEL_HOST_TOKEN>
+```
+
+The tunnel URL changes with every Colab session. The worker reads `.env` when it starts, so restart `make dev`
+after changing it. Stop the Colab runtime when you aren't using it. While the host is down, analysis waits in the
+queue and the case page says so; nothing is lost.
+
+## Run the app
+
+```bash
+make dev          # API on localhost:8000, worker, web app on port 3000
+PROD=1 make dev   # production build: better on the phone
+make lan          # prints the URL to open on the phone and the one-time Chrome setup
+```
+
+Chrome on Android only allows the camera on a secure origin. Open
+`chrome://flags/#unsafely-treat-insecure-origin-as-secure`, add the URL `make lan` printed (for example
+`http://192.168.1.11:3000`), enable it and relaunch Chrome. If the phone and the Mac can't see each other on Wi-Fi,
+put the Mac on the phone's hotspot, or connect by USB and run `adb reverse tcp:3000 tcp:3000`, then open
+`http://localhost:3000` on the phone.
+
+`make dev` sets `PP_PUBLIC_URL` to the Mac's LAN address, so verify links in seller notices open on the phone.
+
+Demo logins (local only, password `parcelproof-demo`): `asha@demo.parcelproof` and `ravi@demo.parcelproof`
+(customers), `meera@demo.parcelproof` (seller reviewer).
+
+## Labels and QR seals
+
+`make labels` writes printable mock shipping labels (order ID plus a signed QR seal) to `data/labels/`. Reviewers
+can also download one per order from `/review/orders`. Tape one to each parcel: the worker reads the seal or the
+order ID to bind the recording to its order.
+
+## Inspect, verify and tamper
+
+- `make inspect` shows what the newest case stored: ledger, re-hashed files, step events, and whether each video
+  segment decodes.
+- Every signed case has a public page at `/verify/<case_id>` that checks the signature in the browser and has the
+  server re-hash every file. `make verify CASE=<id>` does the same from the terminal.
+- `make tamper CASE=<id>` flips one byte of the case's video so you can watch verification fail;
+  `make tamper CASE=<id> RESTORE=1` flips it back.
+
+## Analysis and the golden set
+
+- `make analyse CASE=<id>` runs the pipeline and prints the statuses without signing.
+- `make golden` replays the labelled golden set (`tests/golden/labels.csv`), optionally over several detector
+  thresholds: `make golden BT=0.25,0.30,0.35,0.40`.
+
+## Reviewer tools
+
+Sign in as the reviewer for the queue at `/review`. Each case page has the playback video with step and evidence
+markers, annotated stills, the item table, an integrity panel with reviewer-only signals, the assistant's brief, a
+decision form (a person decides, with a reason) and the **Access and agent trace** panel: every Cedar decision
+and every tool call the Strands agent made, including the actions Cedar denied it.
+
+- `scripts/explain_case.py <id>` reruns the assistant on a signed case and prints the trace.
+
+## Browser tests (Chrome)
+
+- `make e2e` drives the whole capture flow with a fake camera: six steps, an interruption, a skip, a claim and
+  the case page. It records one order, so on a reused database pick a fresh one: `ORDER_ID=ORD-1006 make e2e`.
+- `make e2e-review CASE=<id> [WHO=ravi]` walks the customer and reviewer pages, read-only (the script also takes
+  `--send` and `--decide`).
+- `make e2e-verify CASE=<id>`: the Verify page passes, fails after a one-byte change, and passes again.
+
+## Importing test videos
+
+Videos recorded outside the app (for example with a phone's camera app) can be imported as cases, in a separate
+data folder so the demo accounts stay as they are:
+
+```bash
+export PP_DATA_DIR=$PWD/data/imports
+backend/.venv/bin/python scripts/seed.py --imports      # real test products, orders ORD-1007..1010
+backend/.venv/bin/python scripts/import_video.py IMG_4789.MOV --order ORD-1007 \
+    --steps label=0,sealed=4,open=22,unpack=26,empty_box=47,flatlay=50
+backend/.venv/bin/python scripts/golden_run.py --labels data/imports/labels.csv
+```
+
+An import is never passed off as a live capture: every server time is the import time, so the report shows
+"faster than live", and the audit log records the source file's name and SHA-256.
+
+## Retention
+
+`make cleanup` lists cases older than 30 days and capture sessions left open for more than a day;
+`make cleanup APPLY=1` deletes them (files and rows) and records each deletion in the audit log.
+
+## Versions
+
+Backend: Python 3.12, FastAPI 0.168, Pydantic 2.14, cedarpy 4.12.2, cryptography 51, strands-agents 1.70.
+Web: Next.js 16.5.3 (App Router, Cache Components), React 19.3, Tailwind CSS 4.3, TypeScript 5.
