@@ -28,7 +28,7 @@ def client():
     seed.main([])
     from parcelproof.api.main import create_app
 
-    with TestClient(create_app()) as c:
+    with TestClient(create_app(), base_url="http://127.0.0.1:8000") as c:
         yield c
 
 

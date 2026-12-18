@@ -1,10 +1,11 @@
 import threading
 import time
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 from parcelproof.api.deps import Conn, CurrentUser
 from parcelproof.api.errors import ApiError
+from parcelproof.api.public_link import own_password_hash, via_public_link
 from parcelproof.core import db, keys
 from parcelproof.core.config import settings
 from parcelproof.core.crypto import hash_password, make_token, verify_password
@@ -28,15 +29,17 @@ def _recent(email: str, now: float) -> list[float]:
 
 
 @router.post("/auth/login", response_model=LoginResponse)
-def login(body: LoginRequest, conn: Conn) -> LoginResponse:
+def login(body: LoginRequest, conn: Conn, request: Request) -> LoginResponse:
     email = body.email.lower()
     now = time.monotonic()
     with _lock:
         if len(_recent(email, now)) >= MAX_FAILURES:
             raise ApiError(429, "too_many_attempts", "too many wrong passwords; wait 5 minutes and try again")
     user = db.row(conn, "SELECT * FROM users WHERE email=?", (email,))
+    # On the public link only the account's own password counts, never the shared demo one (public_link.py).
+    stored = (own_password_hash(email) if via_public_link(request.headers) else user["password_hash"]) if user else None
     # Check a password even for unknown emails, so the response time doesn't reveal which accounts exist.
-    ok = verify_password(body.password, user["password_hash"] if user else _DUMMY_HASH) and user is not None
+    ok = verify_password(body.password, stored or _DUMMY_HASH) and stored is not None
     if not ok:
         with _lock:
             _recent(email, now).append(now)

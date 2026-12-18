@@ -98,6 +98,8 @@ make setup && make keys && make seed && make test
 1. Open [colab/model_host.ipynb](colab/model_host.ipynb) in Colab with a GPU and run all cells, then on the Mac:
    `scripts/set_model_host.sh <MODEL_HOST_URL> <MODEL_HOST_TOKEN>`.
 2. `PROD=1 make dev` starts the API, the worker and the web app; `make lan` prints the link for the phone.
+   For an HTTPS link that works on iPhone too, see
+   [any phone over HTTPS](docs/development.md#any-phone-over-https-android-or-iphone).
 3. Sign in with a demo account (password `parcelproof-demo`): `asha@demo.parcelproof` (customer) or
    `meera@demo.parcelproof` (seller reviewer).
 

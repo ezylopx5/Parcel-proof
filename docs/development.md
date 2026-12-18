@@ -45,6 +45,26 @@ put the Mac on the phone's hotspot, or connect by USB and run `adb reverse tcp:3
 
 `make dev` sets `PP_PUBLIC_URL` to the Mac's LAN address, so verify links in seller notices open on the phone.
 
+### Any phone over HTTPS (Android or iPhone)
+
+A Cloudflare quick tunnel gives the running app a public `https://….trycloudflare.com` link. Phones allow the
+camera on HTTPS, so it works in iPhone Safari and Android Chrome with no flags. Nothing moves off the Mac: the
+link only forwards to port 3000 while both are running.
+
+```bash
+brew install cloudflared                                   # once
+backend/.venv/bin/python scripts/set_public_passwords.py   # once: own passwords for the public link
+PROD=1 make dev                                            # in one terminal
+cloudflared tunnel --no-autoupdate --url http://localhost:3000   # in another; prints the link
+```
+
+On the public link the shared demo password is refused and the login page hides the demo buttons: each
+account signs in with its own password from `~/.parcelproof/public_passwords.txt` (running the script again makes
+new ones). The Mac's own address and the home network keep the demo password. Requests count as public when they
+carry Cloudflare's headers or come from any address that isn't this machine or a private network
+(`backend/parcelproof/api/public_link.py`). The link changes every time the tunnel restarts; stop it with Ctrl-C
+when you're done. Verify links in seller notices still use the home address.
+
 Demo logins (local only, password `parcelproof-demo`): `asha@demo.parcelproof` and `ravi@demo.parcelproof`
 (customers), `meera@demo.parcelproof` (seller reviewer).
 

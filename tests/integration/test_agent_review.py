@@ -140,7 +140,7 @@ def api(signed):
     with db.session_scope() as conn:  # the worker's state after M4: explained, ready, customer notified
         agent_run.explain_case(conn, case_id, mode="template")
         conn.execute("UPDATE cases SET status='ready' WHERE case_id=?", (case_id,))
-    with TestClient(create_app()) as c:
+    with TestClient(create_app(), base_url="http://127.0.0.1:8000") as c:
         heads = {}
         for who in ("asha", "ravi", "meera"):
             r = c.post("/api/auth/login", json={"email": f"{who}@demo.parcelproof", "password": PASSWORD})

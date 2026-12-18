@@ -150,7 +150,7 @@ def test_verify_endpoint_is_public_and_risk_signals_are_for_reviewers(tmp_path):
     with db.session_scope() as conn:
         run_case(conn, interrupted, det, ver)
 
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1:8000") as client:
         r = client.get(f"/api/verify/{signed}")
         assert r.status_code == 200, r.text
         body = r.json()

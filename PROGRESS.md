@@ -2,6 +2,18 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
+## After M6: an HTTPS link for any phone (18 Dec 2026)
+
+**Done**
+- A Cloudflare quick tunnel gives the running app a public HTTPS link, so the camera works on iPhone Safari as well as Android Chrome, with no Chrome flag. Steps in `docs/development.md`.
+- On the public link the shared demo password is refused and the login page hides the demo buttons; each account has its own password (`scripts/set_public_passwords.py`, hashes and a private note in `~/.parcelproof`). This machine and the home network keep the demo password.
+
+**Decisions**
+- Not a Vercel deploy: Vercel can host the pages, but the database, recordings, worker and signing key live on the Mac (ADR-001 to ADR-004, ADR-007). A tunnel keeps all of that on the Mac.
+- A request counts as public when it carries Cloudflare's headers (a visitor can't remove them) or its host isn't this machine or a private address. It fails closed: an unknown host is public, and with no password file there is no public sign-in.
+
+**Checked**: 24 new tests (which requests are public, sign-in through the tunnel, the password script); 192 pytest; web tests 20/20; through the real link: demo password 401, own password 200, no demo buttons, HTTPS secure context, the camera opens; the home link still shows the demo buttons.
+
 ## After M6: phone header fix and normal-look polish (18 Dec 2026)
 
 **Done**
