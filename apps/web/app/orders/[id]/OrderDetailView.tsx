@@ -3,7 +3,8 @@
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { CASE_STATUS } from "@/components/status";
+import { CASE_STATUS, capitalise } from "@/components/status";
+import { StepStrip } from "@/components/StepStrip";
 import { Badge, ButtonLink, Card, Notice, Spinner } from "@/components/ui";
 import { api, errorText } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -29,7 +30,7 @@ export function OrderDetailView() {
         <div className="space-y-4">
           <p className="text-sm text-muted">
             {order.order_id}
-            {order.model_number ? ` · Model ${order.model_number}` : ""} · {order.status}
+            {order.model_number ? ` · Model ${order.model_number}` : ""} · {capitalise(order.status)}
           </p>
           <Card>
             <p className="font-semibold">Your parcel should contain</p>
@@ -56,12 +57,16 @@ export function OrderDetailView() {
               </ButtonLink>
             </Card>
           ) : (
-            <div className="space-y-2">
+            <Card className="space-y-3">
+              <div>
+                <p className="font-semibold">Record the unboxing</p>
+                <p className="text-sm text-muted">About 2 minutes. Six short guided steps, in one take.</p>
+              </div>
+              <StepStrip />
               <ButtonLink href={`/capture/${order.order_id}`} className="w-full">
                 Start verified unboxing
               </ButtonLink>
-              <p className="text-center text-sm text-muted">About 2 minutes. Six short guided steps.</p>
-            </div>
+            </Card>
           )}
         </div>
       )}

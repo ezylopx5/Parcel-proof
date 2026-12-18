@@ -9,6 +9,11 @@ export const CASE_STATUS: Record<CaseStatus, { label: string; tone: "info" | "go
   failed: { label: "Analysis failed", tone: "bad" },
 };
 
+/** "delivered" -> "Delivered" (order statuses come from the shop in lower case). */
+export function capitalise(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 export function formatTime(iso: string): string {
   return new Date(iso).toLocaleString(undefined, {
     day: "numeric",

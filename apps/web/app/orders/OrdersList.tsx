@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { CASE_STATUS } from "@/components/status";
+import { CASE_STATUS, capitalise } from "@/components/status";
 import { Badge, Notice, Spinner } from "@/components/ui";
 import { api, errorText } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -35,15 +35,16 @@ export function OrdersList() {
                 <div>
                   <p className="font-semibold">{o.title}</p>
                   <p className="mt-0.5 text-sm text-muted">
-                    {o.order_id} · {o.status}
+                    {o.order_id} · {capitalise(o.status)}
                   </p>
                 </div>
-                {o.case_status ? (
+                {o.case_status && (
                   <Badge tone={CASE_STATUS[o.case_status].tone}>{CASE_STATUS[o.case_status].label}</Badge>
-                ) : (
-                  <Badge>Not recorded</Badge>
                 )}
               </div>
+              <p className={`mt-3 text-sm font-semibold ${o.case_id ? "text-ink" : "text-brand"}`}>
+                {o.case_id ? "View report →" : "Record unboxing →"}
+              </p>
             </Link>
           </li>
         ))}

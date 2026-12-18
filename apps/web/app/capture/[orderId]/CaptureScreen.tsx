@@ -3,6 +3,7 @@
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ClaimForm } from "@/components/ClaimForm";
+import { StepStrip } from "@/components/StepStrip";
 import { Button, ButtonLink, Card, Notice, Spinner } from "@/components/ui";
 import { api, errorText } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -161,20 +162,8 @@ function StartNotice({ order, error, onStart }: { order: OrderDetail; error: str
     <main className="mx-auto w-full max-w-md space-y-4 px-4 py-6">
       <p className="text-sm text-muted">{order.title}</p>
       <h1 className="text-2xl font-bold tracking-tight">Before you start</h1>
-      <Card className="space-y-3 text-[15px] leading-relaxed">
-        <p>
-          <strong>What is recorded:</strong> video from the rear camera (no sound) and a few photos, while you open
-          this parcel in six guided steps.
-        </p>
-        <p>
-          <strong>Who sees it:</strong> you, and the seller&apos;s reviewer if you send them the report.
-        </p>
-        <p>
-          <strong>How long it is kept:</strong> 30 days. It stays on the ParcelProof machine and is never uploaded to
-          other services.
-        </p>
-        <p className="text-muted">Recording is optional. Keep this screen open until you finish.</p>
-      </Card>
+      <p className="text-[15px] text-muted">One take, six guided steps. The screen tells you what to show next.</p>
+      <StepStrip />
       <Card>
         <p className="mb-2 font-semibold">Have ready</p>
         <ul className="list-disc space-y-1 pl-5 text-[15px]">
@@ -183,6 +172,15 @@ function StartNotice({ order, error, onStart }: { order: OrderDetail; error: str
           <li>Scissors or a cutter</li>
         </ul>
       </Card>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 rounded-2xl bg-slate-100 p-4 text-sm">
+        <dt className="font-semibold">Recorded</dt>
+        <dd>Rear-camera video (no sound) and a few photos</dd>
+        <dt className="font-semibold">Who sees it</dt>
+        <dd>You, and the seller if you send them the report</dd>
+        <dt className="font-semibold">Kept</dt>
+        <dd>30 days, on the ParcelProof machine only</dd>
+      </dl>
+      <p className="text-sm text-muted">Recording is optional. Keep this screen open until you finish.</p>
       {error && <Notice>{error}</Notice>}
       <Button className="w-full" onClick={onStart}>
         Start recording
