@@ -83,7 +83,18 @@ def dumps(value: Any) -> str:
 
 
 def audit(conn: sqlite3.Connection, actor: str, event: str, details: dict, case_id: str | None = None) -> str:
-    """Appends a hash-chained audit row. Call inside the caller's transaction when there is one."""
+    """Appends a hash-chained audit row. Call inside the caller's transaction when there is one.
+
+    Reading the last hash and inserting the new row must be one atomic step, or two writers at the same moment
+    both chain onto the same row and fork the chain. Outside a transaction this takes the write lock itself;
+    inside one, the caller's BEGIN IMMEDIATE already holds it."""
+    if not conn.in_transaction:
+        with transaction(conn):
+            return _append_audit(conn, actor, event, details, case_id)
+    return _append_audit(conn, actor, event, details, case_id)
+
+
+def _append_audit(conn: sqlite3.Connection, actor: str, event: str, details: dict, case_id: str | None) -> str:
     prev = conn.execute("SELECT hash FROM audit ORDER BY id DESC LIMIT 1").fetchone()
     prev_hash = prev["hash"] if prev else AUDIT_GENESIS
     ts = now_iso()

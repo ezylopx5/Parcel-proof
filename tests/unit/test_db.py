@@ -78,3 +78,30 @@ def test_init_db_adds_new_columns_to_an_old_ledger(tmp_path):
     db.init_db(c)  # idempotent
     assert "step" in {r[1] for r in c.execute("PRAGMA table_info(ledger)")}
     c.close()
+
+
+def test_audit_chain_survives_concurrent_writers(tmp_path):
+    # Two API requests at the same moment once both read the same last hash and forked the chain.
+    import threading
+
+    path = tmp_path / "race.db"
+    setup = db.connect(path)
+    db.init_db(setup)
+    setup.close()
+    start = threading.Barrier(4)
+
+    def write(n):
+        conn = db.connect(path)
+        start.wait()
+        for i in range(60):
+            db.audit(conn, f"User::{n}", "authz", {"i": i})
+        conn.close()
+
+    threads = [threading.Thread(target=write, args=(n,)) for n in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    check = db.connect(path)
+    assert check.execute("SELECT COUNT(*) FROM audit").fetchone()[0] == 240
+    assert db.verify_audit_chain(check) == (True, None)
