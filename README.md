@@ -4,14 +4,16 @@
 
 Built for WeMakeDevs Winter Hacks (17–20 Dec 2026). The project brief and every design decision are in [AGENTS.md](AGENTS.md) and [docs/adr](docs/adr/README.md).
 
-> Status: under construction during the hackathon. See [PROGRESS.md](PROGRESS.md).
+> Status: feature-complete for the hackathon (milestones M0–M6, see [PROGRESS.md](PROGRESS.md)). Write-up:
+> [docs/writeup.md](docs/writeup.md). Security checklist: [docs/security.md](docs/security.md).
 
 ## How it works
 
 1. The customer records six guided steps in one take: label, sealed box, opening, unpacking, a flat-lay of every item, and the empty box.
 2. Video streams to the server in 2-second chunks. The server checks each chunk's SHA-256, stamps its arrival time, and writes it once.
 3. The customer states their claim **before** seeing any result. The claim is locked.
-4. A worker detects the expected items (Grounding DINO), has a second model confirm each one (qwen3-vl), and applies deterministic rules. An item is "observed" only when both models agree; anything uncertain is "inconclusive".
+4. A worker detects the expected items (Grounding DINO), has a second model confirm each one (qwen3-vl), and applies deterministic rules. An item is "observed" only when both models agree; anything uncertain is "inconclusive". A main-product
+   check compares the main item with the listing (title and model number, read by the model and by OCR).
 5. The report is signed (ECDSA P-256). Anyone can check it on the public Verify page; changing one byte of the evidence makes verification fail.
 6. A **Strands Agents** assistant explains the result and drafts the seller notice. It can read the evidence but never change a status. **Cedar** policies decide every access, including what the agent may do.
 7. A human reviewer on the seller's side makes the decision.
@@ -57,7 +59,7 @@ events, and whether each video segment decodes). `make e2e` runs the whole captu
 a fake camera.
 
 Labels: `make labels` writes printable mock shipping labels (order ID plus a signed QR seal) to
-`data/labels/`. Tape one to each parcel; the worker reads the seal or the order ID to bind the recording
+`data/labels/`; reviewers can also download one per order from `/review/orders`. Tape one to each parcel; the worker reads the seal or the order ID to bind the recording
 to its order.
 
 Check a report: every signed case has a public page at `/verify/<case_id>` that checks the signature in
@@ -74,7 +76,14 @@ step and evidence markers, annotated stills, the item table, an integrity panel 
 the assistant's brief, a decision form (a person decides, with a reason) and the **Access and agent trace**
 panel: every Cedar decision and every tool call the Strands agent made, including the actions Cedar denied
 it. `scripts/explain_case.py <id>` reruns the assistant on a signed case and prints the trace;
-`node apps/web/e2e/review-flow.mjs <id> [--send] [--decide]` walks the customer and reviewer pages in Chrome.
+`make e2e-review CASE=<id>` walks the customer and reviewer pages in Chrome (read-only; the script
+also takes `--send` and `--decide`).
+
+Verify links in seller notices use `PP_PUBLIC_URL`; `make dev` sets it to the Mac's LAN address so they open
+on the phone.
+
+Retention: `make cleanup` lists cases older than 30 days and capture sessions left open for more than a day;
+`make cleanup APPLY=1` deletes them (files and rows) and records each deletion in the audit log.
 
 Demo logins (local demo only, password `parcelproof-demo`): `asha@demo.parcelproof` and `ravi@demo.parcelproof` (customers), `meera@demo.parcelproof` (seller reviewer).
 
@@ -91,7 +100,7 @@ Fingerprint: `f1e8:d57e:7c12:9944:b92c:dc96:05a3:9f39`
 
 ## Built with
 
-Claude Code (AI coding assistant) was used to write this project.
+Claude Code (AI coding assistant) was used to write this project. Demo video script: [docs/demo-script.md](docs/demo-script.md).
 
 ## License
 

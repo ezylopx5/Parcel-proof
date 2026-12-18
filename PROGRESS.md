@@ -2,6 +2,27 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
+## M6: hardening, docs, submission prep (18 Dec 2026)
+
+**Done**
+- Security pass, written up as a checklist in `docs/security.md`. All 16 data routes take a token and ask Cedar (checked by walking the routers); login, health, `/me` (own profile), Verify (public by design) and media (capability token) are the exceptions, each for a stated reason.
+- No uvicorn access log: media links carry their token in the path.
+- Login throttle: 5 failed logins per email in 5 minutes gives 429; unknown emails cost the same scrypt check, so timing doesn't reveal accounts.
+- Retention (`core/retention.py`, `scripts/cleanup.py`, `make cleanup [APPLY=1]`): cases older than 30 days and sessions left open over 24 hours, files and rows, each deletion audited; dry run by default. On the real data today it finds nothing to delete.
+- Dependency audits: `pip-audit` (348 packages) and `npm audit`, both clean.
+- Colab notebook clones this repo.
+- Docs: `docs/writeup.md` (the section 14 outline; golden-set numbers left to fill), `docs/demo-script.md` (shot list, cases to record first, where AWS shows), README status and features.
+- Tests: 161 pytest (new: login throttle, retention dry run and apply with the audit chain still intact).
+
+**Fixed in the brief**
+- The opening statistic: 91,248 is Amazon's complaint count, but 79,818 (non-delivery) is the figure across all platforms, not Amazon's (Lok Sabha reply via Inc42, 13 Aug 2026). AGENTS.md section 14, the write-up and the demo script now say so.
+
+**Needs the user**
+- Start the model host when convenient for a 10-minute real check of the main-product check.
+- Print the labels, record the 20-session golden set, fill `tests/golden/labels.csv`, run `make golden`, and paste the tables into the write-up.
+- Record cases A and B for the video (see `docs/demo-script.md`), record the video, upload it, add the link to the write-up and README, and submit before 22:00 IST on 20 Dec.
+- Stop the Colab runtime after each session.
+
 ## M5: P1 features (18 Dec 2026)
 
 **Done**

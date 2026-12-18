@@ -633,7 +633,7 @@ Judges score the video. Keep it under 2:55 and make AWS visible.
 
 | Time | On screen | Point to land |
 | --- | --- | --- |
-| 0:00–0:15 | Festive-sale parcel at a door; one stat | Amazon drew 91,248 complaints on India's National Consumer Helpline in 2025; non-delivery was the largest category at 79,818 |
+| 0:00–0:15 | Festive-sale parcel at a door; one stat | Over 5.1 lakh e-commerce complaints on India's National Consumer Helpline in 2025, 91,248 of them against Amazon; across platforms, non-delivery (79,818) and wrong products (75,426) were the largest categories |
 | 0:15–0:30 | Customer vs seller split screen | An honest customer has no proof; a seller can't tell a real claim from a false one |
 | 0:30–1:15 | Phone screen recording plus a second camera | Heater order, guided capture at 4x, flat-lay, empty box, claim "remote missing" |
 | 1:15–1:45 | Evidence report | Green boxes, remote not observed, claim supported, strength strong, the agent's summary |
