@@ -5,7 +5,8 @@ phone, compares what the order should contain with what the footage shows, and p
 that both the customer and the seller can check. It backs an honest missing-item claim, and it flags claims the
 footage contradicts, without ever calling anyone a fraud.
 
-Built for WeMakeDevs Winter Hacks (17–20 Dec 2026) · [Write-up](docs/writeup.md) · Demo video: *coming soon*
+Built for WeMakeDevs Winter Hacks (17–20 Dec 2026) · [Worked example](#example-a-room-heater) ·
+[Write-up](docs/writeup.md) · Demo video: *coming soon*
 
 <p align="center">
   <img src="docs/images/start.png" width="250" alt="Before you start: the six guided steps, winter theme">
@@ -64,7 +65,7 @@ honestly.
 
 ```mermaid
 graph LR
-    Phone["Android Chrome<br/>guided capture"] --> Web["Next.js app"]
+    Phone["Phone browser (Android or iPhone)<br/>guided capture"] --> Web["Next.js app"]
     Web --> API["FastAPI + Cedar"]
     API --> Store[("SQLite ledger +<br/>write-once evidence")]
     Worker["Worker: rules,<br/>signing, Strands agent"] --> Store
@@ -111,8 +112,8 @@ two models run on a Colab GPU (a free T4 is enough).
 
 ## Run it
 
-You need macOS, Python 3.12 with uv, Node 22+, FFmpeg, Tesseract, Chrome, an Android phone and a Google account for
-Colab.
+You need macOS, Python 3.12 with uv, Node 22+, FFmpeg, Tesseract, Chrome, a phone (Android, or an iPhone through the
+HTTPS link) and a Google account for Colab. `cloudflared` is only needed for the HTTPS link.
 
 ```bash
 make setup && make keys && make seed && make test
