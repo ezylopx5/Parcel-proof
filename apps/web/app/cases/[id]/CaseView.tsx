@@ -2,14 +2,18 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { PhotoViewer, type Photo } from "@/components/PhotoViewer";
 import { ProductCheck } from "@/components/ProductCheck";
-import { CASE_STATUS, DECISION, ITEM_STATUS, OUTCOME, formatTime } from "@/components/status";
+import { ItemList } from "@/components/report/ItemList";
+import { VerdictCard } from "@/components/report/VerdictCard";
+import { CASE_STATUS, DECISION, OUTCOME, formatTime } from "@/components/status";
 import { Badge, Button, Card, Notice, Spinner } from "@/components/ui";
 import { api, errorText } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { AgentOutput, CaseOut, Report, SendNoticeResponse } from "@/lib/types";
+import { claimVerdict } from "@/lib/verdict";
 
 const POLL_MS = 4000;
 
@@ -19,6 +23,9 @@ export function CaseView() {
   const router = useRouter();
   const [kase, setCase] = useState<CaseOut | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<Photo | null>(null);
+  const closePhoto = useCallback(() => setPhoto(null), []);
+  const openPhoto = useCallback((url: string, alt: string) => setPhoto({ url, alt }), []);
 
   const isReviewer = auth?.user.role === "reviewer";
   useEffect(() => {
@@ -91,12 +98,23 @@ export function CaseView() {
             </Card>
           )}
 
-          {agent?.customer_summary && <AssistantCard agent={agent} />}
-
-          {kase.report && <ReportSummary report={kase.report} caseId={kase.case_id} media={kase.media ?? {}} />}
+          {kase.report && (
+            <VerdictCard
+              verdict={claimVerdict(kase.report, "customer")}
+              caption={`Signed evidence report · ${formatTime(kase.report.created_at)}`}
+            />
+          )}
 
           {kase.status === "ready" && kase.notice_draft && (
             <NoticeCard kase={kase} onSent={(at, text) => setCase({ ...kase, notice_sent_at: at, notice_draft: text })} />
+          )}
+
+          {kase.report && <ItemList report={kase.report} media={kase.media ?? {}} onOpen={openPhoto} />}
+
+          {agent?.customer_summary && <AssistantCard agent={agent} report={kase.report ?? null} />}
+
+          {kase.report && (
+            <ReportDetails report={kase.report} caseId={kase.case_id} media={kase.media ?? {}} onOpen={openPhoto} />
           )}
 
           <Card>
@@ -122,11 +140,13 @@ export function CaseView() {
           </Card>
         </div>
       )}
+      <PhotoViewer photo={photo} onClose={closePhoto} />
     </AppShell>
   );
 }
 
-function AssistantCard({ agent }: { agent: AgentOutput }) {
+function AssistantCard({ agent, report }: { agent: AgentOutput; report: Report | null }) {
+  const name = (id: string) => report?.items.find((i) => i.item_id === id)?.name ?? id;
   return (
     <Card>
       <div className="flex items-center justify-between gap-2">
@@ -145,7 +165,7 @@ function AssistantCard({ agent }: { agent: AgentOutput }) {
       )}
       {(agent.followups ?? []).map((f) => (
         <p key={f.reason} className="mt-2 rounded-lg bg-slate-50 p-2 text-sm">
-          Optional: a short clip could help. {f.reason}
+          Optional: a short clip of the {f.item_ids.map(name).join(", ")} could help. {f.reason}
         </p>
       ))}
       <p className="mt-3 text-xs text-muted">
@@ -212,93 +232,88 @@ function NoticeCard({ kase, onSent }: { kase: CaseOut; onSent: (at: string, text
   );
 }
 
-function ReportSummary({ report, caseId, media }: { report: Report; caseId: string; media: Record<string, string> }) {
+/** Everything behind the answer, folded so the page leads with the result. */
+function ReportDetails({ report, caseId, media, onOpen }: {
+  report: Report;
+  caseId: string;
+  media: Record<string, string>;
+  onOpen: (url: string, alt: string) => void;
+}) {
   const name = (id: string) => report.items.find((i) => i.item_id === id)?.name ?? id;
   const stills = Object.entries(media).filter(([k]) => k.startsWith("frame:"));
   return (
-    <>
-      <Card>
-        <div className="flex items-center justify-between">
-          <p className="font-semibold">Evidence quality</p>
-          <Badge tone={report.quality.level === "good" ? "good" : "warn"}>
-            {report.quality.level === "good" ? "Good" : "Limited"}
-          </Badge>
-        </div>
-        {(report.quality.reasons ?? []).length > 0 && (
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px]">
-            {(report.quality.reasons ?? []).map((r) => <li key={r}>{r}</li>)}
-          </ul>
-        )}
-        {report.quality.tip && <p className="mt-2 text-sm text-muted">Tip: {report.quality.tip}</p>}
-      </Card>
+    <details className="group rounded-2xl bg-white ring-1 ring-line">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="font-semibold">Details</span>
+          <span className="block text-sm text-muted">Evidence quality, product check, photos, signature</span>
+        </span>
+        <span aria-hidden className="text-muted transition group-open:rotate-180">⌄</span>
+      </summary>
+      <div className="space-y-5 border-t border-line p-4">
+        {(report.notes ?? []).map((n) => (
+          <Notice key={n.item_id} tone="info">{n.text}</Notice>
+        ))}
 
-      {(report.claim_outcomes ?? []).length > 0 && (
-        <Card>
-          <p className="font-semibold">Your claim</p>
-          <ul className="mt-2 space-y-2">
-            {(report.claim_outcomes ?? []).map((o) => (
-              <li key={`${o.item_id}-${o.type}`} className="text-[15px]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium">{name(o.item_id)} ({o.type})</span>
-                  <Badge tone={OUTCOME[o.outcome].tone}>{o.outcome}</Badge>
-                </div>
-                <p className="text-sm text-muted">{o.explanation}</p>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
+        <section>
+          <div className="flex items-center justify-between">
+            <p className="font-semibold">Evidence quality</p>
+            <Badge tone={report.quality.level === "good" ? "good" : "warn"}>
+              {report.quality.level === "good" ? "Good" : "Limited"}
+            </Badge>
+          </div>
+          {(report.quality.reasons ?? []).length > 0 && (
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px]">
+              {(report.quality.reasons ?? []).map((r) => <li key={r}>{r}</li>)}
+            </ul>
+          )}
+          {report.quality.tip && <p className="mt-2 text-sm text-muted">Tip: {report.quality.tip}</p>}
+        </section>
 
-      {(report.notes ?? []).map((n) => (
-        <Notice key={n.item_id} tone="info">{n.text}</Notice>
-      ))}
-
-      {report.main_product && <ProductCheck mp={report.main_product} />}
-
-      <Card>
-        <p className="font-semibold">What the recording shows</p>
-        <ul className="mt-2 divide-y divide-line">
-          {report.items.map((i) => {
-            const thumb = i.annotated ? media[`frame:${i.annotated}`] : undefined;
-            return (
-              <li key={i.item_id} className="flex gap-3 py-2">
-                {thumb && (
-                  // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL, not optimisable
-                  <img
-                    src={thumb}
-                    alt={`${i.name} in the recording`}
-                    className="h-16 w-12 flex-none rounded-md object-cover ring-1 ring-line"
-                  />
-                )}
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2 text-[15px]">
-                    <span className="font-medium">{i.name}</span>
-                    <Badge tone={ITEM_STATUS[i.status].tone}>{ITEM_STATUS[i.status].label}</Badge>
+        {(report.claim_outcomes ?? []).length > 0 && (
+          <section>
+            <p className="font-semibold">Your claim, item by item</p>
+            <ul className="mt-2 space-y-2">
+              {(report.claim_outcomes ?? []).map((o) => (
+                <li key={`${o.item_id}-${o.type}`} className="text-[15px]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium">{name(o.item_id)} ({o.type})</span>
+                    <Badge tone={OUTCOME[o.outcome].tone}>{OUTCOME[o.outcome].badge}</Badge>
                   </div>
-                  <p className="text-sm text-muted">{i.explanation}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                  <p className="text-sm text-muted">{o.explanation}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {report.main_product && <ProductCheck mp={report.main_product} plain />}
+
         {stills.length > 0 && (
-          <>
-            <p className="mt-3 text-sm font-medium">Flat-lay photos, as the system read them</p>
+          <section>
+            <p className="font-semibold">Flat-lay photos, as the system read them</p>
             <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
-              {stills.map(([k, url]) => (
-                <a key={k} href={url} target="_blank" rel="noreferrer" className="flex-none">
+              {stills.map(([k, url], n) => (
+                <button key={k} className="flex-none" onClick={() => onOpen(url, `Flat-lay photo ${n + 1}`)}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL */}
-                  <img src={url} alt="Annotated photo" className="h-32 rounded-lg ring-1 ring-line" />
-                </a>
+                  <img src={url} alt={`Flat-lay photo ${n + 1}`} className="h-32 rounded-lg ring-1 ring-line" />
+                </button>
               ))}
             </div>
             <p className="mt-1 text-xs text-muted">Green: item confirmed. Red: a box the checker rejected.</p>
-          </>
+          </section>
         )}
-        <Link href={`/verify/${caseId}`} className="mt-3 inline-block text-sm font-medium text-brand underline">
-          Check this report&apos;s signature
-        </Link>
-      </Card>
-    </>
+
+        <section>
+          <p className="font-semibold">Signature</p>
+          <p className="mt-1 text-sm text-muted">
+            The report and every recording file are signed. Anyone with the link can check that nothing changed.
+          </p>
+          <Link href={`/verify/${caseId}`} className="mt-1 inline-block text-sm font-medium text-brand underline">
+            Check this report&apos;s signature
+          </Link>
+        </section>
+      </div>
+    </details>
   );
 }

@@ -28,10 +28,11 @@ export const ITEM_STATUS: Record<ItemStatus, { label: string; tone: Tone }> = {
   inconclusive: { label: "Can't tell", tone: "neutral" },
 };
 
-export const OUTCOME: Record<ClaimOutcome, { label: string; tone: Tone }> = {
-  supported: { label: "the footage agrees", tone: "good" },
-  contradicted: { label: "the footage shows the item", tone: "warn" },
-  unverified: { label: "can't be confirmed from the footage", tone: "neutral" },
+// `label` is used inside a sentence ("earphones claimed missing: the footage agrees"); `badge` stands alone.
+export const OUTCOME: Record<ClaimOutcome, { label: string; badge: string; tone: Tone }> = {
+  supported: { label: "the footage agrees", badge: "Footage agrees", tone: "good" },
+  contradicted: { label: "the footage shows the item", badge: "Footage shows it", tone: "warn" },
+  unverified: { label: "can't be confirmed from the footage", badge: "Can't confirm", tone: "neutral" },
 };
 
 export const DECISION: Record<DecisionAction, { label: string; tone: Tone }> = {
