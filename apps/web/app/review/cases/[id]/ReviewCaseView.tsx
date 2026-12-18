@@ -5,10 +5,11 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ProductCheck } from "@/components/ProductCheck";
-import { CASE_STATUS, DECISION, ITEM_STATUS, OUTCOME, STEP_LABEL, STRENGTH, formatTime } from "@/components/status";
+import { CASE_STATUS, DECISION, ITEM_STATUS, OUTCOME, STEP_LABEL, STRENGTH, capitalise, formatTime } from "@/components/status";
 import { Badge, Button, Card, Notice, Spinner } from "@/components/ui";
 import { api, errorText } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { claimVerdict, type Tone } from "@/lib/verdict";
 import type {
   AgentOutput,
   AskResponse,
@@ -82,6 +83,7 @@ export function ReviewCaseView() {
             <Badge tone={CASE_STATUS[kase.status].tone}>{CASE_STATUS[kase.status].label}</Badge>
           </div>
           {pending && <Notice tone="info">The evidence report isn&apos;t ready yet. This page updates by itself.</Notice>}
+          {report && <SummaryStrip report={report} />}
 
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="space-y-4">
@@ -224,7 +226,7 @@ function ClaimCard({ kase }: { kase: CaseOut }) {
                 <span className="font-medium">
                   {name(o.item_id)} ({o.type})
                 </span>
-                <Badge tone={OUTCOME[o.outcome].tone}>{o.outcome}</Badge>
+                <Badge tone={OUTCOME[o.outcome].tone}>{OUTCOME[o.outcome].badge}</Badge>
               </div>
               <p className="text-sm text-muted">{o.explanation}</p>
             </li>
@@ -263,7 +265,7 @@ function ItemsTable({ report, onSeek }: { report: Report; onSeek: (t: number) =>
                 <span className="text-xs text-muted">
                   {i.qty_seen}/{i.expected_qty}
                 </span>
-                <Badge tone={ITEM_STATUS[i.status].tone}>{i.status.replace("_", " ")}</Badge>
+                <Badge tone={ITEM_STATUS[i.status].tone}>{capitalise(i.status.replace("_", " "))}</Badge>
               </span>
             </div>
             <p className="text-sm text-muted">
@@ -298,9 +300,10 @@ function ItemsTable({ report, onSeek }: { report: Report; onSeek: (t: number) =>
   );
 }
 
-function IntegrityPanel({ report }: { report: Report }) {
+/** The integrity checks as [name, value, ok] rows, shared by the summary strip and the Integrity panel. */
+function integrityRows(report: Report): [string, string, boolean][] {
   const i = report.integrity;
-  const rows: [string, string, boolean][] = [
+  return [
     ["Chunks received", `${i.chunks}${i.missing_seq.length ? `, missing ${i.missing_seq.join(", ")}` : ""}`, !i.missing_seq.length],
     ["Checksums", i.checksums_ok ? "all match" : "mismatch", i.checksums_ok],
     ["Live pace", `${i.media_s.toFixed(0)} s of video over ${i.wall_s.toFixed(0)} s`, i.realtime_ok],
@@ -308,6 +311,45 @@ function IntegrityPanel({ report }: { report: Report }) {
     ["Parcel label", `${report.binding.status} (${report.binding.method}) ${report.binding.detail}`, report.binding.status === "bound"],
     ["Coverage", report.coverage.full ? "full" : "gaps", report.coverage.full],
   ];
+}
+
+const STRIP_TONE: Record<Tone, string> = {
+  good: "text-emerald-700",
+  info: "text-sky-700",
+  warn: "text-amber-800",
+  neutral: "text-ink",
+};
+
+/** One line to read before anything else: the claim, the evidence strength and what integrity flags. */
+function SummaryStrip({ report }: { report: Report }) {
+  const verdict = claimVerdict(report, "reviewer");
+  const strength = STRENGTH[report.evidence_strength];
+  const issues = integrityRows(report).filter(([, , ok]) => !ok).map(([k]) => k);
+  const cells: [string, string, Tone][] = [
+    ["Claim", verdict.headline, verdict.tone],
+    ["Evidence", strength.label, strength.tone === "bad" ? "warn" : (strength.tone as Tone)],
+    [
+      "Integrity",
+      issues.length === 0
+        ? `All ${report.integrity.chunks} chunks checked, nothing flagged`
+        : `${issues.length} to look at: ${issues.join(", ")}`,
+      issues.length === 0 ? "good" : "warn",
+    ],
+  ];
+  return (
+    <dl className="mb-4 grid gap-px overflow-hidden rounded-2xl bg-line ring-1 ring-line sm:grid-cols-3">
+      {cells.map(([k, v, tone]) => (
+        <div key={k} className="bg-white px-4 py-3">
+          <dt className="text-xs font-semibold uppercase tracking-wider text-muted">{k}</dt>
+          <dd className={`mt-0.5 font-semibold leading-snug ${STRIP_TONE[tone]}`}>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function IntegrityPanel({ report }: { report: Report }) {
+  const rows = integrityRows(report);
   return (
     <Card>
       <p className="font-semibold">Integrity</p>

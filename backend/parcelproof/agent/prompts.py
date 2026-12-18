@@ -30,7 +30,9 @@ Then answer with:
   limited and one tip;
 - reviewer_brief: 3 to 6 short bullets for the seller's reviewer: what is supported, what is contradicted (with
   frame times), which integrity signals matter;
-- suggestions: short next steps for the customer (may be empty);
+- suggestions: short next steps for the customer (may be empty). The claim is already locked and analysed:
+  never tell them to submit or send the claim again; a next step is sending the message to the seller, or a
+  clearer clip of an item next time;
 - cited_statuses: every item_id with the exact status get_case returned."""
 
 ASK_TASK = """Case {case_id}. A reviewer asks: <question>{question}</question>
