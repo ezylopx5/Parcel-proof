@@ -1077,6 +1077,86 @@
     "title": "LoginResponse",
     "type": "object"
    },
+   "MainProductOut": {
+    "description": "The main-product check (P1): is the product in the box the one the listing names?",
+    "properties": {
+     "explanation": {
+      "title": "Explanation",
+      "type": "string"
+     },
+     "frame_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Frame Id"
+     },
+     "item_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "the catalog item treated as the main product",
+      "title": "Item Id"
+     },
+     "product_seen": {
+      "default": "",
+      "title": "Product Seen",
+      "type": "string"
+     },
+     "reason": {
+      "description": "rule code from decide.py",
+      "title": "Reason",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "match",
+       "mismatch",
+       "inconclusive"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "text_seen": {
+      "default": "",
+      "description": "brand or model text the verifier and OCR read",
+      "title": "Text Seen",
+      "type": "string"
+     },
+     "verifier": {
+      "anyOf": [
+       {
+        "enum": [
+         "yes",
+         "no",
+         "unsure"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Verifier"
+     }
+    },
+    "required": [
+     "status",
+     "reason",
+     "explanation"
+    ],
+    "title": "MainProductOut",
+    "type": "object"
+   },
    "MarkReadRequest": {
     "additionalProperties": false,
     "properties": {
@@ -1370,6 +1450,16 @@
       },
       "title": "Items",
       "type": "array"
+     },
+     "main_product": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MainProductOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "models": {
       "$ref": "#/components/schemas/ReportModels"

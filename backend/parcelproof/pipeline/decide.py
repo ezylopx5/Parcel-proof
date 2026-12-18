@@ -77,6 +77,38 @@ def decide_item(item: ItemInput, full_coverage: bool) -> ItemDecision:
 
 
 @dataclass(frozen=True)
+class ProductDecision:
+    status: str  # match | mismatch | inconclusive
+    reason: str
+
+
+def decide_main_product(answer: str | None, reason: str, has_model_number: bool,
+                        model_in_text: bool | None) -> ProductDecision:
+    """The main-product check (P1). `answer` is the verifier's same-product answer (None: not checked);
+    `model_in_text` says whether the listed model number appears in the text read from the product (Tesseract
+    plus what the model copied), None when no text was read.
+
+      match         the verifier says it is the listed product
+      mismatch      the verifier says it is a different product and says why, and the listed model number
+                    is not in the text read from it (two signals, as for items)
+      inconclusive  everything else, including a "no" contradicted by the model number on the box
+    """
+    if answer is None:
+        return ProductDecision("inconclusive", "product_not_checked")
+    if answer == "yes":
+        return ProductDecision("match", "same_product_model_read" if model_in_text else "same_product")
+    if answer == "no":
+        if not reason.strip():
+            return ProductDecision("inconclusive", "product_no_reason")
+        if not has_model_number:
+            return ProductDecision("inconclusive", "product_no_model_number")
+        if model_in_text:
+            return ProductDecision("inconclusive", "product_model_number_matches")
+        return ProductDecision("mismatch", "different_product")
+    return ProductDecision("inconclusive", "product_unsure")
+
+
+@dataclass(frozen=True)
 class ClaimLine:
     item_id: str
     type: str  # missing | wrong | damaged
@@ -106,9 +138,11 @@ MISSING_OUTCOME = {
 
 def reconcile(
     all_good: bool, lines: list[ClaimLine], decisions: dict[str, ItemDecision], main_product: str | None = None,
+    main_item_id: str | None = None,
 ) -> tuple[list[ClaimOutcome], list[Note]]:
     """Claim outcomes per claimed item, plus gentle notes when the customer said all good but an item
-    wasn't seen. `main_product` is match | mismatch | inconclusive once the P1 product check exists."""
+    wasn't seen. `main_product` is the main-product check's status (match | mismatch | inconclusive, None if
+    it didn't run); it settles a "wrong" claim only on the main item (`main_item_id`, or any item if None)."""
     outcomes: list[ClaimOutcome] = []
     for line in lines:
         d = decisions.get(line.item_id)
@@ -118,10 +152,13 @@ def reconcile(
             outcome, reason = MISSING_OUTCOME[d.status]
             outcomes.append(ClaimOutcome(line.item_id, line.type, outcome, reason))
         elif line.type == "wrong":
-            if main_product == "mismatch":
+            about_main = main_item_id is None or line.item_id == main_item_id
+            if about_main and main_product == "mismatch":
                 outcomes.append(ClaimOutcome(line.item_id, line.type, "supported", "product_mismatch"))
-            elif main_product == "match":
+            elif about_main and main_product == "match":
                 outcomes.append(ClaimOutcome(line.item_id, line.type, "contradicted", "product_match"))
+            elif about_main and main_product == "inconclusive":
+                outcomes.append(ClaimOutcome(line.item_id, line.type, "unverified", "product_inconclusive"))
             else:
                 outcomes.append(ClaimOutcome(line.item_id, line.type, "unverified", "product_not_checked"))
         else:  # damaged: the pipeline has no damage check, so the reviewer judges from the footage

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { ProductCheck } from "@/components/ProductCheck";
 import { CASE_STATUS, DECISION, ITEM_STATUS, OUTCOME, STEP_LABEL, STRENGTH, formatTime } from "@/components/status";
 import { Badge, Button, Card, Notice, Spinner } from "@/components/ui";
 import { api, errorText } from "@/lib/api";
@@ -127,6 +128,7 @@ export function ReviewCaseView() {
                   </p>
                 </Card>
               )}
+              {report?.main_product && <ProductCheck mp={report.main_product} />}
               {report && <ItemsTable report={report} onSeek={seek} />}
               {kase.status === "ready" && (
                 <DecisionCard kase={kase} onDecided={(d) => (setCase({ ...kase, decision: d }), setTraceKey((k) => k + 1))} />

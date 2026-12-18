@@ -56,6 +56,17 @@ class FlatlayAnswer:
     error: str | None = None
 
 
+@dataclass(frozen=True)
+class ProductAnswer:
+    """Is the main product the one the listing names? `text_seen` is any brand or model text the model read."""
+
+    answer: str
+    product_seen: str = ""
+    text_seen: str = ""
+    reason: str = ""
+    error: str | None = None
+
+
 class Verifier(Protocol):
     model_id: str
 
@@ -65,4 +76,8 @@ class Verifier(Protocol):
 
     def check_flatlay(self, still_jpeg: bytes, items: list[dict]) -> FlatlayAnswer:
         """Which of the expected items are visible in the flat-lay still?"""
+        ...
+
+    def check_product(self, image_jpeg: bytes, product: dict) -> ProductAnswer:
+        """Is the main product in the image the listed one (title, model number)? (P1)"""
         ...

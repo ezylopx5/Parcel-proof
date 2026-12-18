@@ -104,6 +104,8 @@ class Toolbox:
                       for i in r["items"]],
             "claim_outcomes": [{"item_id": o["item_id"], "type": o["type"], "outcome": o["outcome"],
                                 "explanation": o["explanation"]} for o in r.get("claim_outcomes", [])],
+            "main_product_check": ({k: r["main_product"][k] for k in ("item_id", "status", "explanation", "product_seen")}
+                                   if r.get("main_product") else None),
             "evidence_strength": r["evidence_strength"],
             "evidence_quality": r["quality"],
             "verification_link": self.snap.verify_url,

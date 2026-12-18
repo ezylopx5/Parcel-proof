@@ -67,7 +67,8 @@ def _label_images(frames: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return (stills + video)[:MAX_OCR_IMAGES]
 
 
-def _ocr(img: Any) -> str:
+def read_text(img: Any) -> str:
+    """Tesseract on one BGR image (sparse text mode); empty if Tesseract is missing or times out."""
     exe = shutil.which("tesseract")
     if exe is None:
         return ""
@@ -98,5 +99,5 @@ def bind_parcel(order_id: str, frames: list[dict[str, Any]], seal_secret: bytes)
             seals.append(verify_seal(seal_secret, text))
             continue
         if not seals:
-            ocr_ids |= find_order_ids(_ocr(img))
+            ocr_ids |= find_order_ids(read_text(img))
     return decide_binding(order_id, seals, ocr_ids)

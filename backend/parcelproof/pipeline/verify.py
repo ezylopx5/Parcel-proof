@@ -13,15 +13,18 @@ sweep in the golden runner) only calls the model for crops it hasn't seen. Fallb
 from __future__ import annotations
 
 import hashlib
+import re
 import time
 from typing import Any
 
 import cv2
+import numpy as np
 
 from parcelproof.core import storage
+from parcelproof.pipeline.binding import read_text
 from parcelproof.pipeline.context import SessionData, read_json, write_json
-from parcelproof.pipeline.prompts import PROMPT_VERSION, describe
-from parcelproof.providers.base import CropAnswer, FlatlayAnswer, Verifier
+from parcelproof.pipeline.prompts import PRODUCT_PROMPT_VERSION, PROMPT_VERSION, describe, describe_product
+from parcelproof.providers.base import CropAnswer, FlatlayAnswer, ProductAnswer, Verifier
 
 STEP_RANK = {"flatlay": 1, "empty_box": 2, "unpack": 3}
 
@@ -162,4 +165,73 @@ def run_verification(
         "verify_ms": round((time.perf_counter() - started) * 1000),
         "items": per_item,
         "flatlay": flatlay,
+    }
+
+
+# ---------------------------------------------------------------- main-product check (P1)
+
+_FOLD = str.maketrans("OISBZ", "01582")  # the same OCR misreads binding.py tolerates
+
+
+def _norm(text: str) -> str:
+    return re.sub(r"[^A-Z0-9]", "", text.upper()).translate(_FOLD)
+
+
+def model_in_text(text: str, model_number: str | None) -> bool | None:
+    """Whether the listed model number appears in the text; None when there is no model number or no text."""
+    if not model_number or not text.strip():
+        return None
+    m = _norm(model_number)
+    return bool(m) and m in _norm(text)
+
+
+def main_item(items: list[dict[str, Any]]) -> dict[str, Any] | None:
+    return next((i for i in items if i.get("critical")), items[0] if items else None)
+
+
+def run_product_check(
+    sess: SessionData, frames: list[dict[str, Any]], verification: dict[str, Any], items: list[dict[str, Any]],
+    product: dict[str, Any], verifier: Verifier, cfg: dict[str, Any],
+) -> dict[str, Any] | None:
+    """One verifier call on the clearest view of the main item (its confirmed crop, else the flat-lay still),
+    plus Tesseract on the same image. Returns None when there is nothing to look at."""
+    check = getattr(verifier, "check_product", None)
+    item = main_item(items)
+    if check is None or item is None:
+        return None
+    frames_by_id = {f["frame_id"]: f for f in frames}
+    confirmed = [c for c in verification["items"].get(item["item_id"], []) if c["verifier"] == "yes"]
+    if confirmed:
+        c = confirmed[0]
+        jpeg = crop_jpeg(frames_by_id[c["frame_id"]]["path"], c["box"], 0.25, int(cfg.get("crop_max_px", 768)),
+                         int(cfg.get("crop_min_px", 256)))
+        frame_id, source = c["frame_id"], "crop"
+    else:
+        still = best_flatlay_frame(frames)
+        if still is None:
+            return None
+        jpeg = encode(cv2.imread(str(storage.from_data(still["path"]))), int(cfg.get("flatlay_max_px", 1280)))
+        frame_id, source = still["frame_id"], "flatlay"
+
+    model_id = getattr(verifier, "model_id", "verifier")
+    cache_path = sess.derived_dir / "verify_cache.json"
+    cache: dict[str, Any] = read_json(cache_path) or {}
+    key = f"product|{model_id}|{PRODUCT_PROMPT_VERSION}|{_sha(describe_product(product))}|{_sha(jpeg)}"
+    calls = 0
+    if key in cache:
+        ans = ProductAnswer(**cache[key])
+    else:
+        ans = check(jpeg, product)
+        calls = 1
+        if ans.error is None:
+            cache[key] = {"answer": ans.answer, "product_seen": ans.product_seen, "text_seen": ans.text_seen,
+                          "reason": ans.reason}
+            write_json(cache_path, cache)
+    ocr = read_text(cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR))
+    ocr = " ".join(ocr.split())[:300]
+    return {
+        "item_id": item["item_id"], "frame_id": frame_id, "source": source, "calls": calls,
+        "answer": ans.answer, "product_seen": ans.product_seen, "text_seen": ans.text_seen, "reason": ans.reason,
+        "error": ans.error, "ocr_text": ocr,
+        "model_in_text": model_in_text(f"{ans.text_seen} {ocr}", product.get("model_number")),
     }

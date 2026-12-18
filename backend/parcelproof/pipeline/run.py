@@ -36,7 +36,7 @@ from parcelproof.pipeline.ledger import pace_check, seal_session
 from parcelproof.pipeline.media import require_ffmpeg
 from parcelproof.pipeline.report import build_report
 from parcelproof.pipeline.sign import adopt_signed_set, build_manifest, write_signed_set
-from parcelproof.pipeline.verify import run_verification
+from parcelproof.pipeline.verify import run_product_check, run_verification
 from parcelproof.providers import Detector, Verifier, get_detector, get_verifier
 
 log = logging.getLogger("parcelproof.pipeline")
@@ -60,6 +60,7 @@ class Analysis:
     annotated: list[dict[str, Any]]
     best_frames: dict[str, str]
     timings: dict[str, int] = field(default_factory=dict)
+    main_product: dict[str, Any] | None = None
 
 
 def _best_frames(verification: dict[str, Any]) -> dict[str, str]:
@@ -130,6 +131,12 @@ def analyse_case(
 
     with stage("verify"):
         verification = run_verification(sess, frames, detections, ctx.items, ver, cfg.section("verifier"))
+    with stage("product"):
+        product_check = run_product_check(sess, frames, verification, ctx.items, ctx.product, ver,
+                                          cfg.section("verifier"))
+    verification["main_product"] = product_check
+    if product_check:
+        verification["calls"] += product_check["calls"]
     ctx.write_json("verification.json", verification)
 
     with stage("decide"):
@@ -144,7 +151,18 @@ def analyse_case(
             )
         claim = db.loads(ctx.case["claim_json"])
         lines = [decide.ClaimLine(c["item_id"], c["type"]) for c in claim.get("items", [])]
-        outcomes, notes = decide.reconcile(bool(claim.get("all_good")), lines, decisions)
+        main_product = None
+        if product_check:
+            pd = decide.decide_main_product(product_check["answer"], product_check["reason"],
+                                            bool(ctx.product.get("model_number")), product_check["model_in_text"])
+            main_product = {"item_id": product_check["item_id"], "status": pd.status, "reason": pd.reason,
+                            "verifier": product_check["answer"], "product_seen": product_check["product_seen"],
+                            "text_seen": product_check["text_seen"], "frame_id": product_check["frame_id"]}
+        outcomes, notes = decide.reconcile(
+            bool(claim.get("all_good")), lines, decisions,
+            main_product=main_product["status"] if main_product else None,
+            main_item_id=main_product["item_id"] if main_product else None,
+        )
         strength = decide.evidence_strength(decide.EvidenceFacts(
             full_coverage=coverage["full"],
             binding=binding.status,
@@ -163,7 +181,7 @@ def analyse_case(
         annotated = annotate_case(ctx.out_dir, frames, detections, ctx.items, kind_of, best)
 
     return Analysis(ctx, integrity, media, frames, coverage, binding, detections, verification, decisions, outcomes,
-                    notes, strength, annotated, best, timings)
+                    notes, strength, annotated, best, timings, main_product)
 
 
 def summarize(a: Analysis) -> dict[str, Any]:
@@ -191,6 +209,7 @@ def summarize(a: Analysis) -> dict[str, Any]:
         "verifier": {"calls": a.verification["calls"], "cached": a.verification["cached"],
                      "flatlay": (a.verification["flatlay"] or {}).get("answers")},
         "items": {i: {"status": d.status, "qty_seen": d.qty_seen, "reason": d.reason} for i, d in a.decisions.items()},
+        "main_product": a.main_product,
         "claim_outcomes": [o.__dict__ for o in a.outcomes],
         "evidence_strength": a.strength.level,
         "weaknesses": list(a.strength.weaknesses),
@@ -218,6 +237,7 @@ def run_case(
         integrity=a.integrity, coverage=a.coverage, binding=a.binding, verification=a.verification,
         decisions=a.decisions, outcomes=a.outcomes, notes=a.notes, strength=a.strength, annotated_for=a.best_frames,
         detector_model=a.detections["model_id"], config_sha256=a.ctx.cfg.sha256, fingerprint=fingerprint, claim=claim,
+        main_product=a.main_product,
     )
     report_bytes = canonical_json(report.model_dump(mode="json"))
     folder = storage.case_dir(case_id)

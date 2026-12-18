@@ -18,6 +18,7 @@ from parcelproof.providers.base import (
     FlatlayAnswer,
     ModelHostRejected,
     ModelHostUnavailable,
+    ProductAnswer,
     RawDetection,
 )
 
@@ -127,6 +128,16 @@ class ModelHostVerifier:
         except ModelHostRejected as exc:
             return CropAnswer("unsure", error=f"rejected: {exc}"[:120])
         return p.parse_crop(text)
+
+    def check_product(self, image_jpeg: bytes, product: dict) -> ProductAnswer:
+        p = self._prompts
+        try:
+            text = self._chat(p.product_messages(product, base64.b64encode(image_jpeg).decode()), p.PRODUCT_SCHEMA)
+        except httpx.TimeoutException:
+            return ProductAnswer("unsure", error="timeout")
+        except ModelHostRejected as exc:
+            return ProductAnswer("unsure", error=f"rejected: {exc}"[:120])
+        return p.parse_product(text)
 
     def check_flatlay(self, still_jpeg: bytes, items: list[dict]) -> FlatlayAnswer:
         p = self._prompts

@@ -17,7 +17,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from parcelproof.providers.base import CropAnswer, FlatlayAnswer, RawDetection
+from parcelproof.providers.base import CropAnswer, FlatlayAnswer, ProductAnswer, RawDetection
 
 
 @dataclass
@@ -69,6 +69,9 @@ class StubVerifier:
     flatlay: dict[str, str] = field(default_factory=dict)
     default_crop: str = "yes"
     default_flatlay: str = "unsure"
+    product: str = "unsure"  # the main-product check's answer
+    product_reason: str = "stub"
+    product_text: str = ""
     model_id: str = "stub-verifier"
     calls: int = 0
 
@@ -80,7 +83,7 @@ class StubVerifier:
             return cls()
         raw = json.loads(Path(path).read_text())
         return cls(raw.get("crop", {}), raw.get("flatlay", {}), raw.get("default_crop", "yes"),
-                   raw.get("default_flatlay", "unsure"))
+                   raw.get("default_flatlay", "unsure"), raw.get("product", "unsure"))
 
     def check_crop(self, crop_jpeg: bytes, item: dict) -> CropAnswer:
         self.calls += 1
@@ -92,3 +95,9 @@ class StubVerifier:
         self.calls += 1
         Image.open(io.BytesIO(still_jpeg)).verify()
         return FlatlayAnswer({i["item_id"]: self.flatlay.get(i["item_id"], self.default_flatlay) for i in items})
+
+    def check_product(self, image_jpeg: bytes, product: dict) -> ProductAnswer:
+        self.calls += 1
+        Image.open(io.BytesIO(image_jpeg)).verify()
+        seen = product["title"] if self.product == "yes" else "a different product"
+        return ProductAnswer(self.product, seen, self.product_text, self.product_reason)

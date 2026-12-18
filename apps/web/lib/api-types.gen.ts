@@ -811,6 +811,44 @@ export interface components {
             token: string;
             user: components["schemas"]["UserOut"];
         };
+        /**
+         * MainProductOut
+         * @description The main-product check (P1): is the product in the box the one the listing names?
+         */
+        MainProductOut: {
+            /** Explanation */
+            explanation: string;
+            /** Frame Id */
+            frame_id?: string | null;
+            /**
+             * Item Id
+             * @description the catalog item treated as the main product
+             */
+            item_id?: string | null;
+            /**
+             * Product Seen
+             * @default
+             */
+            product_seen: string;
+            /**
+             * Reason
+             * @description rule code from decide.py
+             */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "match" | "mismatch" | "inconclusive";
+            /**
+             * Text Seen
+             * @description brand or model text the verifier and OCR read
+             * @default
+             */
+            text_seen: string;
+            /** Verifier */
+            verifier?: ("yes" | "no" | "unsure") | null;
+        };
         /** MarkReadRequest */
         MarkReadRequest: {
             /**
@@ -909,6 +947,7 @@ export interface components {
             integrity: components["schemas"]["IntegritySummary"];
             /** Items */
             items: components["schemas"]["ItemResult"][];
+            main_product?: components["schemas"]["MainProductOut"] | null;
             models: components["schemas"]["ReportModels"];
             /** Notes */
             notes?: components["schemas"]["ReportNote"][];

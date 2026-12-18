@@ -278,6 +278,19 @@ class RiskSignal(BaseModel):
     detail: str
 
 
+class MainProductOut(BaseModel):
+    """The main-product check (P1): is the product in the box the one the listing names?"""
+
+    item_id: str | None = Field(default=None, description="the catalog item treated as the main product")
+    status: Literal["match", "mismatch", "inconclusive"]
+    reason: str = Field(description="rule code from decide.py")
+    explanation: str
+    verifier: VerifierAnswer | None = None
+    product_seen: str = ""
+    text_seen: str = Field(default="", description="brand or model text the verifier and OCR read")
+    frame_id: str | None = None
+
+
 class ReportModels(BaseModel):
     detector: str
     verifier: str
@@ -305,6 +318,7 @@ class Report(BaseModel):
     claim_outcomes: list[ClaimOutcomeOut] = Field(default_factory=list)
     notes: list[ReportNote] = Field(default_factory=list)
     risk_signals: list[RiskSignal] = Field(default_factory=list)
+    main_product: MainProductOut | None = None
     models: ReportModels
     signing_key_fingerprint: str
 

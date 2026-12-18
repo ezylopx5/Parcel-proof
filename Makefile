@@ -1,6 +1,6 @@
 PY := backend/.venv/bin/python
 
-.PHONY: setup keys seed test lint api worker analyse verify tamper golden labels e2e-verify web web-prod dev lan types e2e inspect clean-data
+.PHONY: setup keys seed test lint api worker analyse verify tamper golden labels e2e-verify e2e-review web web-prod dev lan types e2e inspect clean-data
 
 setup:            ## create the Python venv and install the web app
 	cd backend && uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e ".[dev]"
@@ -55,6 +55,9 @@ e2e:              ## capture smoke test in Chrome with a fake camera (needs make
 
 e2e-verify:       ## Verify page in Chrome: verified, one flipped byte fails, restored (make e2e-verify CASE=id)
 	cd apps/web && node e2e/verify-page.mjs $(CASE)
+
+e2e-review:       ## customer and reviewer pages in Chrome, read-only (make e2e-review CASE=id [WHO=ravi])
+	cd apps/web && node e2e/review-flow.mjs $(CASE) --customer $(or $(WHO),asha)
 
 inspect:          ## what the newest case stored: ledger, re-hash, events, playable segments
 	$(PY) scripts/inspect_case.py

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { ProductCheck } from "@/components/ProductCheck";
 import { CASE_STATUS, DECISION, ITEM_STATUS, OUTCOME, formatTime } from "@/components/status";
 import { Badge, Button, Card, Notice, Spinner } from "@/components/ui";
 import { api, errorText } from "@/lib/api";
@@ -251,6 +252,8 @@ function ReportSummary({ report, caseId, media }: { report: Report; caseId: stri
       {(report.notes ?? []).map((n) => (
         <Notice key={n.item_id} tone="info">{n.text}</Notice>
       ))}
+
+      {report.main_product && <ProductCheck mp={report.main_product} />}
 
       <Card>
         <p className="font-semibold">What the recording shows</p>

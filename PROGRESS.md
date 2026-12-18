@@ -2,15 +2,20 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
-## M5 (in progress): P1 features (17 Dec 2026)
+## M5: P1 features (18 Dec 2026)
 
 **Done**
-- Reviewer Q&A with the evidence assistant (`POST /api/cases/{id}/ask`, Cedar `AskAgent`, same tools and guard) and the customer's 30-day case count on the reviewer's pages (shipped with M4).
-- QR seal labels: `GET /api/orders/{id}/seal` (Cedar `PrintSeal`, seller reviewers only) returns a printable PNG with the order ID and the signed seal; `GET /api/review/orders` lists the seller's orders; `/review/orders` shows each label with a download link. Label drawing moved to `core/labels.py`, shared with `scripts/make_labels.py`. Tests: the PNG's QR decodes and verifies as the order's seal; customers get 403.
+- Main-product check (`pipeline/verify.py` `run_product_check`, `decide.decide_main_product`): one verifier call on the clearest view of the main item (its confirmed crop, else the flat-lay still) asks whether it is the listed product (title and model number), naming what it sees and copying any printed text first. Tesseract reads the same image. *Mismatch* needs both a reasoned "no" and the listed model number missing from the text read (OCR misreads like O/0 tolerated); a "no" contradicted by the model number on the box is *inconclusive*. A "wrong" claim on the main item is supported on mismatch, contradicted on match, unverified otherwise; wrong claims on other items stay with the reviewer. The result is in `report.json` (`main_product`), on both case pages, in the agent's `get_case` and in the template brief. Answers are cached like crop checks. `PIPELINE_VERSION` 0.3.0.
+- Reviewer Q&A with the evidence assistant and the customer's 30-day case count (with M4).
+- QR seal labels: `GET /api/orders/{id}/seal` (Cedar `PrintSeal`), `GET /api/review/orders`, the `/review/orders` page; label drawing shared with `scripts/make_labels.py` (`core/labels.py`).
+- `make e2e-review CASE=… [WHO=ravi]` runs `e2e/review-flow.mjs` (read-only by default).
+- Tests: 159 pytest (21 new: every branch of the product rule, claim scoping to the main item, prompt parsing, model-number matching, a wrong-product claim supported, contradicted and left unverified through the pipeline, the signed report carrying the check; seal PNG decodes and verifies, customers refused).
 
-**Next**
-- Main-product check (P1): one verifier call comparing the main item (or flat-lay) with the listing title and model number, plus Tesseract text; `decide.reconcile` already takes `main_product` (match, mismatch, inconclusive). Until then a "wrong product" claim is reported as unverified.
-- Then M6: security checklist, `pip-audit` and `npm audit`, `scripts/cleanup.py` (30-day retention), the Colab notebook's `REPO_URL`, README, write-up and demo script.
+**Not done (P1, left out on purpose)**
+- Seller packing capture and the follow-up clip: each needs a new capture mode end to end, and neither is in the demo script. The agent already suggests optional clips; the reviewer judges from the footage.
+
+**Needs the user**
+- A 10-minute real check of the product check on Colab when convenient (I'll ask): start the model host and paste the new URL and token.
 
 ## M4: evidence assistant, reviewer, notifications (17 Dec 2026)
 

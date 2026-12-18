@@ -14,6 +14,7 @@ from parcelproof.core.models import (
     EvidenceQuality,
     IntegritySummary,
     ItemResult,
+    MainProductOut,
     Report,
     ReportModels,
     ReportNote,
@@ -47,7 +48,19 @@ OUTCOME_TEXT = {
     "product_mismatch": "The footage agrees: the product differs from the listing.",
     "product_match": "The footage shows the listed product.",
     "product_not_checked": "Wrong-product claims are checked by the reviewer from the footage.",
+    "product_inconclusive": "The product check couldn't tell from the footage; the reviewer will look.",
     "damage_not_checked": "Damage is checked by the reviewer from the footage.",
+}
+
+PRODUCT_TEXT = {
+    "same_product": "The product looks like the one listed.",
+    "same_product_model_read": "The product looks like the one listed, and its model number was read.",
+    "different_product": "The product looks different from the listing, and the listed model number wasn't found on it.",
+    "product_model_number_matches": "The checker doubted the product, but the listed model number was read on it.",
+    "product_no_reason": "The checker doubted the product but gave no reason.",
+    "product_no_model_number": "The listing has no model number to compare with.",
+    "product_unsure": "The product couldn't be checked clearly in the footage.",
+    "product_not_checked": "There was no clear view of the product to check.",
 }
 
 WEAKNESS_TEXT = {
@@ -73,7 +86,7 @@ def build_report(
     integrity: dict[str, Any], coverage: dict[str, Any], binding: BindingResult, verification: dict[str, Any],
     decisions: dict[str, ItemDecision], outcomes: list[ClaimOutcome], notes: list[Note], strength: Strength,
     annotated_for: dict[str, str], detector_model: str, config_sha256: str, fingerprint: str,
-    claim: dict[str, Any],
+    claim: dict[str, Any], main_product: dict[str, Any] | None = None,
 ) -> Report:
     names = {i["item_id"]: i["name"] for i in items}
     flat = (verification.get("flatlay") or {}).get("answers", {})
@@ -130,6 +143,8 @@ def build_report(
         notes=[ReportNote(item_id=n.item_id, code=n.code, text=NOTE_TEXT[n.code].format(name=names.get(n.item_id, n.item_id)))
                for n in notes],
         risk_signals=risks,
+        main_product=MainProductOut(**main_product, explanation=PRODUCT_TEXT.get(main_product["reason"], main_product["reason"]))
+        if main_product else None,
         models=ReportModels(detector=detector_model, verifier=verification["model_id"],
                             prompt_version=verification["prompt_version"]),
         signing_key_fingerprint=fingerprint,

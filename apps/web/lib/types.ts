@@ -27,6 +27,7 @@ export type ItemStatus = ItemResult["status"];
 export type ClaimOutcomeOut = S["ClaimOutcomeOut"];
 export type ClaimOutcome = ClaimOutcomeOut["outcome"];
 export type VerifyResponse = S["VerifyResponse"];
+export type MainProduct = S["MainProductOut"];
 export type EvidenceCheck = S["EvidenceCheck"];
 export type CaseDecision = S["CaseDecision"];
 export type DecisionAction = CaseDecision["action"];

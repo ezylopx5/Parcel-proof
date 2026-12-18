@@ -15,9 +15,10 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from parcelproof.providers.base import VERIFIER_ANSWERS, CropAnswer, FlatlayAnswer
+from parcelproof.providers.base import VERIFIER_ANSWERS, CropAnswer, FlatlayAnswer, ProductAnswer
 
 PROMPT_VERSION = "v2-name-first"
+PRODUCT_PROMPT_VERSION = "p1-name-first"
 
 CROP_SYSTEM = (
     "You check one crop from a parcel unboxing photo. Answer only from what is visible. "
@@ -108,3 +109,51 @@ def parse_flatlay(text: str, items: list[dict[str, Any]]) -> FlatlayAnswer:
         answers[i] = a if a in VERIFIER_ANSWERS else "unsure"
     seen = data.get("objects_seen") if isinstance(data.get("objects_seen"), list) else []
     return FlatlayAnswer(answers, tuple(str(s)[:80] for s in seen[:30]))
+
+
+# ---------------------------------------------------------------- main-product check (P1)
+
+PRODUCT_SYSTEM = (
+    "You check whether the main product in a parcel unboxing photo is the product the customer ordered. "
+    "Answer only from what is visible. First describe the main product you see and copy any brand name or "
+    "model number printed on it or its box. Then answer: yes if it clearly is the listed product, no if it is "
+    "clearly a different product (say what differs), unsure if you can't tell."
+)
+
+PRODUCT_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "product_seen": {"type": "string"},
+        "text_seen": {"type": "string"},
+        "same_product": {"type": "string", "enum": list(VERIFIER_ANSWERS)},
+        "reason": {"type": "string"},
+    },
+    "required": ["product_seen", "text_seen", "same_product", "reason"],
+}
+
+
+def describe_product(product: dict[str, Any]) -> str:
+    model = product.get("model_number")
+    return f"{product['title']} (model {model})" if model else product["title"]
+
+
+def product_messages(product: dict[str, Any], image_b64: str) -> list[dict[str, Any]]:
+    return [
+        {"role": "system", "content": PRODUCT_SYSTEM},
+        {"role": "user", "content": f"Listed product: {describe_product(product)}. Reason under 20 words.",
+         "images": [image_b64]},
+    ]
+
+
+def parse_product(text: str) -> ProductAnswer:
+    try:
+        data = json.loads(text)
+    except (TypeError, ValueError):
+        return ProductAnswer("unsure", error="invalid_json")
+    if not isinstance(data, dict):
+        return ProductAnswer("unsure", error="invalid_json")
+    answer = str(data.get("same_product", "")).strip().lower()
+    if answer not in VERIFIER_ANSWERS:
+        return ProductAnswer("unsure", error="invalid_answer")
+    return ProductAnswer(answer, str(data.get("product_seen", ""))[:120], str(data.get("text_seen", ""))[:120],
+                         str(data.get("reason", ""))[:200])

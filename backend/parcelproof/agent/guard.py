@@ -24,7 +24,8 @@ from parcelproof.agent.prompts import BLOCKLIST
 
 STEP_WORDS = ("label", "sealed", "seal", "open", "unpack", "flat-lay", "flatlay", "flat lay", "empty box", "empty-box")
 INTEGRITY_WORDS = ("pace", "live speed", "interrupt", "gap", "chunk", "binding", "bound", "evidence strength",
-                   "evidence is", "coverage", "signature", "label", "seal", "hash")
+                   "evidence is", "coverage", "signature", "label", "seal", "hash", "main product", "product check",
+                   "model number")
 MAX_SUMMARY_WORDS = 120
 
 # Status phrases, most specific first: "not observed" must not also count as "observed".

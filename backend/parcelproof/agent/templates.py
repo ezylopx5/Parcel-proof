@@ -56,6 +56,9 @@ def reviewer_brief(report: dict[str, Any]) -> list[str]:
     for i in report["items"]:
         if i["status"] == "inconclusive" and not any(o["item_id"] == i["item_id"] for o in report.get("claim_outcomes", [])):
             out.append(f"{i['name']}: inconclusive. {i['explanation']}")
+    mp = report.get("main_product")
+    if mp and mp["status"] != "inconclusive":
+        out.append(f"Main product check: {mp['status']}. {mp['explanation']}")
     b = report["binding"]
     out.append(f"Parcel label: {b['status']} ({b['detail']}). Evidence {report['evidence_strength']}.")
     for r in report.get("risk_signals", [])[:2]:
