@@ -6,7 +6,8 @@ that both the customer and the seller can check. It backs an honest missing-item
 footage contradicts, without ever calling anyone a fraud.
 
 Built for WeMakeDevs Winter Hacks (17–20 Dec 2026) · [Worked example](#example-a-room-heater) ·
-[Write-up](docs/writeup.md) · Demo video: *coming soon*
+[Demo video](https://youtu.be/O0o8VJi_d9c) · [Write-up](docs/writeup.md) ·
+[Short write-up (PDF, 2 pages)](docs/ParcelProof-writeup.pdf)
 
 <p align="center">
   <img src="docs/images/start.png" width="250" alt="Before you start: the six guided steps, winter theme">

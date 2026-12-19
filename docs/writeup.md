@@ -5,7 +5,8 @@ order should contain with what the footage shows, and produces a signed evidence
 customer and the seller can check. It backs an honest missing-item claim, and it flags claims the footage
 contradicts, without calling anyone a fraud.
 
-Repo: <https://github.com/ezylopx5/Parcel-proof> · Video: *(YouTube link added at submission)*
+Repo: <https://github.com/ezylopx5/Parcel-proof> · Video: <https://youtu.be/O0o8VJi_d9c> ·
+Short version: [ParcelProof-writeup.pdf](ParcelProof-writeup.pdf) (2 pages)
 
 ## 1. The problem
 
@@ -14,6 +15,8 @@ National Consumer Helpline, 14% more than in 2024. 91,248 of them named Amazon. 
 two largest categories were products not delivered (79,818) and wrong products delivered (75,426).
 (Government reply in the Lok Sabha, reported by
 [Inc42, 13 Aug 2026](https://inc42.com/buzz/5-1-lakh-complaints-filed-against-ecommerce-platforms-in-2025-govt/).)
+A breakdown of the same helpline data puts 19,815 complaints under *items or accessories missing*
+([Clickpost](https://www.clickpost.ai/blog/ecommerce-consumer-complaints-statistics-india)), the case ParcelProof is built for.
 
 Behind each of these complaints is a dispute with two weak sides:
 
@@ -179,8 +182,14 @@ bar of zero wrong definite statuses. There wasn't time to record them, so there 
 yet; `make golden` and `tests/golden/labels.csv` are ready for them. The detector threshold stays at
 0.30, inside the range (0.25–0.35) that gave the same statuses on the first real recording.
 
-**Everything checked with the real models** (Colab L4), on 8 recordings:
+**Everything checked with the real models** (Colab L4), on 9 recordings:
 
+- **The live recording in the demo video** (the OnePlus Nord CE 2 Lite order, recorded in the app on a phone,
+  20 Dec). The phone, charger and cable were *observed*. The SIM ejector tool, left out of the box on purpose,
+  was *not observed* (absent from the flat-lay and the empty box), so the claim "SIM ejector tool missing" came
+  out *supported*. The main-product check matched the listing. Evidence *weak*, with the reasons shown to the
+  customer: the label couldn't be read and the upload had one gap. The Strands agent's text was accepted, and
+  the manifest was locked in S3.
 - **A real recording.** It was made against the phone-accessory order, but the box held a phone case.
   All four listed items were correctly *not observed*. The three detector boxes labelled "SIM ejector
   tool" were rejected by the verifier ("Not a SIM ejector tool; it's a phone.").

@@ -2,6 +2,18 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
+## After M6: demo video, live OnePlus recording and the short write-up (20 Dec 2026)
+
+**Done**
+- Demo video uploaded: <https://youtu.be/O0o8VJi_d9c>. Linked from the README and the write-up.
+- A live guided recording for the video: Asha's new OnePlus Nord CE 2 Lite order (ORD-1013, `seed.py --imports`). Phone, charger and cable observed; the SIM tool, left out on purpose, not observed, so the claim was supported; product matched; evidence weak (label unreadable, one upload gap); agent output accepted; manifest locked in S3 and the Verify page matches it. Added to the write-up's results (now 9 recordings).
+- Short write-up for the submission: `docs/writeup-short.html`, printed to `docs/ParcelProof-writeup.pdf` (2 A4 pages) with `make writeup-pdf` (headless Chrome).
+- The write-up's problem section cites the 19,815 "items or accessories missing" figure shown in the video (Clickpost's breakdown of the helpline data).
+- Demo script rewritten to the video as recorded.
+
+**Next**
+- Submit. Afterwards, deactivate and delete the S3 upload key in IAM.
+
 ## After M6: submission docs (19 Dec 2026)
 
 **Done**

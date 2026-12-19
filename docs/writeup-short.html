@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<!-- Source of docs/ParcelProof-writeup.pdf. Rebuild with: make writeup-pdf -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ParcelProof: short write-up</title>
+<style>
+  @page { size: A4; margin: 10mm 13mm 10mm 13mm; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 9.2pt; line-height: 1.34;
+         color: #1d2433; margin: 0; }
+  h1 { font-size: 19pt; margin: 0 0 2pt; color: #0f1e3d; letter-spacing: -0.3px; }
+  h1 .accent { color: #e07b1f; }
+  .lede { color: #3b4559; margin: 0 0 6pt; font-size: 10pt; }
+  .links { font-size: 8.8pt; margin-bottom: 4pt; padding: 5pt 8pt; background: #f2f4f8; border-radius: 5px; }
+  .links b { color: #0f1e3d; }
+  a { color: #1f5fbf; text-decoration: none; }
+  h2 { font-size: 11.2pt; color: #0f1e3d; margin: 8pt 0 3pt; padding-bottom: 2pt;
+       border-bottom: 1.5px solid #e07b1f; }
+  h3 { margin: 0 0 2pt; font-size: 9.8pt; color: #0f1e3d; }
+  p { margin: 0 0 5pt; }
+  ul { margin: 0 0 5pt; padding-left: 13pt; }
+  li { margin: 0 0 2pt; }
+  .stats { display: flex; gap: 7pt; margin: 2pt 0 6pt; }
+  .stat { flex: 1; background: #0f1e3d; color: #fff; border-radius: 6px; padding: 6pt 8pt; }
+  .stat b { display: block; font-size: 15pt; color: #f5a04a; line-height: 1.15; }
+  .stat span { font-size: 8.4pt; color: #d6dbe6; }
+  .src { font-size: 7.8pt; color: #5b6477; }
+  .flow { display: flex; align-items: stretch; margin: 3pt 0 6pt; }
+  .step { flex: 1; border: 1px solid #c9d1e0; border-radius: 5px; padding: 4pt 5pt; font-size: 8.1pt;
+          background: #fbfcfe; line-height: 1.3; }
+  .step b { display: block; color: #0f1e3d; font-size: 8.7pt; margin-bottom: 1pt; }
+  .arrow { align-self: center; color: #e07b1f; font-weight: 700; padding: 0 2.5pt; font-size: 10pt; }
+  .aws { display: flex; gap: 7pt; margin: 3pt 0 4pt; }
+  .awsbox { flex: 1; border-left: 3px solid #e07b1f; background: #fff6ec; padding: 5pt 7pt;
+            border-radius: 0 5px 5px 0; font-size: 8.6pt; line-height: 1.33; }
+  .awsbox p { margin: 0 0 3pt; }
+  .why { color: #4a5468; font-style: italic; }
+  .arch { margin: 3pt 0 4pt; }
+  .arch .row { display: flex; align-items: stretch; }
+  .node { flex: 1; border: 1px solid #b9c3d6; border-radius: 6px; padding: 4pt 6pt; font-size: 8pt;
+          background: #f7f9fc; line-height: 1.3; }
+  .node b { display: block; color: #0f1e3d; font-size: 8.7pt; }
+  .node.gpu { background: #eef3fb; border-style: dashed; }
+  .node.cloud { background: #fff6ec; border-color: #e9b27a; }
+  .down { display: flex; font-size: 8pt; color: #e07b1f; font-weight: 700; margin: 2pt 0; }
+  .down span { flex: 1; text-align: center; }
+  .note { font-size: 8.3pt; color: #4a5468; }
+  table.res { border-collapse: collapse; width: 100%; font-size: 8.5pt; margin: 2pt 0 5pt; }
+  table.res th, table.res td { border-bottom: 1px solid #e1e6ef; padding: 3pt 4pt; text-align: left;
+                               vertical-align: top; line-height: 1.32; }
+  table.res th { color: #0f1e3d; font-size: 8.4pt; background: #f2f4f8; }
+  table.res td:first-child { width: 28%; font-weight: 600; color: #0f1e3d; }
+  .tag { display: inline-block; padding: 0 4pt; border-radius: 3px; font-size: 7.9pt; font-weight: 600; }
+  .ok { background: #e3f4ea; color: #1c6b3c; }
+  .no { background: #fde9e4; color: #9a3412; }
+  .maybe { background: #fff1d6; color: #8a5a00; }
+  .cols { display: flex; gap: 12pt; }
+  .cols > div { flex: 1; }
+  .foot { font-size: 7.8pt; color: #5b6477; margin-top: 7pt; border-top: 1px solid #e1e6ef; padding-top: 4pt; }
+  .pb { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>ParcelProof: <span class="accent">a neutral witness for the unboxing</span></h1>
+<p class="lede">A guided, in-app unboxing recorder and evidence pipeline. It backs an honest missing-item claim,
+shows the exact frame when a claimed item was in the box, and never calls anyone a fraud. A person always decides.</p>
+<div class="links">
+  <b>Demo video:</b> <a href="https://youtu.be/O0o8VJi_d9c">youtu.be/O0o8VJi_d9c</a> &nbsp;·&nbsp;
+  <b>Code:</b> <a href="https://github.com/ezylopx5/Parcel-proof">github.com/ezylopx5/Parcel-proof</a> &nbsp;·&nbsp;
+  <b>Full write-up:</b> <a href="https://github.com/ezylopx5/Parcel-proof/blob/main/docs/writeup.md">docs/writeup.md</a>
+  &nbsp;·&nbsp; Winter Hacks 2026 (WeMakeDevs × AWS Builder Center)
+</div>
+
+<h2>1. The problem</h2>
+<div class="stats">
+  <div class="stat"><b>5.1 lakh</b><span>e-commerce complaints on India's National Consumer Helpline in 2025</span></div>
+  <div class="stat"><b>75,426</b><span>about wrong products delivered</span></div>
+  <div class="stat"><b>19,815</b><span>about items or accessories missing</span></div>
+</div>
+<p>Behind each complaint is a dispute with two weak sides. <b>The customer</b> has no proof the item wasn't in the
+box: a phone video can be cut, restarted or recorded another day. <b>The seller</b> can't tell an honest claim
+from a false one, so they refund everyone or doubt everyone. In winter it hurts more: a heater that arrives
+without its remote or stand means a cold week and a return.</p>
+<p class="src">Sources: government reply in the Lok Sabha, reported by Inc42 (13 Aug 2026); the missing-items figure
+is from Clickpost's analysis of NCH data.</p>
+
+<h2>2. What we built</h2>
+<div class="flow">
+  <div class="step"><b>1 · Guided capture</b>Six on-screen steps in one take: label, sealed box, opening,
+    unpacking, flat-lay, empty box. Camera only, no file upload.</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>2 · Checked upload</b>Video streams in 2-second chunks. The server checks each SHA-256
+    and stamps its arrival time.</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>3 · Locked claim</b>The customer says what's wrong before any result. The database then
+    refuses edits.</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>4 · Two-model check</b>Grounding DINO finds each expected item; Qwen3-VL confirms each
+    crop. Fixed rules set every status.</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>5 · Signed report</b>ECDSA-signed, checkable by anyone on a public Verify page, with a
+    locked copy in Amazon S3.</div>
+</div>
+<p>An item counts as <b>seen</b> only when both models agree; anything uncertain stays <b>"can't tell"</b>,
+never "missing". Rules reconcile the claim: <b>supported</b>, <b>contradicted</b> (with the frame time) or
+<b>unverified</b>. Poor footage lowers the evidence strength and says why, but never blocks a claim. A reviewer
+on the seller's side makes the decision, with a reason, and it is locked once saved.</p>
+
+<h2>3. Where AWS fits</h2>
+<div class="aws">
+  <div class="awsbox">
+    <h3>Strands Agents</h3>
+    <p>Runs the evidence assistant: the customer summary, the reviewer brief and a draft message to the seller.
+    It works through six read-only tools over the signed report, with typed output. A code guard rejects output
+    whose statuses differ from the report or that uses accusing words; a template takes over and the trace
+    says so.</p>
+    <p class="why">Why: the agent loop, tool calling and typed output come from the framework. We write only
+    the tools, the prompt and the guard.</p>
+  </div>
+  <div class="awsbox">
+    <h3>Cedar</h3>
+    <p>Every API route and every agent tool call asks 13 policies. Customers reach only their own orders;
+    reviewers only their seller's cases. The agent is its own principal: it may read and draft, and the
+    <code>agent-never-decides</code> policy denies it any decision, send or status change. Each decision shows
+    in the case's trace panel and the hash-chained audit log.</p>
+    <p class="why">Why: short, readable policy files, default-deny, and every decision names its policy.</p>
+  </div>
+  <div class="awsbox">
+    <h3>Amazon S3 Object Lock</h3>
+    <p>After signing, the worker uploads the manifest and its signature to a Mumbai bucket, locked in
+    compliance mode for 30 days: no one can change or delete it, not even the account's root user. The Verify
+    page compares the local manifest with the SHA-256 that S3 stores. Only hashes and IDs leave the Mac,
+    never video.</p>
+    <p class="why">Why: the signing key lives on the operator's machine. A third party that refuses changes
+    shows a report wasn't re-signed later.</p>
+  </div>
+</div>
+
+<h2 class="pb">4. Architecture</h2>
+<div class="arch">
+  <div class="row">
+    <div class="node"><b>Phone browser</b>Guided capture, 2 s chunks, SHA-256 in the browser</div>
+    <div class="arrow">→</div>
+    <div class="node"><b>Next.js app + FastAPI</b>Hash check, server time, Cedar on every request; SQLite ledger,
+      audit log; write-once evidence files</div>
+    <div class="arrow">→</div>
+    <div class="node"><b>Worker</b>Frames, coverage, fixed rules (decide.py), ECDSA P-256 signing</div>
+    <div class="arrow">⇄</div>
+    <div class="node gpu"><b>Colab GPU (stateless)</b>Grounding DINO Base · Qwen3-VL 8B (Ollama), behind a
+      token-protected tunnel</div>
+  </div>
+  <div class="down"><span></span><span></span><span>↓ after signing</span><span></span></div>
+  <div class="row">
+    <div class="node cloud"><b>Strands agent</b>Read-only tools, each call checked by Cedar; explains, drafts,
+      never decides</div>
+    <div class="arrow"></div>
+    <div class="node cloud"><b>Amazon S3 Object Lock</b>Signed manifest + signature, compliance mode, 30 days,
+      ap-south-1</div>
+    <div class="arrow"></div>
+    <div class="node"><b>Verify page (public)</b>Signature checked in the browser with the repo's public key;
+      compared with the S3 copy</div>
+    <div class="arrow"></div>
+    <div class="node"><b>Seller review</b>Case page, agent brief, Cedar trace; a person decides</div>
+  </div>
+</div>
+<p class="note">The app runs on an 8 GB M2 Mac; the two models run on a Colab GPU. Amazon S3 is the only cloud
+service. Evidence files, the database and the signing key never leave the Mac.</p>
+
+<h2>5. Results</h2>
+<p>The planned 20-recording golden set wasn't recorded in time, so there are no confusion tables yet. Everything
+below ran with the real models (Colab L4) on <b>9 recordings</b>.</p>
+<table class="res">
+  <tr><th>Recording</th><th>What ParcelProof found</th></tr>
+  <tr><td>OnePlus Nord CE 2 Lite, live in the app (the demo video)</td>
+      <td>Phone, charger, cable <span class="tag ok">seen</span>; the SIM tool, left out on purpose,
+      <span class="tag no">not seen</span>, so the claim "SIM tool missing" is <b>supported</b>. Product matched
+      the listing. Evidence <i>weak</i>, with reasons: label unreadable, one upload gap. Agent text accepted;
+      manifest locked in S3.</td></tr>
+  <tr><td>Phone-accessory box, live in the app</td>
+      <td>Charger <span class="tag ok">seen</span>, cable <span class="tag maybe">can't tell</span>, earphones and
+      SIM tool <span class="tag no">not seen</span>: claim <b>supported</b>, evidence <i>moderate</i>.</td></tr>
+  <tr><td>Usha quartz heater (public YouTube video)</td>
+      <td>Claim "manual missing", but the manual is seen at 76 s: <b>contradicted</b>, with the frame and no
+      accusation.</td></tr>
+  <tr><td>Mill panel heater (public YouTube video)</td>
+      <td>Heater and stand <span class="tag ok">seen</span>; the manual is never shown clearly, so
+      <span class="tag maybe">can't tell</span>, not "missing".</td></tr>
+  <tr><td>First live test (the box held a phone case)</td>
+      <td>All four listed items correctly <span class="tag no">not seen</span>; the verifier rejected three wrong
+      detector boxes ("Not a SIM ejector tool; it's a phone.").</td></tr>
+  <tr><td>Trousers (live), drill, blackhead remover, OnePlus (phone videos, imported)</td>
+      <td>Of 9 clearly shown items: 7 <span class="tag ok">seen</span>, 2 <span class="tag maybe">can't tell</span>,
+      none wrong. The product check matched all four.</td></tr>
+</table>
+<p><b>A problem the tests found, and the fix:</b> the close-up check confirmed product photos printed on the
+drill's and remover's own boxes as the real items. Now a close-up that the whole-table flat-lay check contradicts
+is <i>can't tell</i>, never <i>seen</i>, so box art can't make an honest "missing" claim look contradicted.</p>
+<p><b>210 automated tests</b> (models stubbed, no GPU): every rule, every Cedar policy, the hash chains, signatures,
+database triggers, the agent guard, and the integrity attacks: a one-byte flip, a faster-than-live upload, a reused
+video, a skipped chunk, a wrong hash, an edited claim, the agent trying to decide.</p>
+
+<div class="cols">
+  <div>
+    <h2>6. Limitations</h2>
+    <ul>
+      <li>Camera evidence isn't proof of fraud or non-delivery. An item removed before recording or hidden off
+        camera isn't caught; seller packing capture is designed, not built.</li>
+      <li>A virtual camera replaying video at real speed passes the pace check.</li>
+      <li>Small items in clutter often come out <i>can't tell</i>, so more cases go to a person.</li>
+      <li>The signing key is on the Mac. The S3 copy catches a report re-signed after upload (within a minute of
+        signing), not before.</li>
+      <li>The models need a Colab session; without it, cases wait in the queue.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>7. What's next</h2>
+    <ul>
+      <li>The evidence files themselves in S3 Object Lock; KMS for signing, so no operator holds the key.</li>
+      <li>Amazon Bedrock for the models; the same Strands agent, and Cedar through Amazon Verified
+        Permissions.</li>
+      <li>Record the golden set and publish its tables.</li>
+      <li>Seller packing capture and marketplace integration.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="foot">Built with the assistance of Claude Code (Anthropic). Models, not trained by us: Grounding DINO Base and qwen3-vl:8b-instruct (both Apache 2.0), Tesseract OCR. Heater footage: public YouTube unboxing videos, credited in the repo.</div>
+
+</body>
+</html>
