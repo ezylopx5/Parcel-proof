@@ -40,7 +40,8 @@ def test_archive_puts_the_manifest_and_signature_under_a_compliance_lock(conn, s
     assert stored["bucket"] == "pp-test-bucket" and stored["region"] == "ap-south-1"
     events = db.rows(conn, "SELECT actor, event, details_json FROM audit WHERE case_id=?", (CASE,))
     assert [(e["actor"], e["event"]) for e in events] == [("Worker::analysis", "report_archived")]
-    assert db.loads(events[0]["details_json"])["lock"] == "COMPLIANCE"
+    details = db.loads(events[0]["details_json"])
+    assert details["lock"] == "COMPLIANCE" and "bucket" not in details  # the bucket name includes the account ID
 
 
 def test_archiving_twice_uploads_once(conn, signed_case):

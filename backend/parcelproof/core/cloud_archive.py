@@ -104,7 +104,7 @@ def archive_case(conn: sqlite3.Connection, case_id: str, client: Any, s: Archive
         conn.execute(f"INSERT INTO cloud_archive ({', '.join(record)}) VALUES ({', '.join('?' * len(record))})",
                      tuple(record.values()))
         db.audit(conn, actor, "report_archived", {
-            "store": "Amazon S3", "bucket": s.bucket, "region": s.region, "key": manifest_key,
+            "store": "Amazon S3", "region": s.region, "key": manifest_key,  # no bucket: it names the AWS account
             "version_id": versions[manifest_key], "lock": LOCK_MODE, "retain_until": record["retain_until"],
             "manifest_sha256_b64": record["manifest_sha256_b64"],
         }, case_id=case_id)

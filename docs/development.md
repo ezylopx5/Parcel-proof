@@ -104,6 +104,9 @@ The Verify page then compares the local manifest with the locked copy. Only thos
    ```
 
    The key it prints can upload and read in that bucket only; it can't delete anything.
+   A bucket made in the console instead needs versioning and Object Lock turned on (both stay on):
+   `aws s3api put-bucket-versioning --bucket "$B" --versioning-configuration Status=Enabled`, then
+   `aws s3api put-object-lock-configuration --bucket "$B" --object-lock-configuration ObjectLockEnabled=Enabled`.
 2. On the Mac, store the key as an AWS profile (typed at the prompt, never saved in the repo):
 
    ```bash
