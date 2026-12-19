@@ -329,6 +329,17 @@ class VerifyFileCheck(BaseModel):
     problem: str | None = None
 
 
+class ArchiveOut(BaseModel):
+    """The locked copy of the signed manifest in Amazon S3, checked against the local one on every request."""
+
+    store: Literal["Amazon S3"] = "Amazon S3"
+    status: Literal["match", "mismatch", "unreachable"]
+    region: str
+    archived_at: str
+    lock_mode: str | None = None
+    retain_until: str | None = None
+
+
 class VerifyResponse(BaseModel):
     """Everything the public Verify page needs. Raw bytes are base64 so the browser hashes exactly what
     was signed."""
@@ -342,6 +353,7 @@ class VerifyResponse(BaseModel):
     server_ok: bool
     files_checked: int
     failures: list[VerifyFileCheck] = Field(default_factory=list)
+    archive: ArchiveOut | None = None
 
 
 class CaseOut(BaseModel):

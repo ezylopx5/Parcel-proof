@@ -123,6 +123,63 @@
     "title": "AgentToolCall",
     "type": "object"
    },
+   "ArchiveOut": {
+    "description": "The locked copy of the signed manifest in Amazon S3, checked against the local one on every request.",
+    "properties": {
+     "archived_at": {
+      "title": "Archived At",
+      "type": "string"
+     },
+     "lock_mode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lock Mode"
+     },
+     "region": {
+      "title": "Region",
+      "type": "string"
+     },
+     "retain_until": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Retain Until"
+     },
+     "status": {
+      "enum": [
+       "match",
+       "mismatch",
+       "unreachable"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "store": {
+      "const": "Amazon S3",
+      "default": "Amazon S3",
+      "title": "Store",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "region",
+     "archived_at"
+    ],
+    "title": "ArchiveOut",
+    "type": "object"
+   },
    "AskRequest": {
     "additionalProperties": false,
     "properties": {
@@ -2281,6 +2338,16 @@
    "VerifyResponse": {
     "description": "Everything the public Verify page needs. Raw bytes are base64 so the browser hashes exactly what\nwas signed.",
     "properties": {
+     "archive": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ArchiveOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "case_id": {
       "title": "Case Id",
       "type": "string"

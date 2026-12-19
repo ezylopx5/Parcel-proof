@@ -18,6 +18,7 @@ os.environ["VERIFIER"] = "stub"
 os.environ["AGENT"] = "template"
 os.environ["MODEL_HOST_URL"] = ""
 os.environ["MODEL_HOST_TOKEN"] = ""
+os.environ["PP_S3_BUCKET"] = ""  # never upload to a real bucket from tests
 
 
 @pytest.fixture()

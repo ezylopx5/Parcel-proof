@@ -8,6 +8,7 @@ import { ITEM_STATUS, OUTCOME } from "@/components/status";
 import { TopBar } from "@/components/TopBar";
 import { Badge, Card, CardTitle, Spinner } from "@/components/ui";
 import type { Report, VerifyResponse } from "@/lib/types";
+import { archiveCheck } from "@/lib/archive";
 import { b64ToBytes, type Check, type Manifest, runChecks } from "@/lib/verify";
 
 const DT = "mt-2.5 text-xs font-semibold uppercase tracking-wide text-muted first:mt-0 sm:mt-0 sm:text-sm sm:font-normal sm:normal-case sm:tracking-normal";
@@ -36,7 +37,9 @@ export function VerifyView({ repoKeyPem }: { repoKeyPem: string | null }) {
       if (res.status === 404) return !stop && setState({ phase: "missing" });
       if (!res.ok) return !stop && setState({ phase: "error", message: `The server answered ${res.status}.` });
       const body = (await res.json()) as VerifyResponse;
-      const { checks, manifest } = await runChecks(body, repoKeyPem);
+      const { checks: browserChecks, manifest } = await runChecks(body, repoKeyPem);
+      const s3 = archiveCheck(body.archive);
+      const checks = s3 ? [...browserChecks, s3] : browserChecks;
       let report: Report | null = null;
       try {
         report = JSON.parse(new TextDecoder().decode(b64ToBytes(body.report_b64))) as Report;
@@ -74,7 +77,8 @@ export function VerifyView({ repoKeyPem }: { repoKeyPem: string | null }) {
 
         <p className="text-xs text-muted">
           The signature is checked in your browser against the public key published in the ParcelProof repository.
-          The server also re-hashes every recording chunk, the joined video and the report.
+          The server also re-hashes every recording chunk, the joined video and the report, and compares the signed
+          manifest with its locked copy in Amazon S3 when there is one.
         </p>
       </main>
     </>

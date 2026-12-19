@@ -139,6 +139,34 @@ def test_crash_after_writing_the_signed_set_is_recovered(tmp_path, monkeypatch):
     assert sig == (folder / "manifest.sig").read_text()
 
 
+def test_verify_endpoint_reports_the_locked_s3_copy(tmp_path, monkeypatch):
+    from fake_s3 import FakeS3
+
+    from parcelproof.api.main import create_app
+    from parcelproof.core import cloud_archive
+    from parcelproof.core.cloud_archive import ArchiveSettings
+
+    s3 = FakeS3()
+    monkeypatch.setattr(cloud_archive, "client_for", lambda s: s3)
+    archived, _, _ = _signed_case(tmp_path)
+    plain, _, _ = _signed_case(tmp_path)
+    with db.session_scope() as conn:
+        cloud_archive.archive_case(conn, archived, s3, ArchiveSettings(bucket="pp-test-bucket"), actor="Script::archive")
+
+    with TestClient(create_app(), base_url="http://127.0.0.1:8000") as client:
+        body = client.get(f"/api/verify/{archived}").json()
+        assert body["archive"]["status"] == "match" and body["archive"]["store"] == "Amazon S3"
+        assert body["archive"]["lock_mode"] == "COMPLIANCE" and body["archive"]["region"] == "ap-south-1"
+        assert body["archive"]["retain_until"] and "bucket" not in body["archive"]
+        assert client.get(f"/api/verify/{plain}").json()["archive"] is None
+
+        # A manifest re-signed on this machine no longer matches the locked copy.
+        manifest = storage.case_dir(archived) / "manifest.json"
+        _flip(manifest, offset=5)
+        assert client.get(f"/api/verify/{archived}").json()["archive"]["status"] == "mismatch"
+        _flip(manifest, offset=5)
+
+
 def test_verify_endpoint_is_public_and_risk_signals_are_for_reviewers(tmp_path):
     from parcelproof.api.main import create_app
 

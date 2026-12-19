@@ -83,6 +83,43 @@ vercel deploy --prod
 Demo logins (local only, password `parcelproof-demo`): `asha@demo.parcelproof` and `ravi@demo.parcelproof`
 (customers), `meera@demo.parcelproof` (seller reviewer).
 
+## A locked copy in Amazon S3 (optional)
+
+After signing a report, the worker can upload the signed manifest and its signature to an S3 bucket with Object
+Lock, in compliance mode for 30 days, so no one can change or delete them ([ADR-012](adr/ADR-012-a-locked-copy-of-each-signed-manifest-in-amazon-s3.md)).
+The Verify page then compares the local manifest with the locked copy. Only those two small files leave the Mac.
+
+1. In the AWS console, region Asia Pacific (Mumbai), open CloudShell and run:
+
+   ```bash
+   REGION=ap-south-1
+   B=parcelproof-reports-$(date +%s)
+   aws s3api create-bucket --bucket "$B" --region $REGION \
+     --create-bucket-configuration LocationConstraint=$REGION --object-lock-enabled-for-bucket
+   aws iam create-user --user-name parcelproof-archiver
+   aws iam put-user-policy --user-name parcelproof-archiver --policy-name parcelproof-archive \
+     --policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:PutObject\",\"s3:PutObjectRetention\",\"s3:GetObject\",\"s3:GetObjectVersion\",\"s3:GetObjectRetention\"],\"Resource\":\"arn:aws:s3:::$B/*\"},{\"Effect\":\"Allow\",\"Action\":\"s3:ListBucket\",\"Resource\":\"arn:aws:s3:::$B\"}]}"
+   aws iam create-access-key --user-name parcelproof-archiver --query 'AccessKey.[AccessKeyId,SecretAccessKey]' --output text
+   echo "PP_S3_BUCKET=$B"
+   ```
+
+   The key it prints can upload and read in that bucket only; it can't delete anything.
+2. On the Mac, store the key as an AWS profile (typed at the prompt, never saved in the repo):
+
+   ```bash
+   mkdir -p ~/.aws && chmod 700 ~/.aws
+   read "K?Access key ID: "; read -s "S?Secret access key: "; echo
+   printf '\n[parcelproof]\naws_access_key_id = %s\naws_secret_access_key = %s\nregion = ap-south-1\n' "$K" "$S" >> ~/.aws/credentials
+   chmod 600 ~/.aws/credentials; unset K S
+   ```
+3. Add `PP_S3_BUCKET=<bucket>` and `PP_AWS_PROFILE=parcelproof` to `.env` and restart the app. New reports are
+   locked as they are signed. `make archive` locks the ones signed before (add `PP_DATA_DIR=data/imports` for the
+   imported videos) and prints each copy's check.
+
+Every upload appears in the case's audit log as `report_archived` (or `report_archive_failed`, which never blocks
+the case). Objects locked in compliance mode can't be deleted until their retention date, even by the account's
+root user.
+
 ## Labels and QR seals
 
 `make labels` writes printable mock shipping labels (order ID plus a signed QR seal) to `data/labels/`. Reviewers

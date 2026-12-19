@@ -991,6 +991,7 @@ name = "parcelproof"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "boto3" },
     { name = "cedarpy" },
     { name = "cryptography" },
     { name = "fastapi" },
@@ -1018,6 +1019,7 @@ modelhost = [
 
 [package.metadata]
 requires-dist = [
+    { name = "boto3", specifier = ">=1.36" },
     { name = "cedarpy", specifier = ">=4.1" },
     { name = "cryptography", specifier = ">=43" },
     { name = "fastapi", specifier = ">=0.115" },

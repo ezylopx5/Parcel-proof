@@ -13,3 +13,4 @@
 | [ADR-009](ADR-009-tesseract-for-ocr-opencv-for-qr.md) | Tesseract for OCR, OpenCV for QR |
 | [ADR-010](ADR-010-one-python-package-for-api-worker-and-pipeline.md) | One Python package for API, worker and pipeline |
 | [ADR-011](ADR-011-colab-gpu-as-a-stateless-model-host.md) | Colab GPU as a stateless model host |
+| [ADR-012](ADR-012-a-locked-copy-of-each-signed-manifest-in-amazon-s3.md) | A locked copy of each signed manifest in Amazon S3 |

@@ -1,6 +1,6 @@
 PY := backend/.venv/bin/python
 
-.PHONY: setup keys seed test lint api worker analyse verify tamper golden labels e2e-verify e2e-review web web-prod dev lan types e2e inspect cleanup clean-data
+.PHONY: setup keys seed test lint api worker analyse verify tamper archive golden labels e2e-verify e2e-review web web-prod dev lan types e2e inspect cleanup clean-data
 
 setup:            ## create the Python venv and install the web app
 	cd backend && uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e ".[dev]"
@@ -32,6 +32,9 @@ verify:           ## check a signed case like the Verify page does: make verify 
 
 tamper:           ## integrity demo: flip one byte of a case's video (make tamper CASE=id), undo with RESTORE=1
 	$(PY) scripts/tamper_test.py $(CASE) $(if $(RESTORE),--restore,)
+
+archive:          ## lock a copy of every signed manifest in Amazon S3 (needs PP_S3_BUCKET): make archive
+	$(PY) scripts/archive_reports.py
 
 golden:           ## golden-set tables: make golden [BT=0.25,0.30,0.35,0.40]
 	$(PY) scripts/golden_run.py $(if $(BT),--box-threshold $(BT),)

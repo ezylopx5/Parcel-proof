@@ -176,3 +176,22 @@ CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit
 BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
 CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit
 BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
+
+-- Where each signed manifest's locked copy lives in Amazon S3 (Object Lock, compliance mode). Write-once.
+CREATE TABLE IF NOT EXISTS cloud_archive (
+  case_id              TEXT PRIMARY KEY,
+  bucket               TEXT NOT NULL,
+  region               TEXT NOT NULL,
+  manifest_key         TEXT NOT NULL,
+  manifest_version_id  TEXT,
+  signature_key        TEXT NOT NULL,
+  signature_version_id TEXT,
+  manifest_sha256_b64  TEXT NOT NULL,
+  lock_mode            TEXT NOT NULL,
+  retain_until         TEXT NOT NULL,
+  archived_at          TEXT NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS cloud_archive_no_update BEFORE UPDATE ON cloud_archive
+BEGIN SELECT RAISE(ABORT, 'cloud archive record is write-once'); END;
+CREATE TRIGGER IF NOT EXISTS cloud_archive_no_delete BEFORE DELETE ON cloud_archive
+BEGIN SELECT RAISE(ABORT, 'cloud archive record is write-once'); END;

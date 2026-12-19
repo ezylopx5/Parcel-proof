@@ -136,6 +136,45 @@ def test_worker_runs_a_job_to_done(tmp_path, monkeypatch):
         assert "analysis_done" in events
 
 
+def test_worker_locks_a_copy_of_the_signed_manifest_in_s3(tmp_path, monkeypatch):
+    from fake_s3 import FakeS3
+
+    from parcelproof.core import cloud_archive
+
+    s3 = FakeS3()
+    monkeypatch.setenv("PP_S3_BUCKET", "pp-test-bucket")
+    monkeypatch.setattr(cloud_archive, "client_for", lambda s: s3)
+    case_id, _ = make_capture(tmp_path, segments=(4.0,))
+    monkeypatch.setattr(worker, "run_case", lambda conn, cid, det=None: run_case(conn, cid, _detector()))
+    with db.session_scope() as conn:
+        _drain_other_jobs(conn, case_id)
+        assert worker.process_job(conn, worker.claim_job(conn)) == "done"
+        assert [p["Key"] for p in s3.puts] == [f"cases/{case_id}/manifest.json", f"cases/{case_id}/manifest.sig"]
+        assert s3.puts[0]["Body"] == (storage.case_dir(case_id) / "manifest.json").read_bytes()
+        events = [r["event"] for r in db.rows(conn, "SELECT event FROM audit WHERE case_id=?", (case_id,))]
+        assert "report_archived" in events and db.row(conn, "SELECT status FROM cases WHERE case_id=?",
+                                                       (case_id,))["status"] == "ready"
+
+
+def test_worker_finishes_the_case_when_s3_refuses(tmp_path, monkeypatch):
+    from fake_s3 import FakeS3
+
+    from parcelproof.core import cloud_archive
+
+    s3 = FakeS3()
+    s3.fail = RuntimeError("AccessDenied")
+    monkeypatch.setenv("PP_S3_BUCKET", "pp-test-bucket")
+    monkeypatch.setattr(cloud_archive, "client_for", lambda s: s3)
+    case_id, _ = make_capture(tmp_path, segments=(4.0,))
+    monkeypatch.setattr(worker, "run_case", lambda conn, cid, det=None: run_case(conn, cid, _detector()))
+    with db.session_scope() as conn:
+        _drain_other_jobs(conn, case_id)
+        assert worker.process_job(conn, worker.claim_job(conn)) == "done"
+        assert db.row(conn, "SELECT status FROM cases WHERE case_id=?", (case_id,))["status"] == "ready"
+        events = [r["event"] for r in db.rows(conn, "SELECT event FROM audit WHERE case_id=?", (case_id,))]
+        assert "report_archive_failed" in events and "report_archived" not in events
+
+
 def test_worker_waits_for_the_model_host_without_using_attempts(tmp_path, monkeypatch):
     case_id, _ = make_capture(tmp_path, segments=(3.0,))
 

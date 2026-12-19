@@ -2,6 +2,21 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
+## After M6: a locked copy of each signed manifest in Amazon S3 (19 Dec 2026)
+
+**Done**
+- `core/cloud_archive.py`: after signing, the worker uploads `manifest.json` and `manifest.sig` to an S3 bucket with Object Lock (compliance mode, 30 days, SHA-256 checksum) and records the key and version in a write-once `cloud_archive` table, plus a `report_archived` audit entry. Off without `PP_S3_BUCKET`; a failure is audited (`report_archive_failed`) and never blocks the case.
+- `GET /api/verify/{id}` compares the local manifest with the checksum S3 holds for the archived version; the Verify page shows "Matches the copy locked in Amazon S3" (or a failure, or "couldn't reach").
+- `make archive` (`scripts/archive_reports.py`) locks cases signed before the bucket existed and prints each check.
+- Tests: fake S3 client (`tests/fake_s3.py`); upload arguments, idempotence, write-once record, match, mismatch, unreachable, worker success and failure, Verify response, back-fill; web helper `lib/archive.ts`. 210 pytest, 28 web.
+
+**Decisions**
+- Only the manifest and signature leave the Mac: they pin every evidence file's hash without sending video or names (ADR-012).
+- Compliance rather than governance mode, so the AWS account's root user can't remove a copy either. The upload key can put, get and list in that one bucket, nothing else.
+
+**Next**
+- Set up the bucket and key (docs/development.md), lock the existing cases, then name S3 in the README and write-up.
+
 ## After M6: trace panel fixes and winter screenshots (19 Dec 2026)
 
 **Done**

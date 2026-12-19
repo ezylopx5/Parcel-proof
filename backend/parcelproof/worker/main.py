@@ -15,7 +15,7 @@ from datetime import timedelta
 from typing import Any
 
 from parcelproof.agent.run import explain_case
-from parcelproof.core import db
+from parcelproof.core import cloud_archive, db
 from parcelproof.core.notify import notify
 from parcelproof.core.timeutil import iso, utcnow
 from parcelproof.pipeline.run import run_case
@@ -113,6 +113,10 @@ def process_job(conn: sqlite3.Connection, job: dict[str, Any], detector: Detecto
         if outcome is not None:
             log.info("explanation written by %s", outcome.source,
                      extra={**extra, "event": "agent_done", "duration_ms": outcome.duration_ms})
+
+    # A locked copy of the signed manifest goes to Amazon S3 when a bucket is configured. Never blocks the case.
+    if db.row(conn, "SELECT 1 FROM cases WHERE case_id=? AND signature_b64 IS NOT NULL", (case_id,)):
+        cloud_archive.archive_if_enabled(conn, case_id, actor=WORKER)
 
     now = iso(utcnow())
     with db.transaction(conn):

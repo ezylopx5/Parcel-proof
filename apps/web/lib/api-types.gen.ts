@@ -422,6 +422,31 @@ export interface components {
             /** Tool */
             tool: string;
         };
+        /**
+         * ArchiveOut
+         * @description The locked copy of the signed manifest in Amazon S3, checked against the local one on every request.
+         */
+        ArchiveOut: {
+            /** Archived At */
+            archived_at: string;
+            /** Lock Mode */
+            lock_mode?: string | null;
+            /** Region */
+            region: string;
+            /** Retain Until */
+            retain_until?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "match" | "mismatch" | "unreachable";
+            /**
+             * Store
+             * @default Amazon S3
+             * @constant
+             */
+            store: "Amazon S3";
+        };
         /** AskRequest */
         AskRequest: {
             /** Question */
@@ -1227,6 +1252,7 @@ export interface components {
          *     was signed.
          */
         VerifyResponse: {
+            archive?: components["schemas"]["ArchiveOut"] | null;
             /** Case Id */
             case_id: string;
             /** Failures */
