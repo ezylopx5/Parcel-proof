@@ -206,6 +206,8 @@ TEST_ORDERS = [
     ("ORD-1010", "tester@demo.parcelproof", "women-trousers"),
     ("ORD-1011", "tester@demo.parcelproof", "usha-quartz-2rod"),
     ("ORD-1012", "tester@demo.parcelproof", "mill-instant-2000"),
+    # A live guided capture for the demo video, recorded by a demo customer on the real phone box.
+    ("ORD-1013", "asha@demo.parcelproof", "oneplus-nordce2lite"),
 ]
 
 
