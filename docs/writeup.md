@@ -5,7 +5,7 @@ order should contain with what the footage shows, and produces a signed evidence
 customer and the seller can check. It backs an honest missing-item claim, and it flags claims the footage
 contradicts, without calling anyone a fraud.
 
-Repo: <https://github.com/ezylopx5/Parcel-proof> · Video: **[fill in]**
+Repo: <https://github.com/ezylopx5/Parcel-proof> · Video: *(YouTube link added at submission)*
 
 ## 1. The problem
 
@@ -22,10 +22,25 @@ Behind each of these complaints is a dispute with two weak sides:
 - **The seller** can't tell an honest claim from a false one, so they either refund everyone or doubt
   everyone.
 
-## 2. Who uses it this season
+## 2. Who uses it this winter
 
-Festive and winter sale buyers of heaters, gift hampers and phone accessories, where one missing remote
-or charger means a return, and the sellers who ship them.
+December means heaters, gift hampers and sale orders. A room heater that arrives without its remote,
+stand or manual means a return in the coldest weeks, and the seller can't tell whether the part was ever
+packed. Both sides need the same thing: a record of what was in the box that neither of them controls.
+
+Two winter heaters went through the full pipeline, from public YouTube unboxing videos (credited in
+section 12):
+
+- **Usha 2 Rod Quartz Room Heater, claim "instruction manual missing".** Grounding DINO found the heater
+  and the manual and qwen3-vl confirmed both; the manual is seen at 76 s, as the booklet comes out of
+  the box. The claim is *contradicted*: the reviewer gets the frame, and the customer's report says "the
+  footage shows the item", not that anyone is lying.
+- **Mill Instant 2000 W panel heater.** The heater and its stand are *observed*. The manual is never shown
+  clearly, so it is *inconclusive*, not "missing": a "manual missing" claim would reach a person as
+  *unverified* instead of being turned down.
+
+Both reports are marked *weak* evidence, and say why: the videos weren't recorded in the app, so nothing
+ties them to an order, they arrived faster than live, and they have no flat-lay or empty-box shot.
 
 ## 3. The solution
 
@@ -112,7 +127,7 @@ that made it.
 - Only the manifest leaves the Mac: hashes, sizes and times of every evidence file, the order and session
   IDs and the model versions. No video, photos, names or report text.
 
-*Why S3 Object Lock:* the signing key lives on the Mac (section 8), so the Mac alone can't prove it didn't
+*Why S3 Object Lock:* the signing key lives on the Mac (section 9), so the Mac alone can't prove it didn't
 re-sign a report. A third party that refuses to change a file, by design, can.
 
 ## 5. Reliability: two signals, inconclusive by default
@@ -154,25 +169,17 @@ locked before the analysis.
 
 **What it doesn't prove:** that the installation's operator is honest, or that the unboxing wasn't
 staged. The copy locked in Amazon S3 (section 4) catches a report re-signed after its upload, but not
-one re-signed before it. The cloud path (section 9) moves the key and the evidence out of any single
+one re-signed before it. The cloud path (section 10) moves the key and the evidence out of any single
 operator's hands.
 
 ## 7. Results
 
-**Golden set:** 20 real unboxings with known contents. They cover complete parcels, one item removed
-before sealing, the wrong main product, substituted items, poor light and skipped steps. The pass bar
-is **zero wrong definite statuses**. Labels are in `tests/golden/labels.csv`, and `make golden` replays
-the set.
+**The planned golden set was not recorded.** The plan was 20 app recordings with known contents and a pass
+bar of zero wrong definite statuses. There wasn't time to record them, so there are no confusion tables
+yet; `make golden` and `tests/golden/labels.csv` are ready for them. The detector threshold stays at
+0.30, inside the range (0.25–0.35) that gave the same statuses on the first real recording.
 
-| Items | Observed | Inconclusive | Not observed |
-| --- | --- | --- | --- |
-| Present in the box | **[fill in]** | **[fill in]** | **[fill in]** |
-| Absent from the box | **[fill in]** | **[fill in]** | **[fill in]** |
-
-Chosen detector threshold: **[fill in]**, the lowest value of 0.25–0.40 that passed. Claim outcomes:
-**[fill in]**.
-
-**Checked so far with the real models** (Colab L4):
+**Everything checked with the real models** (Colab L4), on 8 recordings:
 
 - **A real recording.** It was made against the phone-accessory order, but the box held a phone case.
   All four listed items were correctly *not observed*. The three detector boxes labelled "SIM ejector
@@ -186,6 +193,13 @@ Chosen detector threshold: **[fill in]**, the lowest value of 0.25–0.40 that p
     times. Both are now caught.
   - One run in four fell back to the template after a model error, and the trace showed the fallback.
 
+- **A second live recording in the app** (the phone-accessory order, 18 Dec). The charger was *observed*;
+  the cable *inconclusive* (seen only in the flat-lay); the earphones and SIM tool *not observed*, so the
+  claim "earphones and SIM tool missing" came out *supported*, evidence *moderate* (no shipping label in
+  shot). The main-product check answered "different product" for that box.
+- **A pair of women's trousers**, recorded live in the app: *observed*, the main product matched.
+- **The two winter heaters** in section 2: 5 items, 4 *observed* and 1 *inconclusive*; each claim came
+  out as expected.
 - **Three real products** (a OnePlus Nord CE 2 Lite 5G, a Bosch GSB 450 drill and a blackhead remover),
   filmed with a phone's camera app and imported. Imported videos are always marked "faster than live".
   - Of the 8 items the videos clearly show, 6 were *observed*, 2 *inconclusive* (a small, blurry chuck key,
@@ -217,8 +231,27 @@ Chosen detector threshold: **[fill in]**, the lowest value of 0.25–0.40 that p
 Browser tests in Chrome cover the capture flow with a fake camera, the Verify page's tamper check and
 the reviewer flow. Web unit tests cover the one-line answer at the top of the report.
 
-## 8. Limitations
+## 8. Impact
 
+- **Customers** with an honest claim send signed, checkable evidence instead of arguing over email. Poor
+  footage gets a warning and a tip, never a block.
+- **Sellers** get claims already sorted: *supported*, *contradicted* with the exact frame, or *unverified*
+  with the reason. A reviewer can spend time on the unclear ones instead of refunding everyone or doubting
+  everyone.
+- **Fairer outcomes:** the claim is locked before any result appears, uncertain items stay inconclusive,
+  no wording accuses anyone, and a person makes every decision.
+- **Anyone can check the record:** the Verify page needs no login, and the copy in Amazon S3 can't be
+  quietly replaced.
+- Of the two largest complaint categories in section 1, a recorded unboxing speaks directly to *wrong
+  products delivered* (75,426) and to missing parts of a delivered order. A parcel that never arrived is
+  outside what any unboxing can show.
+
+## 9. Limitations
+
+- **Camera evidence is not proof of fraud or of non-delivery.** It shows what the camera saw in one
+  recording. An item hidden off camera, or removed before the recording, isn't caught; a parcel that never
+  arrived can't be filmed. ParcelProof reports what the footage supports and leaves the decision to a
+  person.
 - **Staged unboxings** without packing evidence: if the item was removed before recording,
   ParcelProof sees an honest-looking video. Seller-side packing capture is designed but not built.
 - **Virtual cameras** can feed pre-recorded video. The pace check catches uploads faster than real
@@ -235,18 +268,19 @@ the reviewer flow. Web unit tests cover the one-line answer at the top of the re
   checks each case's entries against the chain from the newest entry back to the first; none of the five
   belong to a case.
 
-## 9. What's next
+## 10. What's next
 
 - **Cloud path:**
   - the evidence files themselves in S3 with Object Lock (today only the manifest is there);
   - KMS for signing, so no operator holds the key;
   - Amazon Bedrock for the models;
   - the same Strands agent and Cedar policies (Amazon Verified Permissions).
+- Record the 20-unboxing golden set and publish its tables.
 - Seller packing capture, to close the staged-unboxing gap.
 - Marketplace integration, so claims arrive with the order.
 - SAM 3 for tighter item masks.
 
-## 10. Try it
+## 11. Try it
 
 **Setup:** the [README](../README.md) quick start has the setup steps:
 
@@ -264,13 +298,28 @@ Run the Colab notebook for the models, then start the app with `PROD=1 make dev`
 - `asha@demo.parcelproof` and `ravi@demo.parcelproof` (customers);
 - `meera@demo.parcelproof` (seller reviewer).
 
-**AI tools used:** Claude Code (Anthropic) wrote most of the code from the project brief in
-[AGENTS.md](../AGENTS.md). I reviewed it, tested it on a real phone and real parcels, and made the
-design decisions recorded in [docs/adr](adr/README.md).
+## 12. AI tools, outside models and footage
 
-**Built with:**
+**AI coding tools.** Claude Code (Anthropic, Claude models) wrote most of the code, tests and docs from the
+project brief in [AGENTS.md](../AGENTS.md). ChatGPT (OpenAI) and Gemini (Google) were used to discuss the
+idea, the plan and the pitch; they wrote no code in the repo. I reviewed the work, tested it on a real
+phone and real parcels, and made the design decisions recorded in [docs/adr](adr/README.md).
 
-- Strands Agents and Cedar (AWS open source);
-- FastAPI, SQLite, OpenCV, Tesseract and FFmpeg;
-- Next.js and React;
-- Grounding DINO and qwen3-vl in Ollama, on Google Colab.
+**Outside models** (not trained or fine-tuned by us):
+
+- **Grounding DINO Base** (`IDEA-Research/grounding-dino-base`, IDEA Research, Apache 2.0), through
+  Hugging Face `transformers`: finds each expected item.
+- **qwen3-vl:8b-instruct** (Qwen team, Alibaba Cloud, Apache 2.0), through Ollama: confirms each item and
+  runs the Strands agent.
+- **Tesseract OCR** (Apache 2.0): reads label and box text.
+
+Both neural models run on a Google Colab GPU; Colab is Google compute, not AWS.
+
+**AWS:** Strands Agents and Cedar (open source, Apache 2.0) and Amazon S3 (Object Lock).
+
+**Built with:** FastAPI, SQLite, OpenCV, FFmpeg, Next.js, React and Tailwind CSS.
+
+**Footage:** the heater examples use the public YouTube videos "Usha 2 Rod Quartz Room Heater -800Watt -
+UNBOXING | Demo || Best Room Heater for Winter" (channel watermark "ANUPAM") and "Mill Instant Led Portable
+Heater (2000W) Unboxing, Setup and Review", imported to show the pipeline at work. They aren't live
+ParcelProof captures, and the claims on them were set by us. All rights stay with their creators.

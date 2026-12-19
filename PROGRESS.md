@@ -2,6 +2,17 @@
 
 The coding agent's log: what's done, what's next, blockers, and decisions with reasons. Newest first.
 
+## After M6: submission docs (19 Dec 2026)
+
+**Done**
+- Write-up checked against the submission list: "Who uses it this winter" with both heater results, a new Impact section, the first limitation now says camera evidence can't prove fraud or non-delivery, and section 12 lists the AI tools, outside models (with licences) and footage credits.
+- Results: the "[fill in]" golden-set table is gone. The write-up now says plainly that the 20-recording golden set wasn't recorded, keeps the threshold at 0.30, and lists all 8 recordings checked with the real models (two more live app recordings and the heaters added).
+- README: a configuration table (`.env` settings, where secrets live, lock files) and a credits section.
+- Demo script rewritten to the 7-part, 2:50 timeline, using cases already analysed (no GPU needed): live phone-accessory case, Usha and Mill heaters, the trace panel, the Verify page's S3 row and the S3 console's lock.
+
+**Next**
+- Record and upload the video; put its link in the README and write-up.
+
 ## After M6: a locked copy of each signed manifest in Amazon S3 (19 Dec 2026)
 
 **Done**

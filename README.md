@@ -135,8 +135,20 @@ make setup && make keys && make seed && make test
 3. Sign in with a demo account (password `parcelproof-demo`): `asha@demo.parcelproof` (customer) or
    `meera@demo.parcelproof` (seller reviewer).
 
-Phone setup, labels and QR seals, tamper tests, the golden set and every other command are in the
-[development guide](docs/development.md).
+**Configuration** lives in `.env` (git-ignored; copy [.env.example](.env.example)). Secrets stay in
+`~/.parcelproof` (signing key, token and seal secrets, made by `make keys`) and `~/.aws/credentials`.
+
+| Setting | Needed for |
+| --- | --- |
+| `MODEL_HOST_URL`, `MODEL_HOST_TOKEN` | Analysis: printed by the Colab notebook, set with `scripts/set_model_host.sh` |
+| `PP_S3_BUCKET`, `PP_AWS_PROFILE` | Optional: the locked copy in Amazon S3 ([setup](docs/development.md#a-locked-copy-in-amazon-s3-optional)) |
+| `DETECTOR=stub`, `VERIFIER=stub`, `AGENT=template` | Running without a GPU (fixture answers; the tests use these) |
+| `PP_DATA_DIR` | Where evidence, the database and logs go (default `./data`) |
+
+Dependencies are pinned in [backend/uv.lock](backend/uv.lock) and
+[apps/web/package-lock.json](apps/web/package-lock.json); the main versions are listed in the
+[development guide](docs/development.md#versions), along with phone setup, labels and QR seals, tamper tests and
+every other command.
 
 ## Documentation
 
@@ -151,9 +163,19 @@ Phone setup, labels and QR seals, tamper tests, the golden set and every other c
 Reports are signed with the key whose public half is in [keys/signing-public.pem](keys/signing-public.pem).
 Fingerprint: `f1e8:d57e:7c12:9944:b92c:dc96:05a3:9f39`
 
-## Built with
+## Credits: AI tools, models and footage
 
-Claude Code (an AI coding assistant) was used to write this project.
+- **AI coding tools:** Claude Code (Anthropic) wrote most of the code, tests and docs from the brief in
+  [AGENTS.md](AGENTS.md); ChatGPT (OpenAI) and Gemini (Google) were used to discuss the idea, plan and pitch. I
+  reviewed the work, tested it on a real phone and real parcels, and made the decisions in [docs/adr](docs/adr/README.md).
+- **Outside models** (used as released, not trained by us): [Grounding DINO Base](https://huggingface.co/IDEA-Research/grounding-dino-base)
+  (IDEA Research, Apache 2.0) through Hugging Face `transformers`; [qwen3-vl:8b-instruct](https://ollama.com/library/qwen3-vl)
+  (Qwen team, Alibaba Cloud, Apache 2.0) through Ollama; Tesseract OCR. They run on a Google Colab GPU.
+- **AWS:** Strands Agents and Cedar (open source), Amazon S3 Object Lock.
+- **Built with:** FastAPI, SQLite, OpenCV, FFmpeg, Next.js, React and Tailwind CSS.
+- **Footage:** the heater examples use public YouTube unboxing videos: "Usha 2 Rod Quartz Room Heater -800Watt -
+  UNBOXING | Demo || Best Room Heater for Winter" (channel watermark "ANUPAM") and "Mill Instant Led Portable
+  Heater (2000W) Unboxing, Setup and Review". All rights stay with their creators.
 
 ## License
 
