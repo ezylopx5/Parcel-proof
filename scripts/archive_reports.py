@@ -24,6 +24,7 @@ def main() -> int:
         return 2
     client = cloud_archive.client_for(s)
     with db.session_scope() as conn:
+        db.init_db(conn)  # adds the cloud_archive table to databases made before it existed
         results = cloud_archive.archive_pending(conn, client, s, actor="Script::archive")
         failed = 0
         for case_id, status in results:
