@@ -165,9 +165,8 @@ Fingerprint: `f1e8:d57e:7c12:9944:b92c:dc96:05a3:9f39`
 
 ## Credits: AI tools, models and footage
 
-- **AI coding tools:** Claude Code (Anthropic) wrote most of the code, tests and docs from the brief in
-  [AGENTS.md](AGENTS.md); ChatGPT (OpenAI) and Gemini (Google) were used to discuss the idea, plan and pitch. I
-  reviewed the work, tested it on a real phone and real parcels, and made the decisions in [docs/adr](docs/adr/README.md).
+- **AI coding tools:** built with the assistance of Claude Code (Anthropic). I reviewed the work, tested it on a
+  real phone and real parcels, and made the decisions in [docs/adr](docs/adr/README.md).
 - **Outside models** (used as released, not trained by us): [Grounding DINO Base](https://huggingface.co/IDEA-Research/grounding-dino-base)
   (IDEA Research, Apache 2.0) through Hugging Face `transformers`; [qwen3-vl:8b-instruct](https://ollama.com/library/qwen3-vl)
   (Qwen team, Alibaba Cloud, Apache 2.0) through Ollama; Tesseract OCR. They run on a Google Colab GPU.

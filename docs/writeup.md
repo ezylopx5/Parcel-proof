@@ -300,10 +300,8 @@ Run the Colab notebook for the models, then start the app with `PROD=1 make dev`
 
 ## 12. AI tools, outside models and footage
 
-**AI coding tools.** Claude Code (Anthropic, Claude models) wrote most of the code, tests and docs from the
-project brief in [AGENTS.md](../AGENTS.md). ChatGPT (OpenAI) and Gemini (Google) were used to discuss the
-idea, the plan and the pitch; they wrote no code in the repo. I reviewed the work, tested it on a real
-phone and real parcels, and made the design decisions recorded in [docs/adr](adr/README.md).
+**AI coding tools.** Built with the assistance of Claude Code (Anthropic). I reviewed the work, tested it on
+a real phone and real parcels, and made the design decisions recorded in [docs/adr](adr/README.md).
 
 **Outside models** (not trained or fine-tuned by us):
 
