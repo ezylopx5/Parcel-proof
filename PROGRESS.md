@@ -15,7 +15,7 @@ The coding agent's log: what's done, what's next, blockers, and decisions with r
 - Compliance rather than governance mode, so the AWS account's root user can't remove a copy either. The upload key can put, get and list in that one bucket, nothing else.
 
 **Next**
-- Set up the bucket and key (docs/development.md), lock the existing cases, then name S3 in the README and write-up.
+- Done the same evening: a bucket in ap-south-1 with Object Lock, an IAM user limited to it, and all 10 existing signed cases locked (`make archive`; each copy matches, compliance lock to 18 Jan 2027). README and write-up name S3. The bucket name, which includes the account ID in one variant, stays out of the audit log and the repo.
 
 ## After M6: trace panel fixes and winter screenshots (19 Dec 2026)
 

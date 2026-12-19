@@ -54,6 +54,7 @@ graph TD
     Agent -->|"every tool call"| Cedar
     Worker -->|"frames and crops, bearer token"| Host
     Agent -->|"chat, bearer token"| Host
+    Worker -->|"signed manifest only"| S3[("Amazon S3<br/>Object Lock, compliance, 30 days")]
     subgraph Colab["Free Colab GPU (stateless)"]
         Host["Model host"] --> GDINO["Grounding DINO"]
         Host --> VLM["qwen3-vl:8b-instruct<br/>(Ollama)"]
@@ -61,7 +62,7 @@ graph TD
 ```
 
 The app runs on an 8 GB M2 Mac. The two models run on a Colab GPU behind a tunnel with a bearer
-token. No paid service is used.
+token. The only cloud service is Amazon S3, which keeps a locked copy of each signed manifest.
 
 ## 4. Where AWS fits
 
@@ -98,6 +99,21 @@ tool call that was allowed.
 *Why Cedar:* the rules are short, readable policy files rather than `if` statements spread through the
 code. Default-deny and `forbid` mean a missing rule fails closed, and every decision names the policy
 that made it.
+
+**Amazon S3 Object Lock** keeps a copy of every signed manifest out of the operator's reach.
+
+- After signing, the worker uploads `manifest.json` and `manifest.sig` to a bucket in Mumbai (ap-south-1)
+  created with Object Lock. Each version is locked in compliance mode for 30 days: no one can overwrite or
+  delete it, not even the AWS account's root user. S3 checks and stores a SHA-256 checksum of each upload.
+- The Verify page compares the local manifest with the checksum S3 holds for that version. A report changed
+  and re-signed on the Mac after the upload shows "Doesn't match the copy locked in Amazon S3".
+- The upload key can only put, get and list in that one bucket. Every upload is a `report_archived` entry in
+  the case's audit log. If S3 can't be reached, the case still finishes and the failure is logged.
+- Only the manifest leaves the Mac: hashes, sizes and times of every evidence file, the order and session
+  IDs and the model versions. No video, photos, names or report text.
+
+*Why S3 Object Lock:* the signing key lives on the Mac (section 8), so the Mac alone can't prove it didn't
+re-sign a report. A third party that refuses to change a file, by design, can.
 
 ## 5. Reliability: two signals, inconclusive by default
 
@@ -137,7 +153,9 @@ that made it.
 locked before the analysis.
 
 **What it doesn't prove:** that the installation's operator is honest, or that the unboxing wasn't
-staged. The cloud path (section 9) moves the key and the evidence out of any single operator's hands.
+staged. The copy locked in Amazon S3 (section 4) catches a report re-signed after its upload, but not
+one re-signed before it. The cloud path (section 9) moves the key and the evidence out of any single
+operator's hands.
 
 ## 7. Results
 
@@ -184,7 +202,7 @@ Chosen detector threshold: **[fill in]**, the lowest value of 0.25–0.40 that p
     image of drill").
   - So a confirmed close-up that the flat-lay check contradicts is now *inconclusive*, never *observed*.
 
-**Tests:** 168 pytest tests, all runnable without a GPU because model calls are stubbed. They cover:
+**Tests:** 210 pytest tests, all runnable without a GPU because model calls are stubbed. They cover:
 
 - every rule;
 - every Cedar policy and the default-deny cases;
@@ -209,7 +227,8 @@ the reviewer flow. Web unit tests cover the one-line answer at the top of the re
   *inconclusive* rather than *observed*, so the customer must lay the real items out.
 - **Small items in clutter** (a SIM pin, a cable) are often *inconclusive*. This is on purpose, but it
   means more cases go to a person.
-- **Local key trust:** the signing key lives on the laptop that runs the app.
+- **Local key trust:** the signing key lives on the laptop that runs the app. The S3 copy is uploaded
+  when the analysis finishes, within a minute of signing; a report re-signed before then isn't caught.
 - **The model host** depends on a Colab session being up. Without it, cases wait in the queue.
 - **Five audit entries are off the chain** in the test database. Before a fix on 18 Dec, two requests at the
   same moment could both chain onto the same entry. The log is append-only, so they stay. The reviewer page
@@ -219,7 +238,7 @@ the reviewer flow. Web unit tests cover the one-line answer at the top of the re
 ## 9. What's next
 
 - **Cloud path:**
-  - S3 Object Lock for write-once evidence;
+  - the evidence files themselves in S3 with Object Lock (today only the manifest is there);
   - KMS for signing, so no operator holds the key;
   - Amazon Bedrock for the models;
   - the same Strands agent and Cedar policies (Amazon Verified Permissions).

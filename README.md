@@ -39,7 +39,7 @@ So the real question isn't only "what was in the box?" but also "can anyone trus
 | The item really wasn't there, but there's no proof | A guided recording in one take: label, sealed box, opening, unpacking, a flat-lay of every item, the empty box. The report says, item by item, what the footage shows. |
 | A video from another day, or of another parcel | Recording happens only inside the app, in a session the server opens for that order. There is no file upload. The shipping label or QR seal ties the parcel to the order, and the main product is checked against the listing. |
 | The video is cut or edited | Video streams to the server in 2-second pieces. The server checks each piece's SHA-256 and stamps its arrival time. Gaps and interruptions are logged, and a recording that arrives faster than real time is flagged. |
-| The report is changed afterwards | The evidence manifest is signed (ECDSA P-256). Anyone can check it on a public Verify page, and changing one byte of any file makes verification fail. |
+| The report is changed afterwards | The evidence manifest is signed (ECDSA P-256). Anyone can check it on a public Verify page, and changing one byte of any file makes verification fail. A copy of the signed manifest is locked in **Amazon S3** (Object Lock, compliance mode), so a report re-signed later no longer matches it. |
 | The AI misses or misreads an item | Two independent models must agree before an item counts as seen. Anything uncertain is "Can't tell", never "missing". A picture of the item printed on its box doesn't count. |
 | The result shapes the story | The customer states their claim before seeing any result, and the claim is locked. |
 | An honest customer is treated as a cheat | No fraud wording anywhere. Outcomes are "the footage agrees", "the footage shows the item" or "can't be confirmed". A person at the seller decides. |
@@ -57,7 +57,8 @@ honestly.
 3. **Lock the claim.** "All good" or "something's wrong", item by item, before any result is shown.
 4. **Analyse.** Grounding DINO finds each expected item; qwen3-vl confirms it. Deterministic rules decide each
    item's status.
-5. **Sign.** The report and every file are signed; the Verify page checks the signature in the browser.
+5. **Sign and lock.** The report and every file are signed; the Verify page checks the signature in the browser. A
+   copy of the signed manifest goes to Amazon S3 under Object Lock, where no one can change or delete it for 30 days.
 6. **Explain.** A Strands agent writes a plain-language summary and drafts the message to the seller. It can read
    the evidence but never change it.
 7. **Decide.** A reviewer at the seller sees the video, the evidence, the integrity checks and the agent's trace,
@@ -70,6 +71,7 @@ graph LR
     API --> Store[("SQLite ledger +<br/>write-once evidence")]
     Worker["Worker: rules,<br/>signing, Strands agent"] --> Store
     Worker -->|"frames and crops"| Host["Model host on a Colab GPU<br/>Grounding DINO + qwen3-vl"]
+    Worker -->|"signed manifest only"| S3[("Amazon S3<br/>Object Lock, 30 days")]
 ```
 
 ## Example: a room heater
@@ -107,8 +109,14 @@ says the manual is missing.
   <img src="docs/images/trace.png" width="820" alt="Access and agent trace: Cedar denies the agent Decide, SendNotice and SetItemStatus, winter theme">
 </p>
 
-Both are AWS open source and run locally. No AWS account or paid service is used: the app runs on a laptop and the
-two models run on a Colab GPU (a free T4 is enough).
+- **[Amazon S3 Object Lock](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html)** keeps a
+  write-once copy of every signed manifest in Mumbai (ap-south-1), in compliance mode for 30 days: no one can change
+  or delete it, not even the AWS account's root user. The Verify page compares the local manifest with the locked
+  copy. Only the manifest (file hashes, IDs and times) and its signature are uploaded; no video, photos or names
+  ([ADR-012](docs/adr/ADR-012-a-locked-copy-of-each-signed-manifest-in-amazon-s3.md)).
+
+Strands and Cedar are AWS open source and run on the laptop with the rest of the app. S3 holds a few kilobytes per
+case, a few cents a month from the Winter Hacks AWS credits. The two models run on a Colab GPU (a free T4 is enough).
 
 ## Run it
 
