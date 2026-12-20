@@ -8,9 +8,9 @@ const memoryStorage = () => {
   return { data, setItem: (k, v) => { data[k] = String(v); }, getItem: (k) => data[k] ?? null };
 };
 
-test("only the stored word 'winter' turns winter on", () => {
-  assert.equal(parseTheme("winter"), "winter");
-  for (const v of [null, undefined, "", "dark", "normal", "WINTER"]) assert.equal(parseTheme(v), "normal");
+test("winter is the default; only the stored word 'normal' turns it off", () => {
+  assert.equal(parseTheme("normal"), "normal");
+  for (const v of [null, undefined, "", "dark", "winter", "NORMAL"]) assert.equal(parseTheme(v), "winter");
 });
 
 test("toggled flips between the two looks", () => {
@@ -58,16 +58,19 @@ test("the head script applies a saved winter choice before paint", () => {
   assert.equal(runScript((k) => (k === THEME_KEY ? "winter" : null)), "winter");
 });
 
-test("the head script leaves the normal look alone", () => {
-  assert.equal(runScript(() => "normal"), undefined);
-  assert.equal(runScript(() => null), undefined);
+test("the head script shows winter on a first visit", () => {
+  assert.equal(runScript(() => null), "winter");
 });
 
-test("the head script survives blocked storage", () => {
+test("the head script keeps a saved normal choice", () => {
+  assert.equal(runScript(() => "normal"), undefined);
+});
+
+test("the head script shows winter when storage is blocked", () => {
   assert.equal(
     runScript(() => {
       throw new Error("SecurityError");
     }),
-    undefined,
+    "winter",
   );
 });

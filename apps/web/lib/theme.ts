@@ -6,8 +6,9 @@ export const THEME_KEY = "pp-theme";
 
 type Root = { dataset: Record<string, string | undefined> };
 
+/** Winter is the default look; only a saved "normal" choice turns it off. */
 export function parseTheme(value: string | null | undefined): Theme {
-  return value === "winter" ? "winter" : "normal";
+  return value === "normal" ? "normal" : "winter";
 }
 
 export function toggled(theme: Theme): Theme {
@@ -16,7 +17,7 @@ export function toggled(theme: Theme): Theme {
 
 /** The look the page is showing now (the <html data-theme> attribute). */
 export function currentTheme(root: Root): Theme {
-  return parseTheme(root.dataset.theme);
+  return root.dataset.theme === "winter" ? "winter" : "normal";
 }
 
 /** Show `theme` and remember it; a blocked storage only loses the memory, never the switch. */
@@ -30,5 +31,5 @@ export function applyTheme(theme: Theme, root: Root, storage?: Pick<Storage, "se
   }
 }
 
-/** Runs in <head> before the first paint, so a saved winter choice never flashes the normal look. */
-export const THEME_SCRIPT = `(function(){try{if(localStorage.getItem(${JSON.stringify(THEME_KEY)})==="winter")document.documentElement.dataset.theme="winter"}catch(e){}})()`;
+/** Runs in <head> before the first paint: winter unless this device saved the normal look. */
+export const THEME_SCRIPT = `(function(){var w=true;try{w=localStorage.getItem(${JSON.stringify(THEME_KEY)})!=="normal"}catch(e){}if(w)document.documentElement.dataset.theme="winter"})()`;

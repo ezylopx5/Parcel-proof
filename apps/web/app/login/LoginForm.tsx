@@ -5,17 +5,13 @@ import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { Button, Notice } from "@/components/ui";
 import { api, errorText } from "@/lib/api";
 import { homeFor, setAuth } from "@/lib/auth";
+import { demoLogins } from "@/lib/demo";
 import { isLocalHost } from "@/lib/host";
 import type { LoginResponse } from "@/lib/types";
 
-// Local demo accounts, documented in the README. They exist only in this machine's database, and are offered
-// only when the page is opened from this machine or the home network: the public link refuses this password.
-const DEMO_PASSWORD = "parcelproof-demo";
-const DEMO_ACCOUNTS = [
-  { email: "asha@demo.parcelproof", label: "Asha · customer" },
-  { email: "ravi@demo.parcelproof", label: "Ravi · customer" },
-  { email: "meera@demo.parcelproof", label: "Meera · seller reviewer" },
-];
+// One-tap demo accounts (lib/demo.ts): the local demo password on this machine, the build-time public
+// passwords on the public link, none if those weren't set.
+const PUBLIC_DEMO_LOGINS = process.env.NEXT_PUBLIC_DEMO_LOGINS;
 const noSubscribe = () => () => {};
 
 export function LoginForm() {
@@ -26,6 +22,7 @@ export function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const local = useSyncExternalStore(noSubscribe, () => isLocalHost(window.location.hostname), () => false);
+  const demos = demoLogins(local, PUBLIC_DEMO_LOGINS);
 
   async function signIn(e?: FormEvent, override?: { email: string; password: string }) {
     e?.preventDefault();
@@ -74,22 +71,23 @@ export function LoginForm() {
           {busy ? "Signing in…" : "Sign in"}
         </Button>
       </form>
-      {local && (
+      {demos.length > 0 && (
         <div>
-          <p className="mb-2 text-sm text-muted">Demo accounts (this machine only)</p>
+          <p className="mb-2 text-sm text-muted">Try it with a demo account: one tap signs you in.</p>
           <div className="grid gap-2">
-            {DEMO_ACCOUNTS.map((a) => (
+            {demos.map((a) => (
               <Button
                 key={a.email}
                 variant="secondary"
                 disabled={busy}
                 onClick={() => {
                   setEmail(a.email);
-                  setPassword(DEMO_PASSWORD);
-                  void signIn(undefined, { email: a.email, password: DEMO_PASSWORD });
+                  setPassword(a.password);
+                  void signIn(undefined, { email: a.email, password: a.password });
                 }}
               >
                 {a.label}
+                <span className="ml-1 font-normal opacity-75">· {a.hint}</span>
               </Button>
             ))}
           </div>
